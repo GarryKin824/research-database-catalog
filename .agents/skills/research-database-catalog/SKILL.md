@@ -5,7 +5,7 @@ description: Find research databases and official data sources, compare institut
 
 # 研究数据库目录
 
-读取 [数据模型与证据规则](references/data-model.md)，按实际研究需求查来源。运行脚本时使用本 Skill 下的 `scripts/catalog.py`，工作目录可在其他位置。内置公开快照可离线查询。已有个人版目录时，通过 `--data-dir <目录>` 指向其数据文件，并只在本地使用。
+读取 [数据模型与证据规则](references/data-model.md)，按实际研究需求查来源。运行脚本时使用本 Skill 下的 `scripts/catalog.py`，工作目录可在其他位置。内置公开快照可离线查询。脚本只使用 Python 标准库，可以在普通终端运行；支持 Agent Skills 的客户端也可以按其目录规则加载本文件夹。已有个人版目录时，通过 `--data-dir <目录>` 指向其数据文件，并只在本地使用。
 
 ## 可选取数工具
 
@@ -21,7 +21,7 @@ description: Find research databases and official data sources, compare institut
 
 ```text
 python <skill-dir>/scripts/catalog.py projects
-python <skill-dir>/scripts/catalog.py find "CPI"
+python <skill-dir>/scripts/catalog.py find "World Bank"
 python <skill-dir>/scripts/catalog.py show ext-world-bank-wdi
 python <skill-dir>/scripts/catalog.py plan <项目ID> <需求ID>
 python <skill-dir>/scripts/catalog.py audit-csv sample.csv --required region date value --key region date --date-column date

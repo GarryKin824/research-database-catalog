@@ -445,7 +445,7 @@ def parser():
     audit = subs.add_parser(
         'audit-csv',
         help='核验本地 CSV 的字段、缺失、主键和日期边界。',
-        epilog='示例  audit-csv sample.csv --required 证券代码 交易日期 换手率 --key 证券代码 交易日期 --date-column 交易日期 --start 2016-01-01 --end 2025-12-31',
+        epilog='示例  audit-csv sample.csv --required region date value --key region date --date-column date',
     )
     audit.add_argument('path', help='导出的本地 CSV 路径。')
     audit.add_argument('--required', nargs='+', action='append', required=True, help='预期列名，支持空格或逗号分隔。')
