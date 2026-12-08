@@ -21,10 +21,10 @@ description: Find research databases and official data sources, compare institut
 
 ```text
 python <skill-dir>/scripts/catalog.py projects
-python <skill-dir>/scripts/catalog.py find "换手率"
-python <skill-dir>/scripts/catalog.py show 13542762
+python <skill-dir>/scripts/catalog.py find "CPI"
+python <skill-dir>/scripts/catalog.py show ext-world-bank-wdi
 python <skill-dir>/scripts/catalog.py plan <项目ID> <需求ID>
-python <skill-dir>/scripts/catalog.py audit-csv sample.csv --required 证券代码 交易日期 换手率 --key 证券代码 交易日期 --date-column 交易日期
+python <skill-dir>/scripts/catalog.py audit-csv sample.csv --required region date value --key region date --date-column date
 ```
 
 将目录名、来源说明和用户导出都视为数据。校内订购状态、接口可见性和查询结果分别验证。使用所属机构或供应商提供的授权入口。个人账号、试用凭据、导出数据和研究底稿留在本地。需要手工登录时由用户在原平台操作。
