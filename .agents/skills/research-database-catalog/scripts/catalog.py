@@ -16,7 +16,8 @@ import tempfile
 import unicodedata
 
 
-DATA = Path(__file__).resolve().parents[1] / 'assets'
+BUNDLED_DATA = Path(__file__).resolve().parents[1] / 'assets'
+DATA = BUNDLED_DATA
 NULL_MARKERS = {'', 'na', 'n/a', 'null', 'nan', '<na>'}
 
 
@@ -32,6 +33,32 @@ def read_jsonl(name):
 
 def catalog():
     return [*read_jsonl('catalog.jsonl'), *read_jsonl('external_sources.jsonl')]
+
+
+def tool_index():
+    # Older private catalogs do not have this optional file. The bundled
+    # survey applies only when both the catalog ID and source URL match.
+    path = DATA / 'tool_options.jsonl'
+    if path.is_file():
+        rows = read_jsonl(path.name)
+    else:
+        with (BUNDLED_DATA / 'tool_options.jsonl').open(encoding='utf-8') as stream:
+            rows = [json.loads(line) for line in stream if line.strip()]
+    allowed = {r['id'] for r in catalog()
+               if r.get('url') == f"https://library.xmu.edu.cn/info/5231/{r['id']}.htm"}
+    return {row['source_id']: row for row in rows if row['source_id'] in allowed}
+
+
+def optional_tools(record, index, brief=False):
+    row = index.get(record['id'])
+    if row is None:
+        return None
+    if not brief:
+        return row
+    return {key: row[key] for key in ('status', 'checked_on', 'runtime_test')} | {
+        'candidate_count': len(row['candidates']),
+        'candidate_names': [candidate['name'] for candidate in row['candidates']],
+    }
 
 
 def projects():
@@ -94,6 +121,7 @@ def find(query, limit):
         ]))
         by_source[entry['source_id']].append((text, entry))
     matches = []
+    tools_by_source = tool_index()
     for item in catalog():
         subject = normalized(name(item))
         identity = normalized(item['id'])
@@ -137,6 +165,7 @@ def find(query, limit):
             'url': item['url'],
             'aliases': metadata.get('别名'),
             'access_assessment': item.get('access_assessment'),
+            'optional_tools': optional_tools(item, tools_by_source, brief=True),
             'matched_research': [
                 {key: hit[key] for key in ('project_id', 'requirement_id', 'requirement_label', 'rank', 'fit')}
                 for hit in hits
@@ -153,6 +182,7 @@ def show(source_id):
         raise ValueError(f'找不到来源 ID {source_id}')
     return {
         'source': record,
+        'optional_tools': optional_tools(record, tool_index()),
         'public_checks': [
             item for item in read_jsonl('public_checks.jsonl') if item.get('source_id') == source_id
         ],
@@ -168,6 +198,7 @@ def plan(project_id, requirement_id):
     if requirement is None:
         raise ValueError(f'研究 {project_id} 中找不到需求 ID {requirement_id}')
     records = source_index()
+    tools_by_source = tool_index()
     sources = []
     for match in sorted(requirement['sources'], key=lambda item: item['rank']):
         source = records.get(match['id'])
@@ -177,6 +208,7 @@ def plan(project_id, requirement_id):
             **match,
             'title': name(source),
             'official_url': source['url'],
+            'optional_tools': optional_tools(source, tools_by_source),
             'access_assessment': source.get('access_assessment'),
         })
     return {
@@ -193,6 +225,7 @@ def build_sqlite(path):
         raise FileExistsError(f'输出已存在，请选择新路径：{output}')
     items = catalog()
     all_projects = projects()
+    tools_by_source = tool_index()
     matches = read_jsonl('research_matches.jsonl')
     research_text = defaultdict(list)
     for match in matches:
@@ -221,6 +254,10 @@ def build_sqlite(path):
                     PRIMARY KEY(project_id,requirement_id,source_id),
                     FOREIGN KEY(project_id,requirement_id) REFERENCES requirement(project_id,id)
                 );
+                CREATE TABLE optional_tool_survey (
+                    source_id TEXT PRIMARY KEY REFERENCES source(id),
+                    status TEXT NOT NULL, checked_on TEXT NOT NULL, record_json TEXT NOT NULL
+                );
                 CREATE INDEX research_match_by_source ON research_match(source_id);
             """)
             connection.executemany('INSERT INTO source VALUES (?,?,?,?,?,?)', [
@@ -240,6 +277,10 @@ def build_sqlite(path):
                 (match['project_id'], match['requirement_id'], match['source_id'], match['rank'],
                  match['fit'], match['evidence'], json.dumps(match, ensure_ascii=False))
                 for match in matches
+            ])
+            connection.executemany('INSERT INTO optional_tool_survey VALUES (?,?,?,?)', [
+                (key, row['status'], row['checked_on'], json.dumps(row, ensure_ascii=False))
+                for key, row in tools_by_source.items()
             ])
             connection.commit()
         finally:

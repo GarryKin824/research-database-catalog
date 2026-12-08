@@ -36,3 +36,8 @@
 - 结果。验证日期、渠道、经授权访问的账号类别、表或序列 ID、样本范围、字段及已验证限制。
 
 SQLite 生成命令将公开 JSON 索引写成本地查询库，包含 `source`、`project`、`requirement` 和 `research_match`。原有数据文件仍可直接使用。
+
+
+## 可选工具调查
+
+`assets/tool_options.jsonl` 按 `source_id` 关联馆藏。状态区分 `dedicated_tool`（专用）、`reusable_interface`（可复用接口）、`adaptation_needed`（需适配）、`not_found`（本轮未找到）和 `unverified_lead`（仅线索）。条目中的 `runtime_test` 与馆藏/账号验证是不同证据。候选列表可为空。旧自用数据目录没有该文件时，仅对 ID 与馆方原链接一致的条目显示内置公开调查。生成 SQLite 时，完整调查可从 `optional_tool_survey` 表读取。

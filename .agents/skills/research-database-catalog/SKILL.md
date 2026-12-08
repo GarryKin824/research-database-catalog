@@ -1,11 +1,15 @@
 ---
 name: research-database-catalog
-description: Find research databases and official data sources, compare institutional holdings with variable coverage, and plan sample verification or audit a local CSV export. Use when asked which database can support a research question, how to find Chinese listed-company, government, regional, or macro data, or how to check library access, required fields, time coverage, and export rights. Includes a public Xiamen University library index and can read a compatible local catalog.
+description: Find research databases and official data sources, compare institutional holdings with variable coverage, surface optional data access tools, and plan sample verification or audit a local CSV export. Use when asked which database can support a research question, how to find Chinese listed-company, government, regional, or macro data, or how to check library access, required fields, time coverage, and export rights. Includes a public Xiamen University library index and can read a compatible local catalog.
 ---
 
 # 研究数据库目录
 
 读取 [数据模型与证据规则](references/data-model.md)，按实际研究需求查来源。运行脚本时使用本 Skill 下的 `scripts/catalog.py`，工作目录可在其他位置。内置公开快照可离线查询。已有个人版目录时，通过 `--data-dir <目录>` 指向其数据文件，并只在本地使用。
+
+## 可选取数工具
+
+`find` 显示可选工具概况；`show` 和 `plan` 的 `optional_tools` 提供工具原链接、用途、权限和验证状态。只有用户关心取数方式时，才简短提示最相关的路线。没有合适工具时仍可正常查库。第三方工具都不是依赖，不自动安装、连接、登录或取数。调查结果只说明公开材料中的候选能力，不代表账号权限或实际运行通过。
 
 ## 查找来源
 
