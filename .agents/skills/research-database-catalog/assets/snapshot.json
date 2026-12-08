@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "checked_on": "2026-12-08",
+  "catalog_source_url": "https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231",
+  "catalog_status_means": "官网资料标注的资源状态。校内用户的权限与导出尚未实测。",
+  "counts": {
+    "xmu": 284,
+    "external": 8,
+    "projects": 3,
+    "requirements": 8,
+    "matches": 19,
+    "public_checks": 1
+  }
+}

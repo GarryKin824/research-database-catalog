@@ -1,0 +1,4 @@
+interface:
+  display_name: "研究数据库目录"
+  short_description: "按研究问题筛选数据来源，核对馆藏范围、字段、历史区间和访问权限"
+  default_prompt: "使用 $research-database-catalog 为我的研究比较可用数据库、公开证据和待核验字段。"
