@@ -1,0 +1,635 @@
+{
+  "date": "2026-12-23",
+  "proof": {
+    "pisa": "https://webfs.oecd.org/pisa2022/CY08MSP_CODEBOOK_27thJune24.xlsx",
+    "planet": "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html",
+    "art": "https://github.com/MuseumofModernArt/collection",
+    "landsat": "https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2",
+    "worldcover": "https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200",
+    "ghsl": "https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_S",
+    "mod11": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A1",
+    "mod13": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1",
+    "mod11a2": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2",
+    "esri": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/io-lulc-annual-v02",
+    "sentinel": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a",
+    "target": "https://fred.stlouisfed.org/series/DFEDTARU",
+    "sp500": "https://fred.stlouisfed.org/series/SP500",
+    "vix": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "vixcls": "https://fred.stlouisfed.org/series/VIXCLS",
+    "sic12": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_12_ind_port.html"
+  },
+  "pisaCounts": {
+    "ALB": 6129,
+    "ARE": 24600,
+    "ARG": 12111,
+    "AUS": 13437,
+    "AUT": 6151,
+    "BEL": 8286,
+    "BGR": 6107,
+    "BRA": 10798,
+    "BRN": 5576,
+    "CAN": 23073,
+    "CHE": 6829,
+    "CHL": 6488,
+    "COL": 7804,
+    "CRI": 6113,
+    "CZE": 8460,
+    "DEU": 6116,
+    "DNK": 6200,
+    "DOM": 6868,
+    "ESP": 30800,
+    "EST": 6392,
+    "FIN": 10239,
+    "FRA": 6770,
+    "GBR": 12972,
+    "GEO": 6583,
+    "GRC": 6403,
+    "GTM": 5190,
+    "HKG": 5907,
+    "HRV": 6135,
+    "HUN": 6198,
+    "IDN": 13439,
+    "IRL": 5569,
+    "ISL": 3360,
+    "ISR": 6251,
+    "ITA": 10552,
+    "JAM": 3873,
+    "JOR": 7799,
+    "JPN": 5760,
+    "KAZ": 19769,
+    "KHM": 5279,
+    "KOR": 6454,
+    "KSV": 6027,
+    "LTU": 7257,
+    "LVA": 5373,
+    "MAC": 4384,
+    "MAR": 6867,
+    "MDA": 6235,
+    "MEX": 6288,
+    "MKD": 6610,
+    "MLT": 3127,
+    "MNE": 5793,
+    "MNG": 6999,
+    "MYS": 7069,
+    "NLD": 5046,
+    "NOR": 6611,
+    "NZL": 4682,
+    "PAN": 4544,
+    "PER": 6968,
+    "PHL": 7193,
+    "POL": 6011,
+    "PRT": 6793,
+    "PRY": 5084,
+    "PSE": 7905,
+    "QAT": 7676,
+    "QAZ": 7720,
+    "QUR": 3876,
+    "ROU": 7364,
+    "SAU": 6928,
+    "SGP": 6606,
+    "SLV": 6705,
+    "SRB": 6413,
+    "SVK": 5824,
+    "SVN": 6721,
+    "SWE": 6072,
+    "TAP": 5857,
+    "THA": 8495,
+    "TUR": 7250,
+    "URY": 6618,
+    "USA": 4552,
+    "UZB": 7293,
+    "VNM": 6068
+  },
+  "groups": {
+    "pisa": {
+      "scope": "pisa|国际学生评估|国际学生能力|15\\s*岁.{0,20}(?:学生|在校生|数学|阅读)|学生.{0,15}(?:合理值|似真值|ESCS)",
+      "source": "rd-pisa",
+      "table": "PISA 2022 学生表",
+      "join": "CNT + CNTSTUID",
+      "fields": [
+        {
+          "match": "社会经济|经济社会文化|家庭背景|家庭经济文化|ESCS",
+          "code": "ESCS",
+          "note": "经济、社会与文化地位指数，不等同于家庭收入。"
+        },
+        {
+          "match": "数学(?:成绩|能力|素养|似真值|表现|分数|得分|合理值)|^数学$|PV\\d+MATH",
+          "code": "PV1MATH–PV10MATH",
+          "note": "10 个数学成绩似真值分别估计，再合并估计与方差。"
+        },
+        {
+          "match": "阅读(?:成绩|能力|素养|似真值|表现|分数|得分|合理值)|^阅读$|PV\\d+READ",
+          "code": "PV1READ–PV10READ",
+          "note": "10 个阅读成绩似真值分别估计。"
+        },
+        {
+          "match": "科学成绩|科学素养|PV\\d+SCIE",
+          "code": "PV1SCIE–PV10SCIE",
+          "note": "10 个科学成绩似真值分别估计。"
+        },
+        {
+          "match": "性别|男女|ST004D01T|gender",
+          "code": "ST004D01T",
+          "note": "1 女，2 男。其他编码按代码本处理。"
+        },
+        {
+          "match": "学校(?:标识|编号|代码|ID|聚类)|校级标识|CNTSCHID",
+          "code": "CNTSCHID",
+          "note": "学校层匹配用 CNT + CNTSCHID。"
+        },
+        {
+          "match": "学生(?:标识|编号|代码|ID)|CNTSTUID",
+          "code": "CNTSTUID",
+          "note": "学生标识，与 CNT 一起使用。"
+        },
+        {
+          "match": "权重|抽样设计|BRR|W_FSTU",
+          "code": "W_FSTUWT + W_FSTURWT1–80",
+          "note": "最终权重与 80 个重复权重，按 BRR-Fay 法算抽样方差。"
+        },
+        {
+          "match": "^(?:国家|国家代码|国别|经济体|参与经济体|国家分组|CNT|country)$",
+          "code": "CNT",
+          "note": "三字符参与经济体代码。"
+        }
+      ],
+      "avoid": ""
+    },
+    "planet": {
+      "scope": "系外行星|太阳系外|exoplanet|pscomppars|pl_orbper|pl_rade|pl_bmasse|discoverymethod",
+      "source": "tech-nasa",
+      "table": "NASA PS",
+      "join": "pl_name，PS 取 default_flag=1",
+      "fields": [
+        {
+          "match": "轨道周期|公转周期|pl_orbper|orbital period",
+          "code": "pl_orbper + pl_orbperlim",
+          "note": "单位为天。只把限值标记为 0 的记录当作点值，另报缺失和限值。"
+        },
+        {
+          "match": "发现年份|发现年|发现时间|disc_year",
+          "code": "disc_year",
+          "note": "按发现年分组，不用发表年替代。"
+        },
+        {
+          "match": "发现方|探测方|发现技术|探测技术|discoverymethod",
+          "code": "discoverymethod",
+          "note": "按首次发现方法区分 Transit、Radial Velocity 等。"
+        },
+        {
+          "match": "设施|观测站|发现设备|disc_facility",
+          "code": "disc_facility",
+          "note": "发现设施可用于分层，无法直接给出探测概率。"
+        },
+        {
+          "match": "行星名|行星标识|行星编号|pl_name",
+          "code": "pl_name",
+          "note": "PS 每颗行星可有多组参数，先限定默认解再查重。"
+        },
+        {
+          "match": "恒星质量|st_mass",
+          "code": "st_mass",
+          "note": "太阳质量为单位，分方法检查缺失。"
+        },
+        {
+          "match": "行星半径|pl_rade",
+          "code": "pl_rade",
+          "note": "地球半径为单位，径向速度组可能缺失较多。"
+        },
+        {
+          "match": "行星质量|pl_bmasse",
+          "code": "pl_bmasse + pl_bmassprov",
+          "note": "核对质量和最小质量的来源及含义。"
+        },
+        {
+          "match": "视星等|sy_vmag",
+          "code": "sy_vmag",
+          "note": "V 波段星等，不能代替巡天完备性。"
+        },
+        {
+          "match": "宿主星距离|恒星距离|系统距离|距地球|^距离$|sy_dist",
+          "code": "sy_dist",
+          "note": "恒星系统距离，单位为秒差距。"
+        },
+        {
+          "match": "发现望远镜|disc_telescope",
+          "code": "disc_telescope",
+          "note": "发现时使用的望远镜。"
+        },
+        {
+          "match": "发现仪器|disc_instrument",
+          "code": "disc_instrument",
+          "note": "发现时使用的仪器。"
+        }
+      ]
+    },
+    "art": {
+      "scope": "moma|纽约现代艺术博物馆|museum of modern art",
+      "source": "archive-art",
+      "table": "MoMA Artworks.csv",
+      "join": "ObjectID，作者按 ConstituentID 连接",
+      "fields": [
+        {
+          "match": "入藏年|入藏日|入藏时|入藏期|购藏年|DateAcquired|^年份$",
+          "code": "DateAcquired",
+          "note": "按入藏日期取年，缺失日期不能用创作年份代替。",
+          "derive": true
+        },
+        {
+          "match": "创作年|创作日期",
+          "code": "Date",
+          "note": "创作日期可能是文本或区间。"
+        },
+        {
+          "match": "女性.*(?:比例|占比|份额)|女性.*(?:作品数|作品量)|女性.*参与|女性.*标记|女性.*虚拟|女性.*标识|性别缺失|未知性别",
+          "code": "ConstituentID + Gender + ObjectID",
+          "note": "拆分作者 ID 后连接 Artists.csv。按作品去重，分别统计未知、其他标签和合作署名。",
+          "derive": true
+        },
+        {
+          "match": "性别|女性|gender",
+          "code": "Artists.csv · Gender",
+          "note": "按 ConstituentID 连接作者表，缺失不等于男性。"
+        },
+        {
+          "match": "多[人名]|合作|署名|合著|作者数|艺术家数|作者标识|艺术家标识|ConstituentID",
+          "code": "ConstituentID",
+          "note": "先拆开多个作者 ID，再按 ObjectID 汇总。",
+          "derive": true
+        },
+        {
+          "match": "部门|department",
+          "code": "Department",
+          "note": "馆内部门，与作品分类不同。"
+        },
+        {
+          "match": "分类|作品类|门类|品类|类别|classification",
+          "code": "Classification",
+          "note": "按作品分类分层，不能用馆内部门替代。"
+        },
+        {
+          "match": "作品总数|入藏总数|入藏数量|分母|新入藏.*数",
+          "code": "ObjectID + DateAcquired",
+          "note": "按入藏年去重计数，明确未知性别作品是否进入分母。",
+          "derive": true
+        },
+        {
+          "match": "作品ID|作品标识|作品编号|ObjectID",
+          "code": "ObjectID",
+          "note": "每件作品计一次。"
+        }
+      ]
+    },
+    "landsat": {
+      "scope": "landsat|陆地卫星|L2SP|ST_B10|SR_B[45]",
+      "source": "geo-l2",
+      "table": "Landsat 8/9 L2SP",
+      "join": "同日有效像元 → 同一网格",
+      "fields": [
+        {
+          "match": "地表温度|LST|ST_B10",
+          "code": "ST_B10",
+          "note": "原始值 × 0.00341802 + 149 得 K，再减 273.15 得 °C。剔除无效、云和阴影像元。",
+          "derive": true
+        },
+        {
+          "match": "植被|绿度|FVC|NDVI|SR_B[45]",
+          "code": "SR_B4 + SR_B5",
+          "note": "两波段原始值各乘 0.0000275 再减 0.2。用红光和近红外计算 NDVI，覆盖度另定端点。",
+          "derive": true
+        },
+        {
+          "match": "云掩膜|像元质量|有效像元|QA_PIXEL",
+          "code": "QA_PIXEL",
+          "note": "剔除云、阴影等无效像元，按网格记录有效率。"
+        }
+      ],
+      "start": 2013,
+      "domain": "geo"
+    },
+    "worldcover": {
+      "scope": "worldcover",
+      "source": "geo-world",
+      "table": "ESA WorldCover",
+      "join": "同一网格的有效陆地面积",
+      "fields": [
+        {
+          "match": "建成|建筑覆盖|built.up|builtup",
+          "code": "Map = 50",
+          "note": "仅 2020 和 2021 两期。按有效陆地面积计算建成区比例。",
+          "derive": true
+        }
+      ],
+      "domain": "geo"
+    },
+    "ghsl": {
+      "scope": "ghsl|ghs.built",
+      "source": "geo-ghsl",
+      "table": "GHS-BUILT-S",
+      "join": "同一网格的有效陆地面积",
+      "fields": [
+        {
+          "match": "建成|建筑覆盖|built.up|builtup",
+          "code": "built_surface",
+          "note": "单位为平方米，汇总后除以陆地面积。核对五年期别，不当作任意单年的实测。",
+          "derive": true
+        }
+      ],
+      "domain": "geo"
+    },
+    "dynamic": {
+      "scope": "dynamic world",
+      "source": "geo-dw",
+      "table": "Dynamic World",
+      "join": "同一网格、同一时期",
+      "fields": [
+        {
+          "match": "建成|建筑覆盖|built.up|builtup",
+          "code": "label = 6",
+          "note": "2015 年 6 月起，先做同期分类合成，再按陆地面积加权。",
+          "derive": true
+        }
+      ],
+      "start": 2015,
+      "domain": "geo"
+    },
+    "dem": {
+      "scope": "copernicus dem|glo.?30|地表温度|landsat",
+      "source": "geo-copdem",
+      "table": "GLO-30",
+      "join": "同一网格",
+      "fields": [
+        {
+          "match": "高程|海拔|elev",
+          "code": "DEM",
+          "note": "单位为米，含建筑和植被。按有效像元汇总。",
+          "derive": true
+        }
+      ]
+    },
+    "shore": {
+      "scope": "海岸|距海|coast|OSM",
+      "source": "geo-shore",
+      "table": "OSM 海岸线",
+      "join": "网格中心与岸线采用同一投影",
+      "fields": [
+        {
+          "match": "距海|海岸.*距离|coast.dist",
+          "code": "海岸线矢量",
+          "note": "计算网格中心到最近岸线的距离，核对岸线日期。",
+          "derive": true
+        }
+      ]
+    },
+    "mod11": {
+      "source": "geo-mod11",
+      "table": "MOD11A1",
+      "scope": "MOD11A1|MODIS",
+      "join": "逐日起始日 + 像元",
+      "fields": [
+        {
+          "match": "夜间地表温度|夜间LST|夜间温度|地表温度.*夜间|LST_Night",
+          "code": "LST_Night_1km + QC_Night",
+          "note": "逐日，1 公里。先筛选质量标记，再用原始值 × 0.02 − 273.15 得 °C。",
+          "derive": true
+        },
+        {
+          "match": "地表温度|LST|地温",
+          "code": "LST_Day_1km + QC_Day",
+          "note": "逐日，1 公里。先筛选质量标记，再用原始值 × 0.02 − 273.15 得 °C。",
+          "derive": true
+        }
+      ],
+      "start": 2000,
+      "avoid": "MOD11A2|(?:8|八)\\s*(?:天|日)\\s*(?:平均|合成)|MYD11",
+      "domain": "geo"
+    },
+    "mod13": {
+      "scope": "MOD13Q1|MODIS",
+      "source": "geo-mod13",
+      "table": "MOD13Q1",
+      "join": "合成周期 + 像元",
+      "fields": [
+        {
+          "match": "植被|NDVI",
+          "code": "NDVI + SummaryQA",
+          "note": "16 天合成、250 米，原始值乘 0.0001，不能当作逐日观测。",
+          "derive": true
+        }
+      ],
+      "start": 2000,
+      "domain": "geo",
+      "avoid": "MOD11|Landsat|Sentinel|EVI"
+    },
+    "mod11a2": {
+      "source": "geo-mod11a2",
+      "table": "MOD11A2",
+      "scope": "MOD11A2|(?:8|八)\\s*(?:天|日)\\s*(?:平均|合成)",
+      "join": "8 天合成起始日 + 像元",
+      "fields": [
+        {
+          "match": "夜间地表温度|夜间LST|夜间温度|地表温度.*夜间|LST_Night",
+          "code": "LST_Night_1km + QC_Night",
+          "note": "8 天合成，1 公里。先筛选质量标记，再用原始值 × 0.02 − 273.15 得 °C。跨月的合成期要单列。",
+          "derive": true
+        },
+        {
+          "match": "地表温度|LST|地温",
+          "code": "LST_Day_1km + QC_Day",
+          "note": "8 天合成，1 公里。先筛选质量标记，再用原始值 × 0.02 − 273.15 得 °C。跨月的合成期要单列。",
+          "derive": true
+        }
+      ],
+      "start": 2000,
+      "avoid": "MOD11A1|MYD11",
+      "domain": "geo"
+    },
+    "esri": {
+      "source": "geo-esri",
+      "table": "Esri 年度土地覆盖",
+      "scope": "Esri|io-lulc|建成区|建成面|不透水面|built.up",
+      "join": "同年、同一网格的有效陆地面积",
+      "fields": [
+        {
+          "match": "建成|建筑覆盖|不透水面|built.up|builtup",
+          "code": "data = 7",
+          "note": "10 米年度分类。剔除水域、云和无数据像元，按面积求占比。建成类与不透水面不完全相同。",
+          "derive": true
+        }
+      ],
+      "start": 2017,
+      "end": 2023,
+      "domain": "geo",
+      "avoid": "worldcover|ghsl|ghs.built|Dynamic World"
+    },
+    "sentinel": {
+      "source": "geo-s2",
+      "table": "Sentinel-2 L2A",
+      "scope": "Sentinel[\\s-]?2|哨兵二号|哨兵2|B0[48]",
+      "join": "场景日期 + 同一网格",
+      "fields": [
+        {
+          "match": "植被|绿度|FVC|NDVI|B0[48]",
+          "code": "B04 + B08 + SCL",
+          "note": "红光、近红外均为 10 米。按元数据校正偏移和比例，用 SCL 去云和云影后算 NDVI。SCL 为 20 米。",
+          "derive": true
+        }
+      ],
+      "start": 2016,
+      "domain": "geo"
+    },
+    "target": {
+      "scope": "美国|联邦基金|美联储|FOMC|DFEDTARU|Fed funds",
+      "source": "ext-fred",
+      "domain": "market",
+      "table": "FRED · DFEDTARU",
+      "join": "生效日，另查声明日",
+      "avoid": "下限|中点|实际利率|有效利率|EFFR",
+      "fields": [
+        {
+          "match": "联邦基金目标利率|目标(?:区间|利率).*上限|DFEDTARU|政策方向|加息降息|利率决议",
+          "code": "DFEDTARU",
+          "note": "联邦基金目标区间上限，单位 %。变动 1 个百分点等于 100 个基点。方向需按前后有效值比较。",
+          "derive": true
+        }
+      ]
+    },
+    "sp500": {
+      "scope": "标普\\s*500|S&P\\s*500|SP500",
+      "source": "ext-fred",
+      "domain": "market",
+      "table": "FRED · SP500",
+      "join": "美国交易日",
+      "avoid": "含分红|全收益|总回报|期货|行业|板块|分钟|高频|日内|total return",
+      "fields": [
+        {
+          "match": "标普\\s*500|S&P\\s*500|SP500",
+          "code": "SP500",
+          "note": "价格指数收盘值，收益率另算。日表是滚动十年窗口，首尾年份不全。",
+          "derive": false
+        }
+      ]
+    },
+    "vix": {
+      "scope": "VIX|恐慌指数",
+      "source": "cboe-vix",
+      "domain": "market",
+      "table": "Cboe · VIX",
+      "join": "DATE",
+      "avoid": "盘中|日内|分钟|期货|开盘|最高|最低|VIXCLS|VIX9D|VIX3M",
+      "fields": [
+        {
+          "match": "\\bVIX\\b|恐慌指数",
+          "code": "CLOSE",
+          "note": "VIX 指数日收盘值。开盘、最高、最低另取 OPEN、HIGH、LOW。",
+          "derive": false
+        }
+      ]
+    },
+    "vixcls": {
+      "scope": "VIXCLS",
+      "source": "ext-fred",
+      "domain": "market",
+      "table": "FRED · VIXCLS",
+      "join": "美国交易日",
+      "avoid": "盘中|日内|分钟|期货|开盘|最高|最低",
+      "fields": [
+        {
+          "match": "VIXCLS|VIX|恐慌指数",
+          "code": "VIXCLS",
+          "note": "VIX 日收盘值。节假日和缺失日期不能补零。",
+          "derive": false
+        }
+      ]
+    },
+    "sfmps": {
+      "scope": "美联储|美国|FOMC|Bauer|MPS|FRBSF",
+      "source": "sf-surprise",
+      "domain": "market",
+      "table": "旧金山联储 · FOMC (update 2023)",
+      "join": "Date + Time",
+      "avoid": "USMPD|MP1|MP2|月度|按月|逐月",
+      "fields": [
+        {
+          "match": "政策意外|意外冲击|政策惊喜|超预期调息|MPS",
+          "code": "MPS + MPS_ORTH",
+          "note": "事件表有原始和正交化两列，不混用月表。超出本期时可改核 USMPD，MP1 与原指标定义不同。",
+          "derive": false
+        }
+      ]
+    },
+    "usmpd": {
+      "scope": "美联储|FOMC|USMPD|\\bMP1\\b",
+      "source": "sf-usmpd",
+      "domain": "market",
+      "table": "旧金山联储 · USMPD Statements",
+      "join": "声明时刻",
+      "avoid": "记者会|纪要|发布会",
+      "fields": [
+        {
+          "match": "\\bMP1\\b|当次.*意外",
+          "code": "MP1",
+          "note": "联邦基金期货隐含的当次目标变动意外，单位为百分点，换成基点需乘 100。"
+        },
+        {
+          "match": "FOMC.*(?:时间|日期|事件日)|会议日|公告日|决议日|声明时刻|时间戳|date_time",
+          "code": "date_time + Unscheduled",
+          "note": "用美国东部时间区分预定与临时公告。记者会和纪要在单独的工作表。",
+          "derive": false
+        }
+      ]
+    },
+    "sic12": {
+      "scope": "French|SIC|12\\s*行业组合|12 Industry",
+      "source": "french-ind",
+      "domain": "market",
+      "table": "Kenneth French · 12 Industry Portfolios",
+      "join": "交易日 + SIC 行业",
+      "avoid": "GICS|30 行业|48 行业|49 行业|月度|季度",
+      "fields": [
+        {
+          "match": "行业组合|行业收益|行业波动|板块收益|industry portfolio",
+          "code": "NoDur … Other",
+          "note": "12 个 SIC 行业的日收益率。区分市值加权和等权，-99.99 与 -999 表示缺失。不等同于 GICS。",
+          "derive": true
+        }
+      ]
+    }
+  },
+  "chinaOnly": [
+    "rd-cfps",
+    "rd-chfs",
+    "rd-charls",
+    "rd-cgss",
+    "rd-year",
+    "rd-moe",
+    "rd-difi",
+    "rd-nhc",
+    "rd-census",
+    "rd-local",
+    "ext-nbs-data",
+    "geo-cma",
+    "geo-ceads",
+    "geo-cnemc",
+    "geo-fjair",
+    "geo-mee",
+    "xm-tour",
+    "xm-book",
+    "13542722"
+  ],
+  "summaries": {
+    "planet": "轨道周期|公转周期|行星半径|行星质量|探测效率|pl_orbper|orbital period",
+    "museum": "女性|性别|作者|艺术家|合著|合作|创作年|gender|artist",
+    "student": "PISA|日韩|韩国|抽样权重|ESCS|ST004D01T"
+  },
+  "pisaAliases": {
+    "TWN": "TAP",
+    "XKX": "KSV"
+  },
+  "limits": {
+    "pisa": "收入|户籍|身份证|家庭住址|手机号|本校学号",
+    "geoSummer": "夏季|冬季|春季|秋季|[0-9一二三四五六七八九十]+月|月度|季度|同期|逐日|逐月|当季",
+    "annualChange": "年度变化|年度差分|年变化量|一阶差分|年增量|同比变化量",
+    "calendar": "^(?:统计年份|日历年|年份|观测年份|统计年度|年份标识|年份编号|前后时段|研究时段|时间分段|分段标记|时段分组|时间分组)$"
+  }
+}

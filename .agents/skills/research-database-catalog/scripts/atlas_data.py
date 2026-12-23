@@ -69,7 +69,11 @@ def dataset():
     world=series()["world"]
     measures=[{k:v for k,v in item.items() if k!="data"}|{"id":key}
               for key,item in world["series"].items()]
-    return dict(research=json.loads(read(ASSETS/"research.json")),local=local_data(),terms=json.loads(read(ASSETS/"domains.json")),tools=public_tools(),sources=sources,concepts=subjects,measures=measures,
+    evidence=json.loads(read(ASSETS/"field_evidence.json"))
+    evidence["samples"]=json.loads(read(ASSETS/"sample_counts.json"))
+    if set(g["source"] for g in evidence["groups"].values())-ids:
+        raise ValueError("Unknown source in field checks")
+    return dict(fieldEvidence=evidence,research=json.loads(read(ASSETS/"research.json")),local=local_data(),terms=json.loads(read(ASSETS/"domains.json")),tools=public_tools(),sources=sources,concepts=subjects,measures=measures,
                 countries=world["names"],english=world["english"],date=snapshot["checked_on"])
 
 

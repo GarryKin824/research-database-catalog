@@ -422,6 +422,7 @@ function act(name,v,b){
   case 'retryModel':if(S.pending){if(modelSession.active())requestDesign(S.pending.text,S.pending.follow);else modelSession.settings()}break;
   case 'studyTab':S.study.tab=v;renderAnswer(true);break;
   case 'studyDownload':downloadFile('鹭问-研究方案.md',studyMarkdown(),'text/markdown;charset=utf-8');break;
+  case 'checkSample':checkSample();break;
   case 'studyTemplate':csvDownload('鹭问-采集表',['匿名编号','观测时间',...new Set(S.study.plan.variables.map(v=>v.name))],[]);break;
   case 'groupFields':switchFieldView(b);break;
   case 'chooseStudySource':chooseFieldSource(v);break;
@@ -508,7 +509,7 @@ function act(name,v,b){
   case 'template':csvDownload('鹭问-记录表',S.guide.cols,[]);break;
   case 'questions':showDialog('匿名调查 · 参考问题',`<ol class="qs">${S.guide.questions.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><p class="muted">参与者自愿回答，不收集姓名、学号和联系方式。</p>${btn('copyQuestions','复制问题','','secondary')}`);break;
   case 'copyQuestions':copyText(S.guide.questions.join('\n'),b);break;
-  case 'privacy':showDialog('隐私',`<section class="info-block"><p>默认在当前页面检索与计算。接入模型后，提问、当前方案、近期对话和公开资料摘要会直接发往所选服务。导入表格只在本页分析，不随请求上传。请勿在提问中填写敏感信息。</p><p>默认密钥只用于本页，可反复提问。选择「记住此设备」后，本浏览器加密保存这把密钥和对应的模型、思考档位。能使用这个浏览器配置的人也能调用账户。在模型列表的「管理」中可逐个移除模型或断开整条连接。问题、对话、各版方案和导入的表格仅在本页保留，收藏只保存来源编号。模型服务的数据保留方式由其条款决定。</p><p>打开外部数据库会前往对应网站。表格、提纲和图表导出到你的设备，分享前请检查其中的字段和内容。</p>${S.saved.size?btn('forget','清除所有收藏','','secondary'):''}</section>`);break;
+  case 'privacy':showDialog('隐私',`<section class="info-block"><p>默认在当前页面检索与计算。接入模型后，提问、当前方案、近期对话和公开资料摘要会发往所选服务。使用手机配对时，仅加密的连接信息经过鹭问网站，两分钟后失效。问题和回复通过两台设备之间的加密连接传输，模型密钥留在电脑一侧。${campusHost?'使用南强智枢时，'+(campusHost.personal?'本机':'此站点')+'会转发 API 密钥和请求，转发程序不保存密钥、提问和回复。':''}导入表格只在本页分析，不随请求上传。请勿在提问中填写敏感信息。</p><p>默认密钥只用于本页，可反复提问。选择「记住此设备」后，本浏览器加密保存这把密钥和对应的模型、思考档位。能使用这个浏览器配置的人也能调用账户。在模型列表的「管理」中可逐个移除模型或断开整条连接。问题、对话、各版方案和导入的表格仅在本页保留，收藏只保存来源编号。模型服务的数据保留方式由其条款决定。</p><p>打开外部数据库会前往对应网站。表格、提纲和图表导出到你的设备，分享前请检查其中的字段和内容。</p>${S.saved.size?btn('forget','清除所有收藏','','secondary'):''}</section>`);break;
   case 'forget':b.textContent='确认清除 '+S.saved.size+' 个收藏';b.dataset.act='forgetYes';break;
   case 'forgetYes':S.saved.clear();try{localStorage.removeItem(saveKey)}catch{}d.close();nav();if(S.view==='saved'||S.view==='finder')listDB();if(S.view==='result')renderAnswer();break;
   case 'about':showDialog('关于鹭问',`<section class="info-block"><p>为研究问题查找数据、计算和比较的独立工具。灵感来自厦门大学芙蓉湖。与学校和图书馆无隶属关系。</p>
@@ -529,3 +530,4 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-package]')&&$('afterDownload'))$('afterDownload').hidden=false;
 });
 home();
+phoneLink.join();

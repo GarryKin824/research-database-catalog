@@ -670,3 +670,32 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .fieldBar:has(.checkline) .groupFields svg{display:none}
  .fieldBar:has(.checkline){gap:0 8px}
 }
+
+.fieldProof{width:100%;font-size:14px;color:var(--sub);line-height:1.65;overflow-wrap:anywhere}
+.fieldProof summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;cursor:pointer;padding:5px 0;color:var(--ink);font-variant-numeric:tabular-nums}
+.fieldProof summary span{color:#126856}
+.fieldProof.caution summary span{color:#955304}
+.fieldProof[open] summary svg{transform:rotate(180deg)}
+.fieldProof[open]{padding-bottom:6px}
+.fieldProof summary::-webkit-details-marker{display:none}
+
+
+.pairBody{padding:6px 4px 10px;text-align:center}
+#linkCode{color:var(--ink);font-weight:600;font-size:30px;letter-spacing:5px;line-height:1.6}
+#linkCode svg{width:min(250px,100%);height:auto;display:block;margin:auto}
+.pairBody .actions{justify-content:center}
+.pairBody .muted{font-size:14px}
+.pairAction{display:flex;align-items:center;justify-content:center;text-align:center;border-top:1px solid var(--line);width:100%;min-height:40px;font-size:14px;color:var(--blue)}
+.campusDownload{overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+
+
+.sampleCheck{display:grid;gap:10px;min-width:0}
+.sampleCheck small{color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.samplePick{display:grid;gap:9px;font-weight:600}
+.samplePick input{width:100%;min-width:0;max-width:100%}
+.samplePick input::file-selector-button{font:inherit;color:var(--blue);background:white;border:1px solid var(--line);border-radius:7px;padding:7px 12px;margin-right:10px}
+#sampleStatus{margin:6px 0;color:var(--blue);font-weight:600}
+#sampleRows label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4px 10px;border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#sampleRows select{width:100%;min-width:0}
+#sampleRows label small{grid-column:1/-1}
+.sampleCheck>*{min-width:0}

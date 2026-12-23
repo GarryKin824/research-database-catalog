@@ -104,6 +104,7 @@ function priorContext(){
  const sources=S.study?S.study.plan.variables.map(v=>sourceMap.get(v.source)).filter(Boolean):
   S.active?.direct?.length?S.active.direct.slice(0,5):S.guide?.refs?.slice(0,5)||[];
  const context={previous,public_only:S.only,evidence,
+  verified_fields:S.study?planFields().map(row=>[row.name,checkNote(row)]):undefined,
   sources:[...new Set(sources.map(s=>s.name))],history:t.trail.map(turn=>({
    user:turn.text.slice(0,750),assistant:turn.answer.slice(0,1200),version:turn.version||undefined
   }))};
@@ -159,7 +160,7 @@ function discussion(){
  </section>`;
 }
 function campusHelpLink(message){
- return message.includes('跨域')&&message.includes('南强智枢')?' '+downloadBundle('extension','下载鹭问扩展'):'';
+ return message.includes('跨域')&&message.includes('南强智枢')?' '+downloadBundle('windows','Windows 免安装版')+' · '+downloadBundle('extension','下载鹭问扩展'):'';
 }
 function followComposer(){
  const t=S.thread;

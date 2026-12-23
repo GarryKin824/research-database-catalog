@@ -17,7 +17,7 @@ def archive(path, entries):
             if not source.is_file() or source.is_symlink():
                 raise ValueError("Expected a regular file")
             info=zipfile.ZipInfo(name)
-            info.external_attr=0o100644 << 16
+            info.external_attr=(0o100755 if name=="luwen" else 0o100644) << 16
             output.writestr(info,source.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=8)
 
 

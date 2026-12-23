@@ -66,17 +66,21 @@ function profileTable(f){
  }
  return f;
 }
+async function fileTable(file){
+ if(!/\.(csv|tsv)$/i.test(file.name))throw new Error('支持 CSV 和 TSV 格式。可从电子表格导出 CSV 后再选择。');
+ if(file.size>8*1024*1024)throw new Error('请将样本控制在 8 MB 以内。');
+ const b=await file.arrayBuffer();let text;
+ try{text=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{text=new TextDecoder('gb18030',{fatal:true}).decode(b)}
+  return splitRows(text);
+}
 let fileJob=0;
 async function readFile(file){
  if(!file)return;
  const job=++fileJob,version=S.version;
  try{
-  if(!/\.(csv|tsv)$/i.test(file.name))throw new Error('支持 CSV 和 TSV 格式。可从电子表格导出 CSV 后再选择。');
-  if(file.size>8*1024*1024)throw new Error('请将样本控制在 8 MB 以内。');
-  const b=await file.arrayBuffer();let text;
-  try{text=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{text=new TextDecoder('gb18030',{fatal:true}).decode(b)}
+  const data=await fileTable(file);
   if(job!==fileJob||version!==S.version||S.view!=='home')return;
-  useTable(splitRows(text));
+  useTable(data);
  }catch(e){if(version===S.version)notice(e.message||'未能读取表格。')}
 }
 function useTable(f){

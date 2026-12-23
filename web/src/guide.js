@@ -140,7 +140,8 @@ function guide(a,ids=[],include=true){
  const hide=new Set([...d.disqualify,...S.exclude]);
  if(d.uni||/我国|中国|国内|小学/.test(q))hide.add('student-study');
  if(d.uni)hide.add('rd-pisa');
- const available=s=>s&&!hide.has(s.id)&&!expired(s)&&(!S.only||isPublic(s));
+ const ctx=evidenceContext(q,{question:q,unit:'',variables:[]});
+ const available=s=>s&&fieldAllowed(s,ctx)&&!hide.has(s.id)&&!expired(s)&&(!S.only||isPublic(s));
  const named=a.named.filter(available);
  const allSources=[...new Set([...ids,...named.map(s=>s.id),...topics.flatMap(t=>t.sources)])].map(id=>sourceMap.get(id)).filter(available);
  const common=topics.length>=2?topics[0].sources.filter(id=>topics.every(t=>t.sources.includes(id))).map(id=>sourceMap.get(id)).filter(available):[];
@@ -150,10 +151,16 @@ function guide(a,ids=[],include=true){
   if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime'){
    choices=[];t={...t,mode:'collect'};
   }
+  const title=t.id==='rd-pisa-score'?(q.match(/数学成绩|阅读成绩|科学素养|数学素养|PV\d+MATH/i)?.[0]||t.label):t.label;
+  const evidence=t.mode==='collect'?null:sourceProof({name:title,measure:q},ctx);
+  if(evidence){
+   const correct=sourceMap.get(evidence.source);
+   choices=evidence.status!=='gap'&&available(correct)?[correct]:[];
+  }
   const picked=sourceMap.get(S.selection[t.id]);
   if(available(picked)&&!choices.includes(picked))choices.push(picked);
-  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||choices[0];
-  return {t,choices,active,role:variableRole('',t.label,q,'',t)};
+  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||(evidence?.status==='proxy'?null:choices[0]);
+  return {t,choices,active,evidence,role:variableRole('',t.label,q,'',t)};
  });
  const selected=routes.map(x=>x.active).filter(Boolean);
  const refs=[...new Set([...ids.map(id=>sourceMap.get(id)).filter(available),...named,...selected,...allSources])];

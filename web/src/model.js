@@ -1,11 +1,21 @@
 const repository='https://github.com/GarryKin824/research-database-catalog';
 function downloadBundle(kind,title){
- const zip={extension:'luwen-extension.zip',agent:'luwen-agent.zip',skill:'luwen-skill.zip'}[kind];
+ const zip={windows:'luwen-windows.zip',extension:'luwen-extension.zip',agent:'luwen-agent.zip',skill:'luwen-skill.zip'}[kind];
  if(!zip)return '';
  const local=document.querySelector('meta[name="luwen-downloads"]')&&/^https?:$/.test(location.protocol);
  return `<a href="${local?zip:repository+'/raw/refs/heads/main/docs/'+zip}" ${local?'download':'target="_blank" rel="noopener noreferrer"'} class="link" data-package="${kind}">${esc(title)}${icon('download',14)}</a>`;
 }
 // Plaintext credentials never go into page state, URLs, messages, exports or localStorage.
+// Only the bundled campus build advertises this route. Other builds never
+// forward an existing key to a different origin.
+const campusHost=(()=>{
+ const mode=document.querySelector('meta[name=luwen-xmu]')?.content;
+ const session=document.querySelector('meta[name=luwen-session]')?.content;
+ if(!session||!/^[a-zA-Z0-9_-]{43}$/.test(session))return null;
+ const personal=mode==='personal'&&location.origin==='http://127.0.0.1:19217';
+ if(!personal&&!(mode==='managed'&&location.protocol==='https:'))return null;
+ return Object.freeze({personal,session,label:personal?'本机转发至 token.xmu.edu.cn':location.host+' 转发至 token.xmu.edu.cn'});
+})();
 const modelSession=(()=>{
  const endpoints=Object.freeze({
   xmu:['南强智枢 · 厦门大学','deepseek-v4.1-flash','https://token.xmu.edu.cn/v1/chat/completions'],
@@ -24,7 +34,7 @@ const modelSession=(()=>{
  const effortFor=(id,model)=>modelEffort.options(id,model);
  const supported=(id,model,effort)=>effort==='auto'||effortFor(id,model).levels.includes(effort);
  const defaultFor=(id,model)=>['qwen','deepseek'].includes(id)&&supported(id,model,'off')?'off':'auto';
- const active=()=>!!current;
+ const active=()=>!!current||phoneLink.guest();
  const secretFree=(v,c=current)=>typeof v==='string'&&(!c||!v.includes(c.key))&&accounts.every(a=>!v.includes(a.key));
  const campusName=model=>campusModels.find(row=>row[0]===model)?.[1];
  function pretty(model){
@@ -40,7 +50,7 @@ const modelSession=(()=>{
  };
  const locationName=c=>c.id==='xmu'&&campusName(c.model)?(c.model==='local'?'校内':'云端'):'';
  const displayName=c=>[accountName(c),nameOf(c),locationName(c)].filter(Boolean).join(' · ');
- const label=()=>current?displayName(current):accounts.length?'选择模型':'接入 AI';
+ const label=()=>phoneLink.guest()?'电脑 · '+phoneLink.name():current?displayName(current):accounts.length?'选择模型':'接入 AI';
  const ref=c=>c?{uid:c.uid,model:c.model}:null;
  const same=(a,b)=>a?.uid===b?.uid&&a?.model===b?.model&&a?.url===b?.url&&a?.key===b?.key;
  const findAccount=uid=>accounts.find(a=>a.uid===uid);
@@ -88,6 +98,7 @@ const modelSession=(()=>{
   return {items,selected:value.selected};
  }
  function badge(){
+  if(phoneLink.guest())return btn('model',icon('cube',16)+'<span>电脑 · 南强智枢</span>'+icon('down',13),'','modelBadge connected',label());
   if(!current)return btn('model',icon('cube',16)+'<span>'+label()+'</span>'+(accounts.length?'':'<span class="campusQuick">南强智枢</span>')+icon('down',14),'','modelBadge',accounts.length?'选择模型':'接入 AI · 南强智枢或其他模型');
   const name=nameOf(current),location=locationName(current);
   const adjustable=effortFor(current.id,current.model).levels.length;
@@ -106,6 +117,7 @@ const modelSession=(()=>{
  function stopCheck(){checking?.abort();checking=null}
  function activate(list,selection){
   const next=resolve(list,selection),changed=!same(current,next);
+  if((changed||next?.effort!==current?.effort)&&phoneLink.hosting())phoneLink.disconnect();
   if(changed){
    generation++;
    if(S.researchJob)finishPending();
@@ -213,7 +225,20 @@ const modelSession=(()=>{
   return c.id==='claude'?{'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+c.key};
  }
  const requestPolicy={mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
- const campusError=()=>new Error('请先连接校园网或学校 VPN。'+(campusExtension?'请检查扩展是否获准访问南强智枢。':'若浏览器限制跨域，请在鹭问浏览器扩展中接入南强智枢。'));
+ function request(c,url,options){
+  if(!campusHost||c.id!=='xmu')return fetch(url,options);
+  const list=options.method==='GET';
+  return fetch(new URL(list?'/api/xmu/models':'/api/xmu/chat',location.origin),{
+   ...options,method:'POST',credentials:'omit',mode:'same-origin',referrerPolicy:'same-origin',
+   headers:{...options.headers,'Content-Type':'application/json','X-Luwen-Session':campusHost.session},
+   body:list?'{}':options.body
+  });
+ }
+ const relayError=status=>campusHost&&({
+   502:'未连到南强智枢。请检查转发端的校园网或学校 VPN。',
+   503:'当前请求较多，请稍后再试。',504:'南强智枢响应超时，请稍后再试。'
+ })[status];
+ const campusError=()=>campusHost?new Error(campusHost.personal?'本机服务已断开，请重新打开鹭问免安装版。':'校内接入服务暂不可用。'): new Error('请先连接校园网或学校 VPN。'+(campusExtension?'请检查扩展是否获准访问南强智枢。':'南强智枢限制网页跨域访问，可用 Windows 免安装版或鹭问浏览器扩展。'));
  async function listModels(c,signal){
   const url=new URL(c.url);
   url.pathname=url.pathname.replace(/\/(?:chat\/completions|messages)$/,'/models');
@@ -221,9 +246,10 @@ const modelSession=(()=>{
   const timer=setTimeout(stop,18000);
   signal.addEventListener('abort',stop,{once:true});
   try{
-   const res=await fetch(url.href,{...requestPolicy,method:'GET',headers:headersFor(c),signal:controller.signal});
+   const res=await request(c,url.href,{...requestPolicy,method:'GET',headers:headersFor(c),signal:controller.signal});
    if(!res.ok){
     await res.body?.cancel().catch(()=>{});
+    if(c.id==='xmu'&&relayError(res.status))throw new Error(relayError(res.status));
     throw new Error(res.status===401?failures[401]:'无法读取模型列表，请手动填写模型 ID。');
    }
    const raw=await readBody(res);
@@ -258,11 +284,12 @@ const modelSession=(()=>{
   if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});
   const timer=setTimeout(stop,timeout);
   try{
-   const res=await fetch(c.url,{...requestPolicy,method:'POST',headers,body:JSON.stringify(body),signal:controller.signal});
+   const res=await request(c,c.url,{...requestPolicy,method:'POST',headers,body:JSON.stringify(body),signal:controller.signal});
    if(!res.ok){
     await res.body?.cancel().catch(()=>{});
     if((res.status===400||res.status===422)&&c.effort!=='auto')throw new Error('模型未接受这组参数。请将思考程度恢复为「默认」，或核对模型 ID。');
     if(c.id==='xmu'){
+     if(relayError(res.status))throw new Error(relayError(res.status));
      if(res.status===401)throw new Error('南强智枢未接受密钥，请核对控制台中的 API 密钥。');
      if(res.status===403)throw new Error('请连接校园网或学校 VPN，并检查密钥的 IP 限制。');
      if(res.status===429)throw new Error('南强智枢暂时限流，请稍后重试或在控制台查看剩余额度。');
@@ -370,6 +397,7 @@ const modelSession=(()=>{
       <span>${esc(nameOf(c))}</span><small>${esc(sub)}</small>${picked?icon('check',17):'<i></i>'}
      </button>`;
     }).join('')}</div>
+    ${campusHost?.personal&&current?.id==='xmu'?btn('phonePair',phoneLink.paired()?'手机已连接 · 管理':'连接手机','','pairAction'):''}
     <div class="pickerActions">${btn('addModel',icon('add',17)+'添加模型')}${btn('manageModels',icon('filter',16)+'管理')}</div>`;
    for(const el of panel.querySelectorAll('[data-act=pickModel]'))el.onclick=async()=>{
     const picked=all[+el.dataset.val];
@@ -379,6 +407,8 @@ const modelSession=(()=>{
    };
    panel.querySelector('[data-act=addModel]').onclick=()=>{closePicker();settings(null)};
    panel.querySelector('[data-act=manageModels]').onclick=()=>{closePicker();manage()};
+   const mobile=panel.querySelector('[data-act=phonePair]');
+   if(mobile)mobile.onclick=()=>{closePicker();phoneLink.open()};
    const control=panel.querySelector('[data-act=showEffort]');
    if(control)control.onclick=()=>pickerContents(true);
   }
@@ -388,6 +418,7 @@ const modelSession=(()=>{
   if(active?.classList.contains('modelRow'))active.parentNode.scrollTop=Math.max(0,active.offsetTop-active.parentNode.clientHeight/2);
  }
  async function toggle(button,tune=false){
+  if(phoneLink.guest()){phoneLink.show();return}
   if(loading)await loading;
   if(busy)return;
   if(!accounts.length||!button?.closest('[data-model-slot]')){settings(current?.uid);return}
@@ -464,8 +495,8 @@ const modelSession=(()=>{
      <div class="split">${out('https://token.xmu.edu.cn/','获取南强智枢密钥','link')}${out('https://token.xmu.edu.cn/models','模型展厅','small')}</div>
      <details id="campusSupport"><summary>接入说明</summary>
      <p>连接校园网或学校 VPN，统一身份登录后，进入「控制台 → API 密钥 → 创建」。</p>
-     ${campusExtension?'':'<p>在 Chrome 或 Edge 的扩展管理页打开开发者模式，加载解压后的文件夹，再从鹭问扩展接入。</p>'}</details>
-     ${campusExtension?'':`<p class="campusDownload">南强智枢限制网页直连，建议用${downloadBundle('extension','鹭问浏览器扩展')}。</p>`}
+     ${campusExtension||campusHost?'':'<p>电脑上解压 Windows 免安装版，打开 Luwen.exe 后在浏览器里接入。手机和电脑连同一个网络，在电脑的模型菜单点「连接手机」，用手机相机扫码，再核对数字。</p><p>也可在 Chrome 或 Edge 的扩展管理页打开开发者模式，加载解压后的文件夹，再从鹭问扩展接入。</p>'}</details>
+     ${campusExtension?'':campusHost?`<p class="campusDownload">${campusHost.personal?'本机通过校园网或学校 VPN 连接，关闭程序后停止。':'此站点会转发密钥及研究内容，请确认站点由你信任的单位管理。'}</p>`:`<div class="campusDownload">校园网或学校 VPN 内使用。普通网页直连受限。<br>${downloadBundle('windows','Windows 免安装版')} · ${downloadBundle('extension','浏览器扩展')}<br><button type="button" id="phoneHelp" class="link">手机如何连接电脑？</button></div>`}
     </section>
    </div>
    <div class="modelFields">
@@ -480,13 +511,14 @@ const modelSession=(()=>{
     <div id="extraChoices"></div></details>
    <div id="saveWrap"><label class="rememberChoice" ${savedModel.available?'':'hidden'}><input type="checkbox" id="rememberModel">记住此设备</label>
     <p class="muted" id="saveHint"></p></div>
-   <p class="muted">请求发往 <b id="receiver"></b>。<span id="modelHint"></span>${btn('usage','用量说明','','usageLink')}</p>
+   <p class="muted"><b id="receiver"></b>。<span id="modelHint"></span>${btn('usage','用量说明','','usageLink')}</p>
    <div id="usageInfo" class="muted" hidden>读取列表仅获取模型名称。测试连接调用一次，讨论一次，设计或修改方案最多两次。较深的思考通常需要更多时间和词元。</div>
    <div id="connectionStatus" role="status"></div>
    <div class="connectButtons">${editing?btn('disconnect',editing.keep?'断开并忘记':'断开连接','','removeModel'):''}
     ${btn('testModel','测试连接','','secondary')}<button type="submit" class="primary">${editing?'保存并启用':adding?'添加并启用':'启用模型'}</button>
    </div>
   </form>`);
+  if($('phoneHelp'))$('phoneHelp').onclick=()=>{$('campusSupport').open=true;$('campusSupport').scrollIntoView({block:'nearest'})};
   const form=$('connectModel'),provider=$('provider'),endpoint=$('endpoint'),key=$('providerKey'),model=$('modelId');
   const status=$('connectionStatus'),remember=$('rememberModel'),options=$('campusMode'),level=$('modelLevel');
   const extras=$('additionalModels'),extraChoices=$('extraChoices'),search=$('modelSearch');
@@ -506,7 +538,7 @@ const modelSession=(()=>{
    $('saveHint').textContent=remember.checked?'本浏览器下次可用这把密钥。共用设备请勿勾选。':savedModel.available?'仅本页可用，刷新后需重新输入。':'仅本页可用。长期使用可在扩展或 HTTPS 网页中记住密钥。';
   }
   function host(){
-   try{$('receiver').textContent=new URL(urlFor(service(),endpoint.value)).host}
+   try{$('receiver').textContent=service()==='xmu'&&campusHost?campusHost.label:new URL(urlFor(service(),endpoint.value)).host}
    catch{$('receiver').textContent='你指定的 HTTPS 服务'}
   }
   function refreshLevel(){
@@ -668,8 +700,11 @@ const modelSession=(()=>{
  });
  window.addEventListener('pageshow',()=>{update();loading=loadAccounts(true)});
  return Object.freeze({active,badge,settings,label,toggle,update,closePicker,secretFree,identity:()=>generation,
-   name:()=>current?nameOf(current):'',
+   canPair:()=>campusHost?.personal&&current?.id==='xmu',
+   peerChanged:()=>{generation++;if(S.researchJob)finishPending();closePicker();update()},
+   name:()=>phoneLink.guest()?phoneLink.name():current?nameOf(current):'',
    start:signal=>{
+    if(phoneLink.guest())return phoneLink.start(signal);
     const chosen=current;
     // Both design and review use the model and effort chosen at submission.
     return (system,input)=>invoke(chosen,system,input,signal);

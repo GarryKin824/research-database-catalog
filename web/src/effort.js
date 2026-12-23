@@ -57,7 +57,7 @@ const modelEffort=(()=>{
   const level=c.effort;
   const thinking=level!=='off'&&kind!=='default';
   let tokens=test?(thinking?1500:256):thinking?8192:3600;
-  if(c.id==='xmu'&&level==='auto')tokens=test?800:5600;
+  if(c.id==='xmu'&&level==='auto')tokens=test?1500:12288;
   if(!test&&thinking&&['high','xhigh','max'].includes(level))tokens=16384;
   if(!test&&kind==='gemini'&&/^gemini-2\.5/.test(c.model)&&level==='high')tokens=32768;
   const timeout=test?(thinking||c.id==='xmu'?60000:25000):thinking?240000:c.id==='xmu'?180000:90000;

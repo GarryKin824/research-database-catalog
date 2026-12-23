@@ -16,6 +16,7 @@ from statistics import correlation, fmean
 from atlas_data import dataset, local_data
 from discovery import index, base, accept, source_hits, norm
 from public_data import query_data, export
+import field_check
 
 
 def specification():
@@ -49,7 +50,7 @@ def clean_plan(raw):
         terms = item.get("terms", [])
         if not isinstance(terms, list) or len(terms) > 4:
             raise ValueError("每个变量最多 4 个短检索词。")
-        v = dict(name=label, measure=short(item.get("measure"), 500),
+        v = dict(name=label, measure=re.sub("ESCSESCS","ESCS",short(item.get("measure"),500),flags=re.I),
                  terms=[short(t, 80) for t in terms])
         if item.get("source"):
             v["source"] = short(item.get("source"), 100)
@@ -72,6 +73,8 @@ def verified_request(raw, text):
     kind = raw["dataset"]
     if kind not in rules["fields"] or set(raw)-{"dataset", *rules["fields"][kind]}:
         raise ValueError("只允许使用内置数据集的取数参数。")
+    if re.search(dataset()["fieldEvidence"]["summaries"].get(kind, "(?!)"),text,re.I):
+        raise ValueError("汇总表不能回答这个明细问题，请按变量核对原始记录。")
     req = {k: v for k, v in raw.items() if v is not None}
     if any(type(req[k]) is not int or not 1800 <= req[k] <= 2200
            for k in ("start", "end") if k in req):
@@ -132,7 +135,7 @@ def connector_hints(sid, connected):
     return sorted(picks, key=lambda p:not p["host_matches"])[:2]
 
 
-def candidates(v, access, excluded, tools, text):
+def candidates(v, access, excluded, tools, text, ctx):
     rankings = {}
     for term in dict.fromkeys([v["name"], *v["terms"]]):
         for rank, (sid, _) in enumerate(source_hits(term, access=access, exclude=excluded)[:5]):
@@ -144,10 +147,19 @@ def candidates(v, access, excluded, tools, text):
         rankings.pop("student-study", None)
     if re.search("大学生|本科生|研究生|高校", text):
         rankings.pop("rd-pisa", None)
-    choices = sorted(rankings, key=rankings.get, reverse=True)[:3]
+    check=field_check.verify(v,ctx)
+    if check:
+        sid=check.get("source")
+        choices=[sid] if (sid in index() and sid not in excluded and field_check.allowed(sid,ctx)
+                  and accept(index()[sid],access) and check["status"]!="gap") else []
+        if sid and not choices and check["status"]!="gap":
+            check=dict(status="filtered",note="来源不在允许范围内。")
+    else:
+        choices=[k for k in sorted(rankings,key=rankings.get,reverse=True) if field_check.allowed(k,ctx)][:3]
     options = [dict(**base(index()[k]), tools=connector_hints(k, tools)) for k in choices]
     return dict(name=v["name"], candidates=options,
-                status="candidate" if choices else "needs_collection")
+                field_check=check or {"status":"unchecked"},
+                status="candidate" if choices else "derived" if check and check["status"]=="derived" else "unverified")
 
 
 def profile(table, objective=""):
@@ -222,15 +234,24 @@ def assess(plan, public_only=False, connected_tools=(), exclude=()):
     if any(re.search(r"[:=/\\\s@]", t) for t in tools):
         raise ValueError("只传入当前宿主工具名，请勿传入配置、URL 或凭证。")
     excluded = set(exclude)
-    routes = [candidates(v, access, excluded, tools, text) for v in clean["variables"]]
+    ctx=field_check.context(clean)
+    routes = [candidates(v, access, excluded, tools, text, ctx) for v in clean["variables"]]
+    checked=[row["field_check"] for row in routes if "years" in row["field_check"] and not row["field_check"].get("transform")]
+    if len(checked)>1:
+        common=sorted(set.intersection(*(set(e.pop("years")) for e in checked)))
+        for e in checked:
+            e["joint_years"]=common
+    for v,row in zip(clean["variables"],routes):
+        if row["field_check"]["status"]=="proxy" or v.get("source") not in {s["id"] for s in row["candidates"]}:
+            v.pop("source",None)
     out = dict(format=specification()["format"], snapshot=dataset()["date"],
                public_only=public_only, plan=clean, routes=routes,
                evidence={"status":"not_requested"},
-               note="候选来源和宿主工具名称仅供定位。只有试取结果证明其对应样本确实可读。")
+               note="按 field_check 核对表名、字段和匹配键。代码本不证明个人权限，未匹配不代表原库缺失。")
     table = None
     if plan.get("request") is not None:
         try:
-            req = verified_request(plan["request"],text)
+            req = verified_request(plan["request"], text+" "+" ".join(v["name"] for v in clean["variables"]))
             ids = source_ids(req)
             if excluded.intersection(ids):
                 raise ValueError("取数请求使用了已排除的来源。")
@@ -263,8 +284,25 @@ def markdown(report):
     plan, evidence = safe(report["plan"]), report["evidence"]
     lines=["# "+plan["question"], "", plan["unit"], "", plan["method"], "", "## 变量和候选来源", ""]
     for v, route in zip(plan["variables"],report["routes"]):
-        sources="、".join(f'[{s["name"]}]({s["url"]})' for s in route["candidates"]) or "需自行采集"
-        lines.append(f'- {v["name"]}　{v["measure"]}　{sources}')
+        sources="、".join(f'[{s["name"]}]({s["url"]})' for s in route["candidates"]) or "未匹配"
+        info=route["field_check"]
+        label={"observed":"有数据","partial":"部分缺失","schema":"已核字段","proxy":"仅作代理",
+               "derived":"需计算","gap":"范围不符","filtered":"筛选已排除","unchecked":"待核实"}.get(info["status"],"待核实")
+        fields=[label]+[str(info[k]) for k in ("table","code","note","join") if k in info]
+        if info.get("period"):
+            fields.append("–".join(map(str, info["period"])))
+        for k in ("sample_counts", "counts"):
+            for group, count in info.get(k, {}).items():
+                if isinstance(count, dict):
+                    fields.append(group+" "+"、".join(f"{a} {b}" for a,b in count.items()))
+                else:
+                    fields.append(f"{group} {count}")
+        if info.get("joint_years") is not None:
+            fields.append(f"共同有效 {len(info['joint_years'])} 年")
+        if info.get("proof"):
+            fields.append("[字段依据]("+info["proof"]+")")
+        detail=" · ".join(fields)
+        lines.append(f'- {v["name"]}　{v["measure"]}　{sources}　{detail}')
     lines.extend(["","## 研究步骤","",*(f"{i}. {s}" for i,s in enumerate(plan["steps"],1)),
                   "",plan["limitation"],"",plan["fallback"],"","## 核对结果",""])
     if "complete_rows" in evidence:

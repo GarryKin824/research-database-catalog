@@ -23,7 +23,8 @@ function variableRole(raw,name,question,measure='',topic=null){
  return sides[0]===sides[1]?'':sides[0]?'x':'y';
 }
 function planFields(guide=null){
- const rows=guide?guide.routes.map(({t,choices,active,role})=>({
+ const rows=guide?guide.routes.map(({t,choices,active,role,evidence})=>({
+  evidence:S.selection[t.id]==='own'?null:evidence,
   key:t.id,name:t.label,mode:t.mode,measure:t.metric||'',choices,role,path:t,selected:active,
   picked:!!active&&S.selection[t.id]===active.id,own:S.selection[t.id]==='own',local:true
  })):S.study.plan.variables.map((v,i)=>{
@@ -32,7 +33,7 @@ function planFields(guide=null){
   const own=v.mode==='collect'&&!selected;
   const derived=!own&&computedMeasure(v,S.report);
   const path=fieldPath(v,[plan.question,plan.unit,S.q].join(' '));
-  return {...v,key:String(i),selected,own,derived,path,choices:routes[i],
+  return {...v,key:String(i),selected,own,derived,path,choices:routes[i],evidence:own?null:S.study.checks?.[i],
    picked:!!selected,local:false};
  });
  // Preserve the protocol order and original indices for reviews, version history and Agent handoff.
@@ -42,9 +43,13 @@ function planFields(guide=null){
 }
 function shownSources(row){
  if(row.own||row.derived&&!row.selected)return [];
+ if(row.selected&&!row.local&&!row.path)return [row.selected];
  return [...new Set([row.selected,...row.choices].filter(Boolean))].slice(0,2);
 }
 function seriesInfo(row,s){
+ const p=proofFor(row,s);
+ if(p?.url)return {name:p.table,url:p.url,note:''};
+ if(p)return {name:p.source==='ext-world-bank-wdi'?'世界银行 WDI':s.name,url:p.source==='ext-world-bank-wdi'&&p.code!=='date'?p.proof:s.direct||s.url,note:''};
  const access=fieldAccess(row.path,s);
  return {name:access?.name||s.name,url:access?.url||s.direct||s.url,note:access?.note||'',archive:access?.archive};
 }
@@ -58,6 +63,16 @@ function measureText(text){
  const p='<span class="measureText">'+esc(text)+'</span>';
  return Array.from(text).length<=54?p:
   `<details class="longMeasure"><summary title="展开或收起测量口径">${p}${icon('down',14)}</summary></details>`;
+}
+function evidenceLine(row){
+ if(row.local&&!row.evidence||row.own||row.derived)return '';
+ const p=row.evidence,chosen=row.selected;
+ if(!p||chosen&&!proofFor(row,chosen))return chosen?'<small class="fieldNote">字段与样本范围待核实</small>':'';
+ const summary=p.sample||proofLabels[p.status];
+ const warn=['gap','partial','proxy'].includes(p.status);
+ return `<details class="fieldProof${warn?' caution':''}"><summary><span>${esc(summary)}</span> ${esc(p.code||'')}${icon('down',14)}</summary>
+  ${p.table?'<strong>'+esc(p.table)+'</strong> · ':''}${esc(p.note)}
+  ${p.join?'<br>匹配用 '+esc(p.join):''} ${p.proof?out(p.proof,'字段依据','small'):''}</details>`;
 }
 function fieldRow(row){
  const list=shownSources(row);
@@ -77,13 +92,13 @@ function fieldRow(row){
   if(note)links+=`<span class="fieldNote">${esc(note)}</span>`;
   if(row.picked)links+=toolButton(row.selected,true);
  }
- const input=row.derived?btn('studyTab','由原表计算'+icon('right',14),'evidence','originalData'):
+ const input=row.evidence&&!row.evidence.source&&row.evidence.status==='derived'?'':row.derived?btn('studyTab','由原表计算'+icon('right',14),'evidence','originalData'):
   row.own||row.local&&!list.length&&row.mode==='collect'?'<span class="recordData">自行采集</span>':
-  !list.length?'<span class="recordData">暂无匹配的数据库</span>':'';
+  !list.length?'<span class="recordData">'+(row.evidence?.status==='gap'?'未找到适用数据':row.evidence?'当前筛选未包含此库':'暂无匹配的数据库')+'</span>':'';
  return `<div class="measureRow${row.local?' route':''}" data-field="${esc(row.key)}">
-  <div class="fieldTitle">${roleMark(row.role)}<h4>${esc(row.name)}</h4>${row.mode==='calculate'&&!row.derived?'<span class="formulaTag">需计算</span>':''}</div>
+  <div class="fieldTitle">${roleMark(row.role)}<h4>${esc(row.name)}</h4>${row.mode==='calculate'&&!row.derived&&row.evidence?.status!=='derived'?'<span class="formulaTag">需计算</span>':''}</div>
   <div class="fieldMeasure">${measureText(row.measure)}</div>
-  <div class="fieldLinks">${links}${input}</div>${change}</div>`;
+  <div class="fieldLinks">${links}${input}${evidenceLine(row)}</div>${change}</div>`;
 }
 function groupedSources(fields){
  const byId=new Map(),left=[];
@@ -100,7 +115,7 @@ function groupedSources(fields){
   const entries=rows.map(r=>{
    const a=seriesInfo(r,s);
    return `<li>${roleMark(r.role)}<strong>${esc(r.name)}</strong>${r.picked?'':'<span class="choiceKind">候选</span>'}
-    ${a.url!==(s.direct||s.url)?out(a.url,a.name,'seriesLink'):''}${measureText(r.measure)}${a.note?'<span class="fieldNote">'+esc(a.note)+'</span>':''}</li>`;
+    ${a.url!==(s.direct||s.url)?out(a.url,a.name,'seriesLink'):''}${measureText(r.measure)}${evidenceLine(r)}${a.note?'<span class="fieldNote">'+esc(a.note)+'</span>':''}</li>`;
   }).join('');
   return `<section class="dbGroup"><div class="groupHeader">
    ${btn('source',esc(s.name),s.id,'text-source')}<small>${esc(statusOf(s))}</small>
@@ -145,6 +160,7 @@ function studyScreen(r,reportHTML){
   </div>
   ${state.offline?btn('viewLocalOnly','单独查看 '+esc(state.offline)+icon('right',14),'','link'):''}
   <div class="actions planActions">${btn('studyDownload',icon('download',16)+'导出方案','','secondary')}${btn('studyHandoff',icon('cube',16)+'交给 Agent','','ghost')}
+   ${btn('checkSample',icon('grid',16)+'核对我的表','','ghost')}
    ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}</div>
  </section>`;
 }
@@ -167,7 +183,7 @@ function chooseFieldSource(id,local=false){
   const active=row.picked&&row.selected===s;
   return `<div class="sourceOption">
    <div>${out(info.url,info.name,'openField')}<small>${esc(statusOf(s))}</small>
-    <p>${esc(info.note||s.scope||s.subject)}</p><div class="optionLinks">
+    <p>${esc(proofText(proofFor(row,s))||info.note||s.scope||s.subject)}</p><div class="optionLinks">
      ${btn('source','查看详情',s.id,'small')}${info.archive?out(info.archive,'历史档案','small'):''}${toolButton(s,true)}
     </div></div>
    ${btn(action,active?icon('check',15)+'已选':'选用',id+'|'+s.id,active?'chosenOption':'secondary','选用'+info.name)}

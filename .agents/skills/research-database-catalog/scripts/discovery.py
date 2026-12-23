@@ -269,6 +269,8 @@ def wish(query,limit=5,access="all",exclude=(),start=None,end=None):
         raise ValueError("问题长度应为 1 到 12000 字符。")
     result=explore(query,access=access,limit=limit,exclude=exclude)
     request=direct_data(query,start,end)
+    if request and re.search(dataset()["fieldEvidence"]["summaries"].get(request.get("dataset"),"(?!)"),query,re.I):
+        request=None
     if request and request.get("dataset")=="world" and "ext-world-bank-wdi" in exclude:
         request=None
     if request and request.get("dataset")=="xiamen" and any(("xm-tour" if k=="visits" else "xm-book") in exclude for k in (request["measure"],request.get("compare")) if k):

@@ -1,17 +1,4 @@
-// Additional public series for the browser. All destinations are editorial, never model URLs.
-const webData=[
- ['fed-calendar','美联储 FOMC 日历','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
-  '逐次会议的日期、声明和纪要。早期记录见历史档案。',['FOMC','美联储议息会议','联邦公开市场委员会']],
- ['sf-surprise','旧金山联储 · 政策意外','https://www.frbsf.org/research-and-insights/data-and-indicators/monetary-policy-surprises/',
-  'FOMC 公告前后 30 分钟的期货利率变动构成的意外指标。可下载原始和正交化序列，单位为基点。',['Monetary Policy Surprises','FRBSF']],
- ['sf-usmpd','旧金山联储 USMPD','https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/',
-  '按声明、记者会等事件区分高频价格和利率变动，提供数据和构造意外指标的代码。',['USMPD','美国货币政策事件数据库']],
- ['french-ind','Kenneth French 数据库','https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html',
-  'Industry Portfolios 提供按 SIC 分组的美国行业收益，含日频表。行业口径与 GICS 不同。',['French Data Library','行业组合','Industry Portfolios']],
- ['cboe-vix','Cboe · VIX 历史数据','https://www.cboe.com/tradable-products/vix/vix-historical-data/',
-  'VIX 指数的历史日值及相关波动率指数。',['Cboe','VIX']]
-].map(([id,name,url,scope,tags])=>({id,name,url,scope,tags,kind:'公开',subject:'经济金融'}));
-DB.sources.push(...webData);
+// Match reviewed public series by the same source identifiers used by the native tools.
 const usPolicy=/美国|美联储|联邦基金|fomc|federal funds|\bfed\b|usmpd/i;
 const usMarket=/美国|美股|标普|道琼斯|纳斯达克|s&p|crsp|us stocks|industry portfolios/i;
 // Match a field independently of the other fields in a study. Context narrows the market.
