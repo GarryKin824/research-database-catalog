@@ -1,0 +1,94 @@
+{
+  "previous": "2026-12-08",
+  "checked_on": "2026-12-23",
+  "index_url": "https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231",
+  "bulletins": "https://library.xmu.edu.cn/ziyuan.jsp?urltype=tree.TreeTempUrl&wbtreeid=1175",
+  "added": [
+    {
+      "id": "16145915",
+      "name": "CNKI AI（畅享版/专业版）"
+    },
+    {
+      "id": "16044285",
+      "name": "InCites数据库 (Web of Science)"
+    },
+    {
+      "id": "16145945",
+      "name": "ProQuest Historical Periodicals Collections"
+    },
+    {
+      "id": "16145925",
+      "name": "Web of Science Research Intelligence"
+    },
+    {
+      "id": "16145905",
+      "name": "Web of Science Research Assistant"
+    }
+  ],
+  "unlisted": [
+    {
+      "id": "14620185",
+      "name": "Film & Television Literature Index with Full Text（EBSCO）"
+    },
+    {
+      "id": "15999765",
+      "name": "华艺电子书数据库－故宫特藏"
+    },
+    {
+      "id": "14847955",
+      "name": "InCites数据库 (Web of Science)"
+    },
+    {
+      "id": "16027185",
+      "name": "Reaxys数据库"
+    },
+    {
+      "id": "16026745",
+      "name": "Web of Science研究助手（AI工具）"
+    }
+  ],
+  "changes": [
+    {
+      "id": "16044525",
+      "name": "Choice智能金融终端",
+      "attribute": "试用期限",
+      "before": "2026-11-23至2027-01-31",
+      "after": "2026-11-23至2027-03-31"
+    },
+    {
+      "id": "16043725",
+      "name": "同花顺iFinD金融数据终端（集群版）",
+      "attribute": "试用期限",
+      "before": "2026-11-01至2026-12-31",
+      "after": "2026-11-01至2027-01-31"
+    },
+    {
+      "id": "15588855",
+      "name": "天禄云枢古籍数据库",
+      "attribute": "试用期限",
+      "before": "2026-01-21至2026-12-31",
+      "after": "2026-01-21至2027-06-30"
+    },
+    {
+      "id": "15794505",
+      "name": "纬度学术资源在线",
+      "attribute": "试用期限",
+      "before": "2026-05-28至2026-12-31",
+      "after": "2026-05-28至2027-06-30"
+    },
+    {
+      "id": "15764465",
+      "name": "芸窗思政学习平台",
+      "attribute": "试用期限",
+      "before": "2026-05-21至2026-12-31",
+      "after": "2026-05-21至2027-06-30"
+    },
+    {
+      "id": "15958185",
+      "name": "中国生物志库",
+      "attribute": "试用期限",
+      "before": "2026-09-16至2026-12-24",
+      "after": "2026-09-16至2027-06-30"
+    }
+  ]
+}

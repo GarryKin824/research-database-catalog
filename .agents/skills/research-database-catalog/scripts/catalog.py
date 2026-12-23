@@ -14,6 +14,8 @@ import sqlite3
 import sys
 import tempfile
 import unicodedata
+import discovery
+from panel_check import Panel, ordinal
 
 
 BUNDLED_DATA = Path(__file__).resolve().parents[1] / 'assets'
@@ -22,11 +24,15 @@ NULL_MARKERS = {'', 'na', 'n/a', 'null', 'nan', '<na>'}
 
 
 def read_json(name):
+    if name in ('external_sources.jsonl','public_checks.jsonl','research_matches.jsonl','research_projects.json') and not (DATA/name).exists():
+        return []
     with (DATA / name).open(encoding='utf-8-sig') as stream:
         return json.load(stream)
 
 
 def read_jsonl(name):
+    if name in ('external_sources.jsonl','public_checks.jsonl','research_matches.jsonl','research_projects.json') and not (DATA/name).exists():
+        return []
     with (DATA / name).open(encoding='utf-8-sig') as stream:
         return [json.loads(line) for line in stream if line.strip()]
 
@@ -36,17 +42,10 @@ def catalog():
 
 
 def tool_index():
-    # Older private catalogs do not have this optional file. The bundled
-    # survey applies only when both the catalog ID and source URL match.
-    path = DATA / 'tool_options.jsonl'
-    if path.is_file():
-        rows = read_jsonl(path.name)
-    else:
-        with (BUNDLED_DATA / 'tool_options.jsonl').open(encoding='utf-8') as stream:
-            rows = [json.loads(line) for line in stream if line.strip()]
-    allowed = {r['id'] for r in catalog()
-               if r.get('url') == f"https://library.xmu.edu.cn/info/5231/{r['id']}.htm"}
-    return {row['source_id']: row for row in rows if row['source_id'] in allowed}
+    items = {r["id"] for r in catalog()}
+    files = ["tool_options.jsonl", "public_tools.jsonl"]
+    return {r["source_id"]: r for name in files if (DATA / name).is_file()
+            for r in read_jsonl(name) if r["source_id"] in items}
 
 
 def optional_tools(record, index, brief=False):
@@ -62,6 +61,8 @@ def optional_tools(record, index, brief=False):
 
 
 def projects():
+    if DATA == BUNDLED_DATA:
+        return []
     return read_json('research_projects.json')
 
 
@@ -107,7 +108,7 @@ def joined_text(obj):
     return '' if obj is None else str(obj)
 
 
-def find(query, limit):
+def find(query, limit, literal=False):
     words = normalized(query).split()
     if not words:
         raise ValueError('请输入至少一个搜索词。')
@@ -115,7 +116,7 @@ def find(query, limit):
         raise ValueError('--limit 必须大于 0。')
     phrase = ' '.join(words)
     by_source = defaultdict(list)
-    for entry in read_jsonl('research_matches.jsonl'):
+    for entry in ([] if DATA == BUNDLED_DATA else read_jsonl('research_matches.jsonl')):
         text = normalized(' '.join([
             entry['requirement_label'], entry['requirement_needed'], entry['evidence'],
         ]))
@@ -173,14 +174,39 @@ def find(query, limit):
         }
         matches.append((score, brief))
     matches.sort(key=lambda pair: (-pair[0], normalized(pair[1]['title']), pair[1]['id']))
-    return {'query': query, 'count': len(matches), 'results': [entry for _, entry in matches[:limit]]}
+    legacy = [entry for _,entry in matches]
+    if DATA != BUNDLED_DATA or literal:
+        return {'query': query, 'count': len(matches), 'results': legacy[:limit]}
+    enriched = []
+    cached = {r['id']:r for r in legacy}
+    raw = source_index()
+    sources = discovery.index()
+    for sid,reason in discovery.source_hits(query):
+        entry = sources[sid]
+        rec = raw.get(sid,{})
+        result = cached.pop(sid, None) or {
+            'id':sid, 'title':entry['name'], 'url':entry['url'], 'group':rec.get('group','外部来源'),
+            'status':entry.get('status'), 'aliases':entry['tags'],
+            'access_assessment':rec.get('access_assessment'), 'optional_tools':optional_tools({'id':sid},tools_by_source,brief=True),
+            'matched_research':[]}
+        enriched.append(dict(result, reason=reason, kind=entry['kind'], notices=entry.get('notes',[]), direct=entry.get('direct')))
+    if not (discovery.compact(query).isascii() and len(discovery.compact(query))<=4):
+        enriched.extend(cached.values())
+    return {'query':query, 'count':len(enriched),'results':enriched[:limit]}
 
 
 def show(source_id):
     record = source_index().get(source_id)
+    extra = {}
+    if DATA == BUNDLED_DATA and source_id in discovery.index():
+        profile = discovery.details(source_id)
+        extra = {'discovery':profile}
+        if not record:
+            record = profile['source']
     if record is None:
         raise ValueError(f'找不到来源 ID {source_id}')
     return {
+        **extra,
         'source': record,
         'optional_tools': optional_tools(record, tool_index()),
         'public_checks': [
@@ -226,7 +252,7 @@ def build_sqlite(path):
     items = catalog()
     all_projects = projects()
     tools_by_source = tool_index()
-    matches = read_jsonl('research_matches.jsonl')
+    matches = [] if DATA == BUNDLED_DATA else read_jsonl('research_matches.jsonl')
     research_text = defaultdict(list)
     for match in matches:
         research_text[match['source_id']].append(joined_text({
@@ -324,7 +350,15 @@ def audit_csv(args):
     keys = columns(args.key)
     if not required:
         raise ValueError('--required 至少需要一个列名。')
-    all_needed = list(dict.fromkeys(required + keys + ([args.date_column] if args.date_column else [])))
+    entities = columns(args.entity)
+    if args.frequency and not args.date_column:
+        raise ValueError('--frequency 需要 --date-column')
+    if not args.frequency and (args.balanced or entities):
+        raise ValueError('--entity 和 --balanced 需要 --frequency')
+    if args.frequency and args.date_column in entities:
+        raise ValueError('主体列不能包含时间列')
+    panel = Panel(args.frequency, entities, start, end, args.balanced) if args.frequency else None
+    all_needed = list(dict.fromkeys(required + keys + entities + ([args.date_column] if args.date_column else [])))
     row_count = blank_rows = odd_rows = 0
     nulls = Counter()
     seen_keys = set()
@@ -365,6 +399,7 @@ def audit_csv(args):
                     repeated_keys.add(key)
                 else:
                     seen_keys.add(key)
+            current = None
             if has_date:
                 value = observed[args.date_column]
                 if is_null(value):
@@ -376,19 +411,32 @@ def audit_csv(args):
                     invalid_dates += 1
                     continue
                 valid_dates += 1
+            if has_date:
                 first_date = current if first_date is None else min(first_date, current)
                 last_date = current if last_date is None else max(last_date, current)
+            if panel:
+                group = tuple(observed.get(col,'').strip() for col in entities)
+                panel.add(None if any(is_null(x) for x in group) else group, current)
 
     covers_start = None if start is None or first_date is None else first_date <= start
     covers_end = None if end is None or last_date is None else last_date >= end
+    if panel and first_date is not None:
+        if start:
+            covers_start = ordinal(first_date, args.frequency) <= ordinal(start, args.frequency)
+        if end:
+            covers_end = ordinal(last_date, args.frequency) >= ordinal(end, args.frequency)
     passed = bool(
         header and all(header) and row_count and not missing_cols and not duplicate_cols
         and not odd_rows and not nulls and not duplicate_key_rows and not invalid_dates
         and (start is None or covers_start) and (end is None or covers_end)
     )
+    panel_report = panel.result() if panel else None
+    if panel_report:
+        passed = passed and panel_report['passed']
     return {
+        'panel_check': panel_report,
         'passed': passed,
-        'file': str(Path(args.path)),
+
         'encoding': args.encoding,
         'header': header,
         'nonempty': row_count > 0,
@@ -421,18 +469,20 @@ def audit_csv(args):
             'covers_start': covers_start,
             'covers_end': covers_end,
         },
-        'scope': '仅检查本地导出样本。日期为边界核对。账号、订购、数据完整性和访问证据状态由独立核验记录管理。',
+        'scope': '日期默认按日比较，指定频率时按周期比较。样本结果只适用于已导出记录。',
     }
 
 
 def parser():
-    root = argparse.ArgumentParser(description='离线查询厦门大学图书馆数据库字典及研究取数计划。使用 UTF-8 输出 JSON。')
+    root = argparse.ArgumentParser(description='鹭问 · 研究问题、公开指标、厦大馆藏与批量取数。UTF-8 JSON。')
     root.add_argument('--data-dir', type=Path, help='包含兼容 JSON/JSONL 文件的目录。默认使用公开快照。')
     subs = root.add_subparsers(dest='command', required=True)
-    subs.add_parser('projects', help='列出研究项目和需求 ID。')
+    discovery.add_commands(subs)
+    subs.add_parser('projects', help='列出自备目录的项目。公开版不包含项目。')
     search = subs.add_parser('find', help='在名称、别名、用法和研究需求中查找关键词。')
     search.add_argument('query', help='单个关键词，或用引号包裹多个空格分隔词。')
     search.add_argument('--limit', type=int, default=20, help='最多返回的匹配数量，默认为 20。')
+    search.add_argument('--literal', action='store_true', help='仅按目录原词匹配。')
     detail = subs.add_parser('show', help='按来源 ID 显示完整词条和公开核验记录。')
     detail.add_argument('source_id', help='目录数字 ID 或扩展来源的 ext- ID。')
     project = subs.add_parser('project', help='按 ID 查看项目、数据需求和候选来源。')
@@ -455,6 +505,9 @@ def parser():
     audit.add_argument('--start', help='预期覆盖开始日期，采用 YYYY-MM-DD。')
     audit.add_argument('--end', help='预期覆盖结束日期，采用 YYYY-MM-DD。')
     audit.add_argument('--encoding', default='utf-8-sig', help='CSV 编码，默认为 utf-8-sig。')
+    audit.add_argument('--frequency', choices=['year','quarter','month'], help='按指定频率检查每个主体是否逐期有一行。')
+    audit.add_argument('--entity', nargs='+', action='append', help='主体列，省略则整表视为一个序列。')
+    audit.add_argument('--balanced', action='store_true', help='要求每个已出现的主体覆盖完整起止区间。')
     return root
 
 
@@ -464,10 +517,14 @@ def main():
     if args.data_dir is not None:
         DATA = args.data_dir.expanduser().resolve()
     try:
-        if args.command == 'projects':
+        if args.command in discovery.COMMANDS:
+            if DATA != BUNDLED_DATA:
+                raise ValueError('自备目录可使用 find、show、projects、project、plan、audit-csv 和 build-sqlite。')
+            result = discovery.run(args)
+        elif args.command == 'projects':
             result = project_list()
         elif args.command == 'find':
-            result = find(args.query, args.limit)
+            result = find(args.query, args.limit, args.literal)
         elif args.command == 'show':
             result = show(args.source_id)
         elif args.command == 'project':

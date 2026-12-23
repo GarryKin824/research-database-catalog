@@ -15,11 +15,13 @@ param(
     [string] $SkillsDir,
 
     [ValidatePattern('^[0-9a-fA-F]{40}$')]
-    [string] $ExpectedCommit
+    [string] $ExpectedCommit,
+
+    [string] $RepositoryUrl
 )
 
 $ErrorActionPreference = 'Stop'
-$repositoryUrl = 'https://github.com/GarryKin824/research-database-catalog.git'
+
 $repo = Split-Path -Parent $PSScriptRoot
 $skillName = 'research-database-catalog'
 $skillPath = ".agents/skills/$skillName"
@@ -94,6 +96,12 @@ try {
     # Reuse a local tag if present. Otherwise fetch just the requested release.
     & git -C $repo show-ref --verify --quiet $tag 2>$null
     if ($LASTEXITCODE -ne 0) {
+        if (-not $RepositoryUrl) {
+            $RepositoryUrl = (& git -C $repo remote get-url origin 2>$null)
+        }
+        if (-not $RepositoryUrl -or $RepositoryUrl -notmatch '^https://[a-zA-Z0-9.-]+/[\w.-]+/[\w.-]+$') {
+            throw 'Specify -RepositoryUrl with the trusted HTTPS git repository URL.'
+        }
         $repo = Join-Path $stage 'source'
         Invoke-Git clone --quiet --depth 1 --branch $Version --single-branch $repositoryUrl $repo
     }

@@ -1,14 +1,23 @@
 {
-  "schema_version": "1.0",
-  "checked_on": "2026-12-08",
+  "schema_version": "2.0",
+  "checked_on": "2026-12-23",
   "catalog_source_url": "https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231",
-  "catalog_status_means": "官网资料标注的资源状态。校内用户的权限与导出尚未实测。",
+  "catalog_status_means": "公开目录和馆方详情的标注。账号、字段和导出未实测。",
   "counts": {
     "xmu": 284,
-    "external": 8,
-    "projects": 3,
-    "requirements": 8,
-    "matches": 19,
-    "public_checks": 1
+    "external": 119,
+    "public_checks": 1,
+    "concepts": 135,
+    "indicators": 35
+  },
+  "groups": {
+    "中文资源": 138,
+    "外文资源": 146
+  },
+  "statuses": {
+    "试用": 34,
+    "正式": 234,
+    "自建": 7,
+    "特色": 9
   }
 }

@@ -1,0 +1,37 @@
+{
+  "format": "luwen.research.v1",
+  "design": {
+    "question":"把意愿改写成一句可检验的问题，保留用户的限制，避免预设答案",
+    "unit":"观察对象、抽样范围、时间窗及每行含义",
+    "method":"具体比较或分析方法，写清对照和所需的匹配条件",
+    "variables":[{"name":"短字段名","measure":"如何观察、计量或编码","terms":["检索词","同义词"]}],
+    "steps":["从哪里开始收集什么","如何清洗、对齐并检验","用什么反例或稳健性检查"],
+    "limitation":"关键证据缺口或最可能的偏差",
+    "fallback":"缺数据时具体改用什么材料或安排",
+    "request":null
+  },
+  "sources": {
+    "world":"ext-world-bank-wdi","weather":"geo-ghcn","sea":"geo-psmsl","xiamen":"xm-book","student":"student-study","museum":"archive-art","planet":"tech-nasa"
+  },
+  "fields": {
+    "world":["countries","indicators","start","end"],
+    "xiamen":["measure","compare","start","end"],
+    "student":["feature","course"],
+    "weather":["mode","threshold","start","end"],
+    "sea":["start","end"],
+    "planet":["start","end"],
+    "museum":["start","end"]
+  },
+  "scope": {
+    "world":"世界银行 WDI。仅按经济体和年统计。countries 用 ISO3 数组，ALL 代表所有经济体，WLD 代表世界汇总。indicators 用代码数组。",
+    "xiamen":"厦门市统计局。measure 选一表，compare 可选同频表，取各表首项按时间配对。六区和岛内外汇总只用于单表。",
+    "student":"葡萄牙两所中学按组汇总的课程末次成绩，没有个人记录或年份。course 取 mat 数学、por 葡语。feature 取 studytime 学习时间、absences 缺勤、internet 家中网络、traveltime 通学、goout 外出。",
+    "weather":"厦门站 1954–2025 完整年度观测，含缺测年。mode 取 avg 年均气温、mm 年降水、warm 日均温达标天数、hot 最高气温达标天数或 wet 降水达标天数。threshold 可选。",
+    "sea":"厦门站相对海平面年均值，1954–2003。",
+    "museum":"纽约 MoMA 1929–2025 年入藏数量，按作品类型分组。",
+    "planet":"NASA 1992–2025 年系外行星发现数量，按发现方法分组。"
+  },
+  "regional":"各市|城市间|城市的|各地市|各县|县级|省份|各省|省级|本市|区县|每个区|地级市|各区|各州|分区|各城市|省际|地市|市级|高校|中学校|本校|大学生|本科生|研究生|学生个体|单个企业|上市公司|个人收入|受访者|毕业生|微观数据|问卷|住户|家庭层面|小区|乡镇|校园|街道|受试者|按月|逐月|每月|季度|每季度|逐日|每天|每周|月度|日度|分行业",
+  "island":["island_pop","island_output","output"],
+  "excludeStudent":"大学生|大学校园|本科生|高校|研究生|我国|中国|厦大|小学|幼儿|中国香港|日本|美国|国内|本校|初中|全世界|全球|大学|高中生在中国|college student|university|chinese student"
+}
