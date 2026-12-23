@@ -160,10 +160,11 @@ function planningInput(q,previous,only,seed){
   suggestion:seed||undefined,...catalogDigest()
  };
 }
-function reviewInput(plan,routes,trial,only){
+function reviewInput(plan,routes,trial,only,revision){
  return {task:'结合所列资料范围和本页真实试取信息修订方案。检索命中不等于存在该变量。对每个变量，从同一行的候选选择一个来源编号，否则选 null。若 trial 给出的实测数据能回答问题，use_data 填布尔值 true。试取失败或对象、地区、频率或概念不匹配时填 false，并解释缺口。若只覆盖部分年份，明确可用区间。只描述如何做，不能自报分析结果。写清可执行的替代做法。缺数据时可以提出原创的定性或调查设计。不要把不匹配的来源勉强填入表内。',
+  ...(revision?{revision,change_rule:'逐项核对本轮要求和实际取到的年份、单位、样本及口径。修订后所有步骤和基期必须与本版数据一致。未能满足的要求写在 limitation。'}:{}),
   plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map(list=>list.map(s=>[s.id,s.name,s.scope?.slice(0,100),statusOf(s)])),
-  format:{use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],method:'修订后具体方法',steps:['操作、比较和核查，2到4条'],limitation:'证据边界与风险',fallback:'替代做法'}};
+  format:{...(revision?{changes:'一两句直接说明本版实际调整了什么，未完成的部分明确指出。'}:{}),use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],method:'修订后具体方法',steps:['操作、比较和核查，2到4条'],limitation:'证据边界与风险',fallback:'替代做法'}};
 }
 function applyReview(raw,plan,routes,trial){
  if(typeof raw.use_data!=='boolean'||!Array.isArray(raw.sources)||raw.sources.length!==routes.length)throw new Error(formatError);
@@ -178,6 +179,16 @@ function applyReview(raw,plan,routes,trial){
  return {plan:revised,ok};
 }
 
+function checkRevisionPeriod(plan){
+ const {start,end}=plan.request||{};
+ if(!Number.isInteger(start)||!Number.isInteger(end))return;
+ // Only check an explicit base year. References to earlier sources or policy dates are legitimate.
+ for(const line of [plan.method,...plan.steps]){
+  const matches=line.matchAll(/(?:^|[，。；、\s])(?:以|用|选取|选用|采用|将)\s*(\d{4})\s*年\s*(?:作为|为|定为|设为)\s*基(?:期|年|准年)/g);
+  for(const [,year] of matches)if(+year<start||+year>end)
+   throw new Error('回复以 '+year+' 年为基期，但本次数据只覆盖 '+start+'–'+end+' 年。已保留原方案，请指定范围内的基期再试。');
+ }
+}
 
 function cancelModel(){
  const job=S.researchJob;
@@ -188,7 +199,7 @@ function finishPending(){
  const pending=S.pending;
  S.pending=null;cancelModel();
  if(!pending)return;
- if(pending.follow&&S.study){renderAnswer(true);if($('followQ'))$('followQ').value=pending.text}
+ if(pending.follow&&S.thread)returnToFollow(pending.text);
  else {S.input=pending.text;home(true)}
 }
 function requestProgress(text,follow){
@@ -202,7 +213,7 @@ function requestProgress(text,follow){
 function failModel(reason){
  setPage('modelError',`<article class="answer waitDesign">
   ${btn('stopModel',icon('back',15)+'返回修改','','small')}
-  <h1>模型未能完成这次研究</h1><p class="warn" role="alert">${esc(reason)}</p>
+  <h1>模型未能完成这次研究</h1><p class="warn" role="alert">${esc(reason)}${campusHelpLink(reason)}</p>
   <div class="actions">${btn('model','检查设置','','ghost')}${btn('offlineOnce','仅用本页数据','','secondary')}${btn('retryModel','重试','','primary')}</div>
  </article>`);
 }
@@ -215,10 +226,12 @@ function requestDesign(q,follow=false,approved=false){
  if(!modelSession.secretFree(q)||/(?:sk-|Bearer\s+|AIza)[\w.-]{16,}/i.test(q)){
   notice('请先从问题中删除凭证或密钥。');return;
  }
- if(!approved&&(follow&&S.study?.connection!==modelSession.identity()||q.length>240||q.includes('\n')||sensitiveText(q))){
-  showDialog('发送前核对材料',`<div class="info-block"><p>以下文字${follow?'和上一版研究方案':''}将直接发给 ${esc(modelSession.label())}。请先移除身份信息和未获准外发的内容。</p>
+ const switched=follow&&S.thread.recipient!==modelSession.identity();
+ if(!approved&&(switched||q.length>240||q.includes('\n')||sensitiveText(q))){
+  showDialog('发送前核对材料',`<div class="info-block"><p>以下文字${follow?'、当前研究和近期对话':''}将直接发给 ${esc(modelSession.label())}。请先移除身份信息和未获准外发的内容。</p>
+   ${switched?`<details class="contextPreview"><summary>查看将一并发送的内容</summary>${contextPreview()}</details>`:''}
    <textarea class="pastetext" id="sendReview" maxlength="12000" autocomplete="off" spellcheck="false" aria-label="待发送文字">${esc(q)}</textarea>
-   <div class="dialog-tail">${btn('dismiss','取消','','ghost')}${btn('approveDesign','发送并研究','','primary')}</div></div>`);
+   <div class="dialog-tail">${btn('dismiss','取消','','ghost')}${btn('approveDesign',follow?'确认发送':'发送并研究','','primary')}</div></div>`);
   const button=$('detailBody').querySelector('[data-act=approveDesign]');
   button.onclick=()=>{
    const text=$('sendReview').value.trim();if(!text)return;
@@ -231,27 +244,46 @@ function requestDesign(q,follow=false,approved=false){
 async function startDesign(text,follow){
  if(!modelSession.active())return;
  cancelModel();
- const previous=follow&&S.study?studyPacket().plan:null;
+ const context=follow?priorContext():null;
+ const previous=context?.previous||null;
+ const mode=follow?S.thread.mode:'revise';
+ if(follow)saveVersion();
  const oldOnly=follow&&S.only;
  const job=new AbortController(),version=++S.version;
  S.researchJob=job;S.pending={text,follow};
+ const send=modelSession.start(job.signal);
  const stopped=()=>job.signal.aborted||S.version!==version||S.researchJob!==job;
- requestProgress(text,follow);
- let pendingPlan;
+ if(follow)waitForFollow(text);
+ else requestProgress(text,false);
+ let pendingPlan,summary='';
  try{
   const hint=infer(text);
   const only=!!(hint.publicOnly||oldOnly&&!/也可用馆藏|取消公开限制|不限公开|允许校内|可以用馆藏/.test(text));
-  const suggested=await localCandidate(hint);
+  const suggested=mode==='discuss'?null:await localCandidate(hint);
   if(stopped())return;
-  const first=planningInput(text,previous,only,{countries:hint.loc,indicators:hint.metrics,years:hint.range,request:suggested});
-  const raw=parseDesign(await modelSession.request(researchSystem,JSON.stringify(first),job.signal));
+  const base=mode==='discuss'?null:planningInput(text,previous,only,{countries:hint.loc,indicators:hint.metrics,years:hint.range,request:suggested});
+  const first=follow?conversationInput(text,mode,context,base):base;
+  const response=await send(researchSystem,JSON.stringify(first));
   if(stopped())return;
+  const turn=follow?readTurn(response,mode):{design:parseDesign(response)};
+  if(turn.answer){
+   recordTurn(text,turn.answer);
+   saveVersion();
+   renderAnswer();focusDiscussion();
+   return;
+  }
+  summary=turn.summary||'';
+  const raw=turn.design;
   const plan=cleanDesign(raw);
   $('modelProgress').textContent='正在核对来源与数据覆盖';
   const query=follow?plan.question:text;
   const a=infer(query);
   a.direct=[];a.publicOnly=only;
   if(follow&&hint.range.some(Boolean))a.range=hint.range;
+  if(follow&&raw.request&&previous?.request?.dataset===raw.request.dataset&&!hint.range.some(Boolean)&&
+     !a.range.some(Boolean)&&!raw.request.start&&!raw.request.end&&!/全(?:部)?年份|不限年份|取消时间|整个时期|所有年份|全时段/.test(text)){
+   a.range=[previous.request.start||null,previous.request.end||null];
+  }
   const routes=plan.variables.map(v=>matchingCandidates(v,plan.question+' '+plan.unit+' '+query,only));
   let trial=await tryRequest(raw.request,a,plan,only);
   if(!trial.report){
@@ -272,27 +304,30 @@ async function startDesign(text,follow){
   if(stopped())return;
   pendingPlan={plan:{...plan,request:null},routes,trial,query,only,a};
   $('modelProgress').textContent='正在根据可用证据修订方案';
-  const rawReview=parseDesign(await modelSession.request(researchSystem,JSON.stringify(reviewInput(plan,routes,trial,only)),job.signal));
+  const revision=follow?{instruction:text,previous_request:previous.request,last_exchange:context.history.at(-1)}:null;
+  const rawReview=parseDesign(await send(researchSystem,JSON.stringify(reviewInput(plan,routes,trial,only,revision))));
   if(stopped())return;
   const revised=applyReview(rawReview,plan,routes,trial);
-  presentStudy(pendingPlan,revised,follow);
+  if(follow&&revised.ok)checkRevisionPeriod(revised.plan);
+  if(follow&&typeof rawReview.changes==='string'&&rawReview.changes.trim())summary=shortText(rawReview.changes,800);
+  presentStudy(pendingPlan,revised,follow,text,summary);
  }catch(e){
   if(stopped())return;
   const reason=e instanceof Error&&e.name==='Error'&&modelSession.secretFree(e.message)?e.message:formatError;
-  if(pendingPlan)presentStudy(pendingPlan,{plan:pendingPlan.plan,ok:false,warning:'已保留初稿，资料尚未复核。'+reason},follow);
+  if(follow)returnToFollow(text,reason);
+  else if(pendingPlan)presentStudy(pendingPlan,{plan:pendingPlan.plan,ok:false,warning:'已保留初稿，资料尚未复核。'+reason},follow);
   else failModel(reason);
  }finally{if(S.researchJob===job)S.researchJob=null}
 }
-function presentStudy(pending,result,follow){
+function presentStudy(pending,result,follow,text,summary){
  const {routes,trial,query,only,a}=pending;
  const {plan,ok,warning}=result;
- const prior=follow&&S.study?{study:S.study,q:S.q,active:S.active,report:S.report,opts:S.opts,only:S.only}:null;
- if(prior){delete prior.study.prior}
- S.study={plan,routes,warning,prior,offline:!ok&&trial.report?trial.report.name:'',connection:modelSession.identity(),tab:'plan',
+ S.study={plan,routes,warning,offline:!ok&&trial.report?trial.report.name:'',tab:'plan',
   gap:!ok&&!warning&&trial.gap&&trial.gap!=='目录中尚无直接匹配的可计算数据。'?trial.gap:''};
  S.pending=null;S.q=query;S.input=query;S.only=only;
  S.active=ok?trial.detail:a;S.opts={};S.report=ok?trial.report:null;
  S.file=null;S.guide=null;S.exclude.clear();S.selection={};
+ saveResearch(text,follow,summary||plan.method);
  renderAnswer(true);
 }
 function studyScreen(r,reportHTML){
@@ -322,7 +357,7 @@ function studyScreen(r,reportHTML){
   <p class="constraint">${esc(p.limitation)}</p>
   <details><summary>替代方案</summary><p>${esc(p.fallback)}</p></details></section>
   <div class="actions planActions">${btn('studyDownload',icon('download',16)+'导出方案','','secondary')}${btn('studyHandoff',icon('cube',16)+'交给 Agent','','ghost')}
-  ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}${state.prior?btn('studyUndo','上一版','','small'):''}</div>
+  ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}</div>
  </section>`;
 }
 function chooseStudySource(i){

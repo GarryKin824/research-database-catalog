@@ -32,6 +32,10 @@ function icon(name,n=18){
  return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyphs[name]||''}"/></svg>`;
 }
 Object.assign(glyphs,{
+ bolt:'M14 2 4 14h7l-1 8 10-12h-7z',
+ restore:'M4 4v6h6M4 10a8 8 0 1 1 1 7',
+ effort:'M4 18v-3m5 3v-7m5 7V7m5 11V3',
+ chat:'M4 5h16v12H9l-5 4V5zm4 5h8m-8 3h5',
  arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7 7-7-7 7-7',
  out:'M6 18 18 6M7 6h11v11',right:'m9 6 6 6-6 6',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',

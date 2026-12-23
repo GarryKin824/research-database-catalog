@@ -70,13 +70,18 @@ async function run(useExtension){
    assert(!await other.isChecked('#rememberModel'));assert.equal(await status(other),null);
   }
   await open(a);
+  assert.equal(await a.locator('[data-act="pickModel"]').count(),2);
+  await a.click('[data-act=manageModels]');await a.locator('[data-act="editAccount"]').last().click();
   assert(await a.isChecked('#rememberModel'));assert.equal(await a.inputValue('#providerKey'),'');
   await a.click('[data-act=testModel]');await a.waitForSelector('#connectionStatus.ok');
   assert.equal(requests,1);
+  await a.click('[data-act=dismiss]');await open(a);await a.click('[data-act=addModel]');
   await a.selectOption('#provider','deepseek');
   assert(!await a.isChecked('#rememberModel'));
   await a.click('[data-act=testModel]');await a.waitForSelector('#connectionStatus.warn');assert.equal(requests,1);
-  await a.click('[data-act=disconnect]');
+  await a.click('[data-act=dismiss]');await open(a);await a.click('[data-act=manageModels]');
+  await a.locator('[data-act="editAccount"]').last().click();
+  await a.click('[data-act=disconnect]');await a.click('[data-act=disconnect]');
   await b.waitForSelector('.modelBadge.connected',{state:'detached'});
   assert.equal(await status(b),null);
   await b.reload();await b.waitForSelector('#q');await open(b);

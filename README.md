@@ -27,7 +27,14 @@
 
 ## 网页使用自己的模型
 
-点「接入 AI」，选择服务商、模型，输入个人密钥，点「启用模型」。可选南强智枢、DeepSeek、通义千问、OpenAI、Claude、Gemini 或自管的 OpenAI 兼容 HTTPS 接口。模型 ID 以账户实际可用列表为准。测试连接发一次短请求，每次研究最多发两次。服务费用或额度由所选账户承担。
+点「接入 AI」，选择服务商，填入个人密钥和模型，点「启用模型」。支持南强智枢、DeepSeek、通义千问、OpenAI、Claude、Gemini 和自定义 OpenAI 兼容 HTTPS 接口。
+
+- **添加多个模型**　点模型名 →「添加模型」。选带「已接入」的连接可沿用密钥，也可以接入另一个账户。点「读取列表」后展开「同时添加其他模型」多选。接口不提供列表时，手动填写模型 ID。
+- **切换模型与思考程度**　在提问框或追问框点模型名切换，勾号表示当前模型。点旁边的档位，拖动滑杆或直接选一档，右上角可恢复模型默认。每个模型独立设置。只对已适配的模型显示档位，若网关拒绝参数，可恢复默认重试。
+- **继续讨论**　在结果下直接追问。默认「自动」会根据提问决定是否修订。选「只讨论」可先问「为什么比较增幅？」，再选「改方案」说「按刚才的建议，改看 2015 到 2025 年」。新方案会单独保存为一版。在页首切回旧版，可接着那一版继续改。
+- **保留成果**　点「对话」定位到最新回复。刷新或另开新问题前，请先导出要保留的方案。导出只包含当前版本，不附对话记录。
+
+每次只使用选中的模型。测试连接和单次讨论各调用一次，设计或修改方案最多调用两次。深度思考通常需要更多时间和词元，使用所选账户的额度。
 
 ### 厦门大学学生
 
@@ -39,9 +46,9 @@
 
 ### 资料与密钥
 
-默认只在当前页面检索、计算。接入模型后，请求由浏览器直接发往所选服务，包含问题、上版方案、可用指标与公开资料摘要。选择云端模型时由对应云端服务处理。模型服务的数据保留方式由其条款决定。导入 CSV 或 TSV 表格的分析留在当前页面。不要把敏感材料粘贴到提问框。
+默认只在当前页面检索、计算。接入模型后，请求由浏览器直接发往所选服务，包含问题、当前方案、可用指标、公开资料摘要及部分公开数据行。追问会带上当前版本沿用的最近八轮对话。换模型后首次追问可预览内容，确认后才发送。选择云端模型时由对应云端服务处理。模型服务的数据保留方式由其条款决定。导入 CSV 或 TSV 表格的分析留在当前页面。不要把敏感材料粘贴到提问框。
 
-接入一次后可以连续提问。默认刷新即清除密钥。HTTPS 网页和浏览器扩展可以选择「记住此设备」，下次打开同一浏览器配置下的同一站点或扩展时自动接入。恢复连接本身不会调用模型。点「断开并忘记」删除已保存的连接。下载到本机的 HTML 单文件仅支持本页使用。
+接入一次后可以连续提问。默认刷新即清除密钥。HTTPS 网页和浏览器扩展可以选择「记住此设备」，下次打开同一浏览器配置下的同一站点或扩展时自动接入。恢复连接本身不会调用模型。在模型列表点「管理」可以移除单个模型，或进入设置点「断开并忘记」删除整条连接。更新已解压的扩展时，将新版解压到同一目录，再到扩展管理页点「重新加载」。下载到本机的 HTML 单文件仅支持本页使用。
 
 选择记住时，浏览器使用 Web Crypto 和 IndexedDB 保存加密的连接配置与不可导出的密钥。同一浏览器配置中的使用者和同源脚本仍可使用该连接。共用电脑上请保持此项关闭。建议使用短期、限额凭据。导出的方案包含问题、变量和取数条件，分享前请检查内容。
 
@@ -66,7 +73,7 @@ python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门�
 
 构建时会另存 `docs/luwen-web.zip`，便于从 GitHub 下载单文件网页。发布目录应为空。静态托管时上传 `build/release` 的全部文件，包含网页、按需加载的数据和三个可下载的压缩包。只需纯静态页和数据时用 `python web/build.py --site build/site`。单文件和扩展内含相同数据。源码自带的 `scripts/prepare_series.py` 和 `scripts/prepare_local.py` 用于从原始公开资料重建统计快照。
 
-运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。后者模拟接口响应，不使用真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
+运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。运行 `node web/tests/models.cjs` 验证多模型管理、档位和旧版连接升级，运行 `node web/tests/conversation.cjs` 验证连续追问、版本切换及失败恢复。模型测试使用模拟响应，无需真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 
 从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.2.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
 

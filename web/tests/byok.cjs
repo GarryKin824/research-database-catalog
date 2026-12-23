@@ -1,9 +1,7 @@
 // Tests never use a real credential. Every external request is intercepted.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
-const design={question:'厦门岛内和岛外的常住人口增速有何差异？',unit:'厦门六区按岛内外加总，每行对应一个年份。',method:'用同一年鉴的六区常住人口，比较岛内和岛外从 2010 到 2025 年的累计增幅。',variables:[{name:'常住人口',measure:'按行政区记录年末常住人口，单位为万人。',terms:['厦门统计年鉴','常住人口']},{name:'岛内外分组',measure:'思明和湖里归为岛内，其他四区归为岛外。',terms:['厦门人口']}],steps:['核对六区口径是否发生变动。','分组求和，比较累计增幅。'],limitation:'常住人口不等于户籍人口。',fallback:'缺测时改用各区共同有记录的年份。',request:{dataset:'xiamen',measure:'island_pop',start:2010,end:2025}};
-const reviewed={use_data:true,sources:['xm-book','xm-book'],method:'把六区按岛内外分成两组，分别比较常住人口累计增幅和净增人数。',steps:['从年鉴表 1-4-1 提取各区逐年常住人口，核对全市合计。','将思明、湖里加总为岛内，其余四区加总为岛外。','以 2010 年为基期计算两组累计增幅，再比较净增人数。'],limitation:'区级数字经四舍五入，合计可能有尾差。人口增量不能直接解释成迁入人数。',fallback:'若分区统计口径发生变化，缩小到同一口径的共同年份。'};
-
+const {design,reviewed}=require('./responses.cjs');
 const key='synthetic-test-value';
 const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人口增长更快？';
 (async()=>{
@@ -19,6 +17,8 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
   const submit=async q=>{await p.fill('#q',q);await p.click('.submit')};
   const wait=selector=>p.waitForSelector(selector,{state:'visible'});
   const open=async()=>{await click('model');await wait('#connectModel')};
+  const menu=async()=>{await click('model');await wait('#modelPicker')};
+  const switchCampus=async i=>{await menu();await p.click('[data-act=pickModel][data-val="'+i+'"]')};
   const connect=()=>p.click('#connectModel [type=submit]');
   const study=async()=>{await wait('.studyPlan');assert.equal(await p.locator('.studyPlan .warn').count(),0)};
   const getFile=async button=>{
@@ -41,7 +41,10 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
    if(!input.trial&&simulate==='invalid')response.request={dataset:'xiamen',measure:'unknown',unknown:true};
    if(!input.trial&&simulate==='limited')response={...response,question:'本校大学生通勤时间与成绩有关吗？',unit:'大学生',request:{dataset:'student',course:'mat',feature:'traveltime'}};
    if(simulate==='rogue'&&input.trial)response={...reviewed,method:'<img src=x onerror=alert(1)>',sources:['fabricated','https://invalid.example/']};
-   if(simulate==='new'&&input.trial)response.method='只比较共同覆盖的年份，替换原来的分析方法。';
+   if(simulate==='new'&&input.trial){
+    response.method='只比较共同覆盖的年份，替换原来的分析方法。';
+    response.steps=['核对共同年份。','以 2015 年为基期比较增幅。'];
+   }
    const text=simulate==='broken'?'{garbage':simulate==='echo'?key:content==='OK'?'OK':JSON.stringify(response);
    const reply=headers['x-api-key']?{content:[{type:'text',text}]}:{choices:[{message:{content:text}}]};
    return route.fulfill({json:reply});
@@ -60,8 +63,9 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
   assert.equal(requests.at(-1).body.model,'deepseek-v4.1-flash');
   await connect();
   await click('sample');assert.equal(requests.length,1);
-  await open();assert.equal(await p.inputValue('#providerKey'),'');
-  await p.selectOption('#campusMode','local');await connect();
+  await menu();await click('manageModels');await p.locator('[data-act=editAccount]').first().click();
+  assert.equal(await p.inputValue('#providerKey'),'');
+  await click('dismiss');await switchCampus(1);
   await submit(testQuestion);await study();
   assert.equal(requests.length,3);
   assert.equal(requests[1].body.model,'local');
@@ -81,13 +85,13 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
   assert.equal(packet.format,'luwen.research.v1');assert.equal(packet.plan.request.start,2015);
   assert.deepEqual(Object.keys(packet).sort(),['format','plan','public_only','snapshot']);
   simulate='new';
-  await p.fill('#followQ','换一种比较方法');await p.locator('#follow button').click();await wait('[data-act=studyUndo]');
+  await p.fill('#followQ','换一种比较方法');await p.locator('#follow [type=submit]').click();await wait('[data-act=studyUndo]');
   assert.equal(requests.at(-2).input.previous.request.start,2015);
   assert.match(await p.innerText('.studyPlan'),/替换原来的/);await click('studyUndo');
   assert(!(await p.innerText('.studyPlan')).includes('替换原来的'));
   const before=requests.length;
-  await open();await p.selectOption('#campusMode','deepseek-v4.1-flash');await connect();
-  await p.fill('#followQ','改成年度变化');await p.locator('#follow button').click();await wait('#sendReview');
+  await switchCampus(0);
+  await p.fill('#followQ','改成年度变化');await p.locator('#follow [type=submit]').click();await wait('#sendReview');
   await click('dismiss');assert.equal(requests.length,before);
   await click('home');await submit('学号和姓名不应发送');await wait('#sendReview');await click('dismiss');
   await submit('错误粘贴 '+key);assert.equal(requests.length,before);
@@ -111,7 +115,7 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
    if(scenario==='partial')assert.match(await p.innerText('.studyPlan'),/初稿/);
    if(scenario==='401'){await click('offlineOnce');await wait('#plot svg')}
    if(scenario==='429')assert.match(await p.innerText('.waitDesign'),/限流/);
-   if(scenario==='network')assert.match(await p.innerText('.waitDesign'),/扩展/);
+   if(scenario==='network')assert.match(await p.getAttribute('.waitDesign a[data-package=extension]','href'),/luwen-extension\.zip$/);
    await click('home');
   }
   simulate='delay';const initial=requests.length;
@@ -119,27 +123,36 @@ const testQuestion='2010 到 2025 年，厦门岛内和岛外哪里的常住人�
   for(let i=0;i<80&&!block;i++)await p.waitForTimeout(25);
   assert(block);await click('stopModel');block();await wait('#q');
   assert.equal(requests.length,initial+1);
-  simulate='';await open();await click('disconnect');
+  simulate='';await menu();await click('manageModels');await p.locator('[data-act=editAccount]').first().click();
+  await click('disconnect');await click('disconnect');
   await open();
   const providers=[
-   ['deepseek','api.deepseek.com'],['qwen','dashscope.aliyuncs.com'],['openai','api.openai.com'],
-   ['claude','api.anthropic.com'],['gemini','generativelanguage.googleapis.com'],['custom','models.example.org']
+   ['deepseek','api.deepseek.com','deepseek-flash',{thinking:{type:'enabled'},reasoning_effort:'high'}],
+   ['qwen','dashscope.aliyuncs.com','qwen-plus',{enable_thinking:true,thinking_budget:8192}],
+   ['openai','api.openai.com','gpt-5.4',{reasoning_effort:'high',store:false}],
+   ['claude','api.anthropic.com','claude-sonnet-4-6',{thinking:{type:'adaptive'},output_config:{effort:'high'}}],
+   ['gemini','generativelanguage.googleapis.com','gemini-2.5-flash',{reasoning_effort:'high'}],
+   ['custom','models.example.org','test-model',{}]
   ];
-  for(const [service,host] of providers){
+  for(const [service,host,model,params] of providers){
    await p.selectOption('#provider',service);assert.equal(await p.inputValue('#providerKey'),'');
-   if(!await p.inputValue('#modelId'))await p.fill('#modelId','test-model');
+   await p.fill('#modelId',model);
    if(service==='custom'){
     const n=requests.length;
     for(const value of ['http://bad.example/v1','https://bad.example/v1?token=x','https://bad.example/v1#test']){
-     await p.fill('#endpoint',value);await p.fill('#providerKey',key);await click('testModel');await wait('#connectionStatus.warn');
+     await p.fill('#endpoint',value);await p.fill('#modelId','test-model');await p.fill('#providerKey',key);await click('testModel');await wait('#connectionStatus.warn');
     }
-    assert.equal(requests.length,n);await p.fill('#endpoint','https://models.example.org/v1/');
+    assert.equal(requests.length,n);await p.fill('#endpoint','https://models.example.org/v1/');await p.fill('#modelId','test-model');
     assert.equal(await p.inputValue('#providerKey'),'');
    }
+   if(service==='custom')assert(!await p.isVisible('#modelLevel'));
+   else await p.selectOption('#modelLevel','high');
    await p.fill('#providerKey',key);await click('testModel');await wait('#connectionStatus.ok');
    const last=requests.at(-1);
    assert.equal(new URL(last.url).host,host);
-   if(service==='openai')assert.equal(last.body.store,false);
+   assert.equal(last.body.model,model);
+   for(const field of ['reasoning_effort','thinking','enable_thinking','thinking_budget','output_config','store'])
+    assert.deepEqual(last.body[field],params[field],service+' '+field);
    if(service==='claude')assert.equal(last.headers['anthropic-version'],'2023-06-01');
    if(service==='custom')assert.equal(last.url,'https://models.example.org/v1/chat/completions');
   }

@@ -7,7 +7,7 @@ const split=(main,extra='')=>`<div class="split">${main}${extra}</div>`;
 const seq=(min,max)=>Array.from({length:Math.max(0,max-min+1)},(_,i)=>min+i);
 const saveKey='luwen.catalog.favorites';
 function loadStars(){try{return new Set(JSON.parse(localStorage.getItem(saveKey)||'[]').filter(v=>sourceMap.has(v)))}catch{return new Set()}}
-const S={view:'home',batch:0,saved:loadStars(),q:'',input:'',file:null,active:null,report:null,opts:{},qdb:'',filter:'',tool:'',subject:'',limit:18,only:false,version:0,history:[],backup:null,exclude:new Set(),selection:{},sheet:[],study:null,researchJob:null,pending:null};
+const S={view:'home',batch:0,saved:loadStars(),q:'',input:'',file:null,active:null,report:null,opts:{},qdb:'',filter:'',tool:'',subject:'',limit:18,only:false,version:0,history:[],backup:null,exclude:new Set(),selection:{},sheet:[],study:null,thread:null,researchJob:null,pending:null};
 let timer;
 function toast(v){clearTimeout(timer);$('toast').textContent=v;$('toast').classList.add('show');timer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function notice(v){if($('inlineErr'))$('inlineErr').textContent=v;else toast(v)}
@@ -54,12 +54,13 @@ function bindComposer(){
  fitInput();
 }
 function setPage(name,html,top=true){
+ modelSession.closePicker();
  S.view=name;nav();$('app').innerHTML=html;document.body.dataset.view=name;
  if(top)scrollTo(0,0);
 }
 function home(edit=false){
  cancelModel();S.pending=null;S.version++;
- if(!edit){S.study=null;S.guide=null;S.input='';S.q='';S.active=null;S.file=null;S.report=null;S.history=[];S.backup=null;S.selection={};S.exclude.clear();S.only=false}
+ if(!edit){S.thread=null;S.study=null;S.guide=null;S.input='';S.q='';S.active=null;S.file=null;S.report=null;S.history=[];S.backup=null;S.selection={};S.exclude.clear();S.only=false}
  setPage('home',`<div class="landing"><div class="scene">${$('campus').innerHTML}</div><h1>你想研究什么？</h1>${composer()}
  <section class="suggest" id="suggest" ${S.file?'hidden':''}><div class="strip"><h2>试试这些问题</h2>${btn('shuffle',icon('refresh',14)+'换一组','','small')}</div><div class="suggestions" id="samples"></div></section></div>`);
  bindComposer();samples();
@@ -273,7 +274,7 @@ async function ask(value,fromExt=false,offline=false){
  if(!S.file&&!offline&&!fromExt&&modelSession.active()&&!directlyNamed(q,infer(q)).length){
   requestDesign(q);return;
  }
- cancelModel();S.pending=null;S.study=null;
+ cancelModel();S.pending=null;S.study=null;S.thread=null;
  S.q=q;S.input=q;S.opts={};S.selection={};S.exclude.clear();S.guide=null;S.report=null;
  const my=++S.version;
  const a=infer(q);S.only=a.publicOnly;
@@ -302,12 +303,14 @@ function renderAnswer(top=false){
   const secondary=refs.length&&r.kind!=='table'?`<details class="more-sources"><summary>${r.empty?'其他可查来源':'相关数据库'}${icon('down',17)}</summary>${sourceList(refs)}</details>`:'';
   content=reportBlock(r)+secondary;
  }else if(!S.study)content=(a.error?'<p class="warn">浏览器未能载入统计数据，可以直接查看来源。</p>':'')+guided(a);
+ if(!S.file&&!S.thread)S.thread=newThread();
  if(S.study)content=studyScreen(r,content);
- const reset=S.study?'<div data-model-slot>'+modelSession.badge()+'</div>':S.file?btn('clearFile',icon('close',16)+'移除表格','','small'):'';
+ const reset=S.file?btn('clearFile',icon('close',16)+'移除表格','','small'):threadControls();
  setPage('result',`<article class="answer${!r?' plan':''}">
  ${split(btn('home',icon('back',15)+'新问题','','small'),reset)}
  ${headerLine()}${content}
- <form id="follow"><label>${icon('pen',17)}<input autocomplete="off" maxlength="300" id="followQ" aria-label="继续提问" placeholder="${S.study?'补充条件或修改研究方案':r?.kind==='world'?'继续问，例如“换成法国和德国”':'补充要求或换个问题'}"></label><button type="submit" class="square" title="继续" aria-label="继续">${icon('arrow',20)}</button></form></article>`,top);
+ ${S.file?`<form id="follow"><label>${icon('pen',17)}<input autocomplete="off" maxlength="300" id="followQ" aria-label="继续提问" placeholder="继续分析这份表格…"></label><button type="submit" class="square" title="继续" aria-label="继续">${icon('arrow',20)}</button></form>`:followComposer()}</article>`,top);
+ bindFollow();
  if($('onlyPublic'))$('onlyPublic').onchange=e=>{S.only=e.target.checked;renderAnswer()};
  $('follow').onsubmit=e=>{e.preventDefault();follow($('followQ').value.trim())};
  for(const el of document.querySelectorAll('.controls select'))el.onchange=()=>adjust(el.id,el.value);
@@ -340,11 +343,13 @@ function adjust(id,value){
  refreshReport();
 }
 function follow(text){
- if(!text)return;
- if(S.study){
-  if(!modelSession.active()){modelSession.settings();return}
+ if(!text||S.researchJob)return;
+ if(!S.file&&S.thread&&(S.study||S.thread.turns.length||S.thread.mode!=='auto'||modelSession.active())){
+  if(!modelSession.secretFree(text)){notice('请先从问题中删除密钥。');return}
+  if(!modelSession.active()){modelSession.toggle(document.querySelector('#follow [data-act=model]'));return}
   requestDesign(text,true);return;
  }
+ if(S.thread)S.thread.draft='';
  const r=S.report;
  if(/^(只用|仅用|只要|只看|只找|仅看|仅限)(公开|免费)/.test(text)&&!r){S.only=true;renderAnswer();return}
  if(/^(去掉|不用|没有|排除|不要)/.test(text)&&S.guide){
@@ -399,10 +404,10 @@ function openPaste(){
 function act(name,v,b){
  const r=S.report,d=$('modal');
  switch(name){
-  case 'model':modelSession.settings();break;
+  case 'model':modelSession.toggle(b);break;
+  case 'tuneModel':modelSession.toggle(b,true);break;
   case 'getAgent':agentInstall();break;
   case 'copyInstall':copyText(installPrompt,b);break;
-  case 'disconnect':modelSession.disconnect();break;
   case 'viewLocalOnly':ask(S.q,false,true);break;
   case 'stopModel':finishPending();break;
   case 'offlineOnce':if(S.pending)ask(S.pending.text,false,true);break;
@@ -416,7 +421,10 @@ function act(name,v,b){
    if(S.study.routes[+i].some(s=>s.id===id))variable.source=id;else delete variable.source;
    d.close();renderAnswer();break;
   }
-  case 'studyUndo':{const last=S.study.prior;if(last){Object.assign(S,last);S.input=S.q;renderAnswer(true)}break}
+  case 'studyUndo':changeVersion(S.thread.index-1);break;
+  case 'studyNext':changeVersion(S.thread.index+1);break;
+  case 'showVersion':changeVersion(+v);break;
+  case 'jumpDiscussion':focusDiscussion();break;
   case 'studyHandoff':handoff();break;
   case 'studyJSON':downloadFile('鹭问-研究方案.json',JSON.stringify(studyPacket(),null,2),'application/json;charset=utf-8');d.close();break;
   case 'home':home();break;
@@ -499,7 +507,7 @@ function act(name,v,b){
   case 'template':csvDownload('鹭问-记录表',S.guide.cols,[]);break;
   case 'questions':showDialog('匿名调查 · 参考问题',`<ol class="qs">${S.guide.questions.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><p class="muted">参与者自愿回答，不收集姓名、学号和联系方式。</p>${btn('copyQuestions','复制问题','','secondary')}`);break;
   case 'copyQuestions':copyText(S.guide.questions.join('\n'),b);break;
-  case 'privacy':showDialog('隐私',`<section class="info-block"><p>默认在当前页面检索与计算。接入模型后，提问框文字、上一版方案和公开资料摘要会直接发往选定的模型服务。导入表格只在本页分析，不随请求上传。请勿在提问中填写敏感信息。</p><p>默认密钥只用于本页，可反复提问。选择「记住此设备」后，本浏览器会加密保存一份连接，下次打开自动接入。能使用这个浏览器配置的人也能调用账户。点「断开并忘记」即可移除。不会持久保存问题、方案或导入的表格，收藏只保存来源编号。模型服务的数据保留方式由其条款决定。</p><p>打开外部数据库会前往对应网站。表格、提纲和图表导出到你的设备，分享前请检查其中的字段和内容。</p>${S.saved.size?btn('forget','清除所有收藏','','secondary'):''}</section>`);break;
+  case 'privacy':showDialog('隐私',`<section class="info-block"><p>默认在当前页面检索与计算。接入模型后，提问、当前方案、近期对话和公开资料摘要会直接发往所选服务。导入表格只在本页分析，不随请求上传。请勿在提问中填写敏感信息。</p><p>默认密钥只用于本页，可反复提问。选择「记住此设备」后，本浏览器加密保存这把密钥和对应的模型、思考档位。能使用这个浏览器配置的人也能调用账户。在模型列表的「管理」中可逐个移除模型或断开整条连接。问题、对话、各版方案和导入的表格仅在本页保留，收藏只保存来源编号。模型服务的数据保留方式由其条款决定。</p><p>打开外部数据库会前往对应网站。表格、提纲和图表导出到你的设备，分享前请检查其中的字段和内容。</p>${S.saved.size?btn('forget','清除所有收藏','','secondary'):''}</section>`);break;
   case 'forget':b.textContent='确认清除 '+S.saved.size+' 个收藏';b.dataset.act='forgetYes';break;
   case 'forgetYes':S.saved.clear();try{localStorage.removeItem(saveKey)}catch{}d.close();nav();if(S.view==='saved'||S.view==='finder')listDB();if(S.view==='result')renderAnswer();break;
   case 'about':showDialog('关于鹭问',`<section class="info-block"><p>为研究问题查找数据、计算和比较的独立工具。灵感来自厦门大学芙蓉湖。与学校和图书馆无隶属关系。</p>
