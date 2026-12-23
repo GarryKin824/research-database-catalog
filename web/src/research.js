@@ -490,7 +490,7 @@ function agentInstall(){
   const [,type,download]=platforms[i];
   let steps='';
   if(i===0){
-   steps=`<ol class="installSteps"><li>解压下载的文件。</li><li>在 Chrome 或 Edge 的扩展管理页打开「开发者模式」。</li><li>点「加载已解压的扩展程序」，选择含 manifest.json 的文件夹。</li></ol><p class="muted">点鹭问图标可直接提问。选中网页文字后，也可以右键查资料。</p>`;
+   steps='<p class="muted">适用于电脑版 Chrome 和 Edge。安装后也能选中网页文字，右键查资料。</p>';
   }else if(i===1||i===2){
    steps=`<p class="muted">需要 Python 3.12。解压后，在对应系统的文件夹内运行命令。Windows 选 windows，macOS 和 Linux 选 posix。</p>${snippets(command[i],i===1?'打开新会话，选择 luwen:research，写下研究问题。':'打开新会话，输入 /luwen:research 和研究问题。')}`;
   }else{

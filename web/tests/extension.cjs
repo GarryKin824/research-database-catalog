@@ -13,6 +13,15 @@ const {chromium}=require('playwright-core'),path=require('node:path'),fs=require
   assert.deepEqual(manifest.host_permissions,['https://token.xmu.edu.cn/*']);
   assert(!manifest.content_scripts && !manifest.externally_connectable);
   assert.deepEqual(manifest.permissions,['contextMenus','storage']);
+  const welcome=ctx.pages().find(p=>p.url().startsWith('chrome-extension://'+host+'/index.html'))||
+    await ctx.waitForEvent('page',{predicate:p=>p.url().startsWith('chrome-extension://'+host+'/index.html'),timeout:6000});
+  await welcome.locator('#connectModel').waitFor({timeout:5000});
+  assert.equal(await welcome.innerText('#modalTitle'),'鹭问扩展已安装');
+  assert.equal(await welcome.inputValue('#providerKey'),'');
+  assert.equal(await welcome.locator('.guideTrigger').count(),0);
+  await welcome.reload();
+  await welcome.locator('#q').waitFor();
+  assert.equal(await welcome.locator('#connectModel').count(),0);
   const win=ctx.waitForEvent('page',{timeout:6000});await ext.evaluate(()=>launch());
   const app=await win;
   await app.locator('#q').waitFor({timeout:6000});

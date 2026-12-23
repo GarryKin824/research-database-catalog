@@ -43,7 +43,7 @@ def build(extension=None,site=None):
         (extension/"app.js").write_text(js+"\n"+read(WEB/"extension"/"receive.js"),encoding="utf-8")
         for icon in (WEB/"extension").glob("icon*.png"):
             (extension/icon.name).write_bytes(icon.read_bytes())
-        for name in ("manifest.json","background.js"):
+        for name in ("manifest.json","background.js","安装说明.txt"):
             (extension/name).write_text(read(WEB/"extension"/name),encoding="utf-8")
 
 

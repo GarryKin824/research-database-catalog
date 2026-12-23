@@ -3,7 +3,8 @@ function downloadBundle(kind,title){
  const zip={windows:'luwen-windows.zip',extension:'luwen-extension.zip',agent:'luwen-agent.zip',skill:'luwen-skill.zip'}[kind];
  if(!zip)return '';
  const local=document.querySelector('meta[name="luwen-downloads"]')&&/^https?:$/.test(location.protocol);
- return `<a href="${local?zip:repository+'/raw/refs/heads/main/docs/'+zip}" ${local?'download':'target="_blank" rel="noopener noreferrer"'} class="link" data-package="${kind}">${esc(title)}${icon('download',14)}</a>`;
+ const link=`<a href="${local?zip:repository+'/raw/refs/heads/main/docs/'+zip}" ${local?'download':'target="_blank" rel="noopener noreferrer"'} class="link" data-package="${kind}">${esc(title)}${icon('download',14)}</a>`;
+ return kind==='extension'?link+' '+btn('extensionHelp','安装步骤','','link guideTrigger'):link;
 }
 // Plaintext credentials never go into page state, URLs, messages, exports or localStorage.
 // Only the bundled campus build advertises this route. Other builds never

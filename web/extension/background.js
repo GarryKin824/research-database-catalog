@@ -1,6 +1,7 @@
 'use strict';
 const entry='luwen.research';
-chrome.runtime.onInstalled.addListener(()=>{
+chrome.runtime.onInstalled.addListener(({reason})=>{
+ if(reason==='install')chrome.tabs.create({url:chrome.runtime.getURL('index.html#installed')});
  chrome.contextMenus.removeAll(()=>{
   chrome.contextMenus.create({id:entry,title:'用鹭问研究所选内容',contexts:['selection']});
  });

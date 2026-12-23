@@ -414,6 +414,7 @@ function act(name,v,b){
  switch(name){
   case 'model':modelSession.toggle(b);break;
   case 'tuneModel':modelSession.toggle(b,true);break;
+  case 'extensionHelp':extensionGuide();break;
   case 'getAgent':agentInstall();break;
   case 'copyInstall':copyText(installPrompt,b);break;
   case 'viewLocalOnly':ask(S.q,false,true);break;
@@ -527,7 +528,70 @@ $('modal').addEventListener('close',()=>{if(!$('modal').open){$('sheet').replace
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('attachMenu'))$('attachMenu').hidden=true});
 document.querySelector('footer').insertAdjacentHTML('afterbegin',`<div class="installLinks">${btn('getAgent',icon('cube',15)+'安装鹭问插件')}${out(repository,'GitHub 仓库')}</div><span></span>`);
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-package]')&&$('afterDownload'))$('afterDownload').hidden=false;
+ const link=e.target.closest('[data-package]');
+ if(!link)return;
+ if(link.dataset.package==='extension'){
+  // Keep the original anchor attached until the browser starts its download.
+  setTimeout(extensionGuide,0);
+ }else if($('afterDownload'))$('afterDownload').hidden=false;
 });
 home();
 phoneLink.join();
+
+// Use a separate dialog so an open model form keeps its unsaved values.
+function extensionGuide(){
+ if($('extensionGuide'))return;
+ const guide=document.createElement('dialog');
+ guide.id='extensionGuide';
+ guide.setAttribute('aria-labelledby','guideTitle');
+ const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+ const edge=/Edg[A-Za-z]*\//.test(navigator.userAgent);
+ const question=S.pending?.text||S.thread?.draft||$('q')?.value||'';
+ guide.innerHTML=`<div class="dialog-head"><h2 id="guideTitle">安装鹭问扩展</h2>
+  <button type="button" class="square" aria-label="关闭安装步骤">${icon('close')}</button></div>
+  <div class="guideBody">
+   ${mobile?'<p class="installedNote">扩展需要在电脑上安装。请在电脑上打开鹭问下载。</p>':''}
+   <div class="browserChoice"><button type="button">Chrome</button><button type="button">Edge</button></div>
+   <ol>
+    <li><strong>解压 luwen-extension.zip</strong><p>右键选择「全部解压」，安装后保留文件夹。</p></li>
+    <li><strong>把地址粘贴到浏览器地址栏，按回车</strong>
+     <div class="guideAddress"><code></code><button type="button" class="link">复制地址</button></div>
+    </li>
+    <li><strong>在扩展管理页打开「开发者模式」</strong>
+     <div class="guideMock" aria-label="扩展管理页操作示意"><small>示意</small><span><i></i>开发者模式</span><b></b></div>
+     <p>点击加载按钮，选择包含 manifest.json 的文件夹。</p>
+    </li>
+    <li><strong>在新打开的鹭问扩展页继续</strong><p>连接校园网或学校 VPN，填入南强智枢 Key，点「启用模型」后粘贴问题。下次从工具栏的「扩展 → 鹭问」打开。</p>
+    ${question?'<button type="button" class="secondary copyQuestion">复制原问题</button>':''}</li>
+   </ol>
+  </div>`;
+ const buttons=guide.querySelectorAll('.browserChoice button');
+ const address=guide.querySelector('code');
+ function choose(isEdge){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(isEdge))));
+  address.textContent=(isEdge?'edge':'chrome')+'://extensions/';
+  guide.querySelector('.guideMock b').textContent=isEdge?'加载解压缩的扩展':'加载已解压的扩展程序';
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i===1));
+ choose(edge);
+ async function copy(text,b){
+  try{
+   await navigator.clipboard.writeText(text);
+   const original=b.dataset.label||b.textContent;
+   b.dataset.label=original;b.textContent='已复制';
+   setTimeout(()=>b.textContent=original,1500);
+  }catch{
+   let field=guide.querySelector('textarea');
+   if(!field){
+    field=document.createElement('textarea');field.readOnly=true;
+    field.setAttribute('aria-label','手动复制');field.className='pastetext';
+   }
+   b.parentElement.after(field);field.value=text;field.focus();field.select();
+  }
+ }
+ address.nextElementSibling.onclick=e=>copy(address.textContent,e.currentTarget);
+ if(question)guide.querySelector('.copyQuestion').onclick=e=>copy(question,e.currentTarget);
+ guide.querySelector('.square').onclick=()=>guide.close();
+ guide.addEventListener('close',()=>guide.remove(),{once:true});
+ document.body.append(guide);guide.showModal();
+}
