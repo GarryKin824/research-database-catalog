@@ -79,6 +79,7 @@ function cityColumns(k,t,a,o){
  const zones=['pop','output','urban'].includes(k);
  const all=t.columns.map((n,i)=>i);
  let ids=all.filter(i=>m?m[i]&&new RegExp(m[i]).test(q):q.includes(t.columns[i]));
+ if(k.startsWith('island_')&&/岛内外/.test(q))ids=all;
  if(k==='house'){
   const shift=/环比/.test(q)?2:0;
   ids=(ids.length?ids:[0,1]).map(i=>i+shift);
@@ -177,11 +178,12 @@ function bookReport(a,o){
   if(later)r.head+=`${later[0]} 年首次在所选区间内超过。`;
  }else if(ids.length===2&&first!==last&&key.startsWith('island_')&&/首次|何时|什么时候|哪年|哪一年|超过|反超/.test(q)){
   r.head=cross?`${cross[0]} 年，岛外${metric}首次在所选区间内超过岛内。`:`${span} 年没有观察到岛外从不高于岛内转为超过岛内。`;
- }else if(ids.length===2&&key.startsWith('island_')&&first!==last&&/变化|变了|不同/.test(q)){
+ }else if(ids.length===2&&key.startsWith('island_')&&first!==last&&!relative&&/变化|变了|不同/.test(q)){
   r.head=`${span} 年，${r.labels.map((n,i)=>n+metric+delta(f[i+1],l[i+1],t.unit)).join('，')}。`;
  }else if(relative&&ids.length===2){
   const [a,b]=ranking;
-  r.head=`${span} 年，${a[0]}${metric}增长 ${fmt(a[1])}%，${b[0]}增长 ${fmt(b[1])}%。`;
+  const rate=v=>Math.abs(v)<.005?'基本持平':(v<0?'下降 ':'增长 ')+fmt(Math.abs(v))+'%';
+  r.head=`${span} 年，${a[0]}${metric}${rate(a[1])}，${b[0]}${rate(b[1])}。`;
  }else if(growth){
   r.head=`${span} 年，${winners.join('、')}的${metric}${relative?'增幅':'增量'}最${low?'小':'大'}，为 ${fmt(best[1])}${suffix}。`;
  }else{

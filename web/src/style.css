@@ -302,12 +302,13 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 .studyTabs button{padding:10px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent}
 .studyTabs .here{color:var(--ink);font-weight:600;border-color:var(--ink)}
 .studyPlan{font-size:15px}
-.studyPlan h2{font-size:19px;font-weight:550;line-height:1.7;color:var(--text)}
+.studyMethod{font-size:16px;font-weight:400;line-height:1.8;color:var(--text)}
 .studyPlan h3{font-size:16px}
-.studyPlan .scope{margin-top:7px;color:var(--sub)}
+.studyPlan .scope{margin-top:7px;color:var(--sub);font-size:14px;line-height:1.7}
 .studyPlan .warn{font-size:14px;margin:10px 0}
 .studyFinding{display:flex;width:100%;background:#f1f6f8;border-radius:9px;color:var(--ink);padding:14px 16px;margin:0 0 20px;justify-content:space-between}
 .studyFinding strong{display:block;font-size:17px;margin-top:3px;line-height:1.6}
+.studyFinding .netChange{display:block;font-size:14px;line-height:1.6;margin-top:3px}
 .studyFinding:hover{background:#e8f1f5}
 .planSection{margin-top:24px}
 .measures{margin-top:9px}
@@ -328,7 +329,8 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .measureRow>div:first-child{grid-column:1/-1}
  .measureRow .ops{flex-wrap:wrap;gap:7px}
  .modelForm input,.modelForm select{font-size:16px}
- .studyPlan h2,.studyFinding strong{font-size:16px}
+ .studyFinding strong{font-size:16px}
+ .studyMethod{font-size:15px}
  .studyPlan,.studyPlan .scope{font-size:14px}
  .waitDesign h1{font-size:20px}
 }
@@ -476,6 +478,7 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 .readModels{min-height:27px;color:var(--blue);padding:2px 4px;gap:4px}
 .modelForm #campusHelp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:4px 0 0;background:transparent}
 .modelForm #campusHelp a{font-size:13px}
+.modelForm .campusDownload{width:100%;margin:0}
 .modelForm #saveHint{margin:4px 0 0;font-size:13px}
 .modelForm .connectButtons{justify-content:flex-end}
 .modelForm .removeModel{margin-right:auto}

@@ -462,9 +462,10 @@ const modelSession=(()=>{
    <div id="keyWrap"><label>API 密钥<input id="providerKey" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="1024"></label>
     <section id="campusHelp">
      <div class="split">${out('https://token.xmu.edu.cn/','获取南强智枢密钥','link')}${out('https://token.xmu.edu.cn/models','模型展厅','small')}</div>
-     <details id="campusSupport"><summary>接入说明${campusExtension?'':'与浏览器扩展'}</summary>
+     <details id="campusSupport"><summary>接入说明</summary>
      <p>连接校园网或学校 VPN，统一身份登录后，进入「控制台 → API 密钥 → 创建」。</p>
-     ${campusExtension?'':`<p class="campusDownload">网页直连受限时，${downloadBundle('extension','下载鹭问扩展')}。解压后在 Chrome 或 Edge 的扩展管理页开启开发者模式，加载解压后的文件夹。</p>`}</details>
+     ${campusExtension?'':'<p>在 Chrome 或 Edge 的扩展管理页打开开发者模式，加载解压后的文件夹，再从鹭问扩展接入。</p>'}</details>
+     ${campusExtension?'':`<p class="campusDownload">南强智枢限制网页直连，建议用${downloadBundle('extension','鹭问浏览器扩展')}。</p>`}
     </section>
    </div>
    <div class="modelFields">

@@ -22,11 +22,24 @@ const question='2010 到 2025 年，厦门岛内和岛外哪里的常住人口�
     const year=input.plan.request.start;
     response={...reviewed,changes:'本版采用 '+year+' 年为基年。',method:'以 '+year+' 年为基期计算两组常住人口增幅。',
      steps:['核对辖区范围。',mode==='oldBase'?'以 2010 年为基期比较增长率。':'以 '+year+' 年为基期计算增幅。']};
+    if(mode==='units'){
+     response.sources=['xm-book',null,null];
+     response.method='根据厦门市统计年鉴，累计增幅=(2025年-2018年)/2018年，净增人数=2025年-2018年。';
+     response.steps.push('净增人数按原表计算（来源编号为null）。');
+     response.limitation='派生指标，来源编号置null。只描述差异。';
+    }
    }else if(input.format.mode==='answer'||(input.answer_format&&input.input.startsWith('为什么'))){
     response={mode:'answer',answer:mode==='unsafe'?'已过滤 <img src=x onerror=alert(1)> https://invalid.example/':'基期人数不同，增幅可用于比较。\n同时报告净增人数。'};
+    if(mode==='directions')response.answer='**按年比较**。2021年岛内外同时下降。个别年份如2021、2022年甚至略低于2015年水平。2022年低于2015年水平。不能认定净迁入。2021年岛内208.5万人。2021年岛外增加12.5万人。';
+    if(mode==='hypothetical')response.answer='如果2021年岛内外同时下降，如何核对？2021年岛内外并未同时下降。';
    }else{
     const start=+(input.input.match(/20\d\d/)||[])[0]||2010;
     response={...design,question:start+' 年至 2025 年厦门岛内外常住人口增长差异',request:{...design.request,start}};
+    if(mode==='units')response.variables=[
+     {...design.variables[0],measure:'年末常住人口，单位为人。'},
+     {name:'净增人数',measure:'派生指标：2025年人口-2018年人口，来源编号不填直接文献。'},
+     {name:'净增人数换算',measure:'将常住人口从万人换算为人，单位为人。'}
+    ];
    }
    return route.fulfill({json:{choices:[{message:{content:JSON.stringify(response)}}]}});
   });
@@ -68,6 +81,7 @@ const question='2010 到 2025 年，厦门岛内和岛外哪里的常住人口�
   await ask('上次改动会让结论改变吗','discuss');await hasTurns(3);
   assert.equal(calls.length,6);
   assert.equal(calls.at(-1).input.previous.request.start,2015);
+  assert.match(calls.at(-1).input.evidence.annual.at(-1),/2010 年.*19\.1万人.*2015 年.*39\.4万人/);
   assert.equal(calls.at(-1).input.history.length,2);
   await ask('取 2019 到 2025 年。','revise');await version(3);
   assert.equal(calls.at(-1).input.trial.rows,7);
@@ -134,6 +148,33 @@ const question='2010 到 2025 年，厦门岛内和岛外哪里的常住人口�
   }
   assert.equal(calls.at(-1).input.history.length,8);
   assert.equal(calls.at(-1).input.history[0].user,'请解释第 1 处假设。');
+  mode='directions';await ask('解释逐年数据','discuss');await hasTurns(12);
+  const lastReply=()=>p.locator('.assistantTurn').last().innerText();
+  const answer=await lastReply();
+  assert.match(answer,/岛内从 211\.3万人降至 208\.7万人，岛外从 306\.8万人升至 319\.3万人/);
+  assert.doesNotMatch(answer,/同时下降|2021、2022年甚至|\*\*/);
+  assert.match(answer,/2022年低于2015年水平。不能认定净迁入/);
+  assert.match(answer,/2021年岛内208\.7万人。2021年岛外增加12\.5万人/);
+  assert.match(calls.at(-1).input.evidence.annual[0],/同比下降年份 2021、2022.+低于 2015 年水平的年份 2022、2023/);
+  assert.match(calls.at(-1).input.evidence.annual[1],/同比下降年份 无/);
+  mode='hypothetical';await ask('核查假设','discuss');await hasTurns(13);
+  assert.match(await lastReply(),/如果2021年岛内外同时下降，如何核对？2021年岛内外并未同时下降/);
+  await click('home');mode='units';
+  await p.fill('#q','2018 到 2025 年厦门岛内外常住人口累计增幅和净增人数有何不同？');
+  await p.click('.submit');await wait('.studyMethod');
+  const study=await p.innerText('.studyPlan');
+  assert.match(study,/增长 14\.29%，岛内下降 0\.24%/);
+  assert.match(study,/岛内减少 0\.5万人，岛外增加 41万人/);
+  assert.doesNotMatch(study,/来源编号|null|增长 -|（）。/);
+  assert.match(study,/由原表计算/);
+  assert.match(study,/厦门经济特区年鉴，累计增幅=\(2025 年值-2018 年值\)\/2018 年值，净增人数=2025 年值-2018 年值/);
+  const saved=await packet();
+  assert.equal(saved.plan.variables[0].measure,'年末常住人口，单位为万人。');
+  assert.match(saved.plan.variables[2].measure,/换算为人，单位为人/);
+  assert.doesNotMatch(JSON.stringify(saved.plan),/来源编号/);
+  const md=p.waitForEvent('download');await click('studyDownload');
+  const prose=fs.readFileSync(await (await md).path(),'utf8');
+  assert.doesNotMatch(prose,/来源编号|null/);assert.match(prose,/由原表计算/);
   assert.deepEqual(errors,[]);
   console.log('Conversation OK: discuss, revise, four versions, branch context, preview, switching, undo, cancel, errors, export, fresh study');
  }finally{await browser.close()}
