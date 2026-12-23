@@ -9,7 +9,7 @@
 | Chrome、Edge 或南强智枢 | [浏览器扩展](https://github.com/GarryKin824/research-database-catalog/raw/refs/heads/main/docs/luwen-extension.zip) | 解压后在扩展管理页加载，支持右键选中文字 |
 | Codex、Claude Code | [原生插件](https://github.com/GarryKin824/research-database-catalog/raw/refs/heads/main/docs/luwen-agent.zip) | 使用客户端的模型，按[安装说明](scripts/PLUGIN.md)接入 |
 | 其他支持 Skill 或 MCP 的 AI 工具 | [通用接入包](https://github.com/GarryKin824/research-database-catalog/raw/refs/heads/main/docs/luwen-skill.zip) | 解压后导入技能或[配置工具](.agents/skills/research-database-catalog/references/data-model.md) |
-| 只想先看一眼 | [单文件网页版](https://github.com/GarryKin824/research-database-catalog/raw/refs/heads/main/docs/index.html) | 下载后双击打开，公开数据计算无需密钥 |
+| 只想先看一眼 | [单文件网页版 ZIP](https://github.com/GarryKin824/research-database-catalog/raw/refs/heads/main/docs/luwen-web.zip) | 解压后双击 index.html，公开数据计算无需密钥 |
 
 ## 试一遍
 
@@ -54,7 +54,7 @@ python .agents/skills/research-database-catalog/scripts/catalog.py fields
 python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门岛内和岛外，哪里的人口增长更快？"
 ```
 
-发布目录应为空。静态托管时上传 `build/release` 的全部文件，包含网页、按需加载的数据和三个可下载的压缩包。只需纯静态页和数据时用 `python web/build.py --site build/site`。单文件和扩展内含相同数据。源码自带的 `scripts/prepare_series.py` 和 `scripts/prepare_local.py` 用于从原始公开资料重建统计快照。
+构建时会另存 `docs/luwen-web.zip`，便于从 GitHub 下载单文件网页。发布目录应为空。静态托管时上传 `build/release` 的全部文件，包含网页、按需加载的数据和三个可下载的压缩包。只需纯静态页和数据时用 `python web/build.py --site build/site`。单文件和扩展内含相同数据。源码自带的 `scripts/prepare_series.py` 和 `scripts/prepare_local.py` 用于从原始公开资料重建统计快照。
 
 集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。后者模拟接口响应，不使用真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 

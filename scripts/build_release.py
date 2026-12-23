@@ -30,6 +30,7 @@ def release(out):
         extension=root/"extension"
         agent=root/"luwen-agent"
         web(extension,out)
+        archive(ROOT/"docs/luwen-web.zip",[("index.html",ROOT/"docs/index.html")])
         for platform in ("windows","posix"):
             plugin(agent/platform,platform)
         shutil.copyfile(ROOT/"scripts/PLUGIN.md",agent/"README.md")
