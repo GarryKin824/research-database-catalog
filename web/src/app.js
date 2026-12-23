@@ -13,7 +13,7 @@ function toast(v){clearTimeout(timer);$('toast').textContent=v;$('toast').classL
 function notice(v){if($('inlineErr'))$('inlineErr').textContent=v;else toast(v)}
 function nav(){
  $('nav').innerHTML=(S.view==='finder'||S.view==='saved'?btn('home',icon('pen',17)+'提问'):'')+
- btn('finder',icon('books',17)+'数据库','',S.view==='finder'?'active':'')+btn('saved',icon('bookmark',17)+'收藏'+(S.saved.size?`<span class="count">${S.saved.size}</span>`:''),'',S.view==='saved'?'active':'');
+ btn('finder',icon('books',17)+'数据库导航','',S.view==='finder'?'active':'')+btn('saved',icon('bookmark',17)+'收藏'+(S.saved.size?`<span class="count">${S.saved.size}</span>`:''),'',S.view==='saved'?'active':'');
 }
 const ideas=[
  ['厦门岛内和岛外，哪里的人口增长更快？','一个国家越富裕，生育率就越低吗？','中学生每周学习越久，数学成绩就越好吗？'],
@@ -120,9 +120,9 @@ function finder(stars=false,keep=false){
  const fields=[['','全部学科'],...[...new Set(DB.concepts.map(t=>t.subject))].map(k=>[k,k])];
  setPage(stars?'saved':'finder',`<div class="catalog">
  ${S.active?btn('resume',icon('back',15)+'返回研究','','small'):''}
- <div class="split"><h1>${stars?'收藏':'数据库'}</h1>${stars?'':btn('dataMenu',icon('download',16)+'批量取数','','secondary')}</div>
- <div class="db-tools"><label class="field-search">${icon('search',20)}<input id="searchDB" aria-label="查找数据库" type="search" value="${esc(S.qdb)}" placeholder="搜名称、缩写或数据内容" autocomplete="off" maxlength="140"></label>
- ${select('filterDB',[['','全部来源'],['campus','厦大馆藏'],['public','公开入口'],['apply','需注册或申请'],['trial','试用中']],S.filter,'访问方式')}
+ <div class="split"><h1>${stars?'收藏':'数据库导航'}</h1>${stars?'':btn('dataMenu',icon('download',16)+'批量取数','','secondary')}</div>
+ <div class="db-tools"><label class="field-search">${icon('search',20)}<input id="searchDB" aria-label="查找数据库" type="search" value="${esc(S.qdb)}" placeholder="${stars?'搜索收藏':'搜索厦大馆藏和外部来源'}" autocomplete="off" maxlength="140"></label>
+ ${select('filterDB',[['','访问方式'],['campus','仅厦大馆藏'],['public','公开入口'],['apply','需注册或申请'],['trial','试用中']],S.filter,'访问方式')}
  ${select('subjectDB',fields,S.subject,'学科')}
  ${select('toolDB',[['','取数方式'],['any','所有取数工具'],...['MCP','API','SDK','CLI','Skill','导出工具'].map(t=>[t,t])],S.tool,'取数方式')}</div>
  <div id="dbResults"></div></div>`);
@@ -132,8 +132,11 @@ function finder(stars=false,keep=false){
 const fieldPatterns={'经济金融':/经济|管理|金融|统计|经贸/,'社会与教育':/社会|教育|心理|人口/,'计算与数学':/计算|机器学习|信息科学|数学|统计学|程序|计算机/,'海洋与生态':/海洋|海水|生物|生态|海平面|潮汐/,'地球与环境':/天文|地球|环境|气象|气候|地理|遥感/,'工程与材料':/工程|工学|材料|工业|化学|物理/,'法律与政策':/法学|法律|司法|政治|政策/,'健康与人口':/医学|药学|卫生|健康|人口/,'历史与地方':/考古|历史|档案|地方志|古籍|方志|校史/,'文学与传播':/文学|人文|新闻|语言|传播|报纸/,'艺术与设计':/艺术|设计|建筑|美术|音乐|电影|图片/,'学术文献':/论文|文献|期刊|引用|期刊索引/};
 function listDB(){
  const saved=S.view==='saved',q=S.qdb.trim();
- const preferred=['13543612','13543632','14647405','ext-nbs-data','ext-world-bank-wdi','rd-cfps','13543162','rd-pubmed','tech-oa','geo-ghcn','14688595','13542762','hum-ccl','archive-art'];
- let sources=sourceSearch(q,S.filter).filter(s=>toolMatch(s.id,S.tool));
+ // The directory is campus-only by default. Searches, explicit access/tool
+ // filters, and saved items use the full index independently of that default.
+ const browseCampus=!saved&&!q&&!S.filter&&!S.tool;
+ const access=browseCampus?'campus':S.filter;
+ let sources=sourceSearch(q,access).filter(s=>toolMatch(s.id,S.tool));
  if(saved)sources=sources.filter(s=>S.saved.has(s.id));
  if(S.subject){
   const ids=new Set(DB.concepts.filter(t=>t.subject===S.subject).flatMap(t=>t.sources));
@@ -141,11 +144,13 @@ function listDB(){
   sources=sources.filter(s=>ids.has(s.id)||fieldPatterns[S.subject]?.test([s.scope,s.subject,s.name].join(' ')));
  }
  if(!q&&!saved){
+  const preferred=['13543612','13543632','14647405','13543162','14688595','13542762'];
   const order=id=>preferred.includes(id)?preferred.indexOf(id):100;
   sources=sources.sort((a,b)=>order(a.id)-order(b.id));
  }
  const n=sources.length;
- $('dbResults').innerHTML=`<div class="dbcount" role="status">${n} 个来源 ${q||S.filter||S.subject||S.tool?btn('resetDB','重置筛选','','small'):''}</div>`+
+ const scope=saved?'':access==='campus'?'厦大馆藏 · ':!access?'全部来源 · ':'';
+ $('dbResults').innerHTML=`<div class="dbcount" role="status">${scope}${n} 项 ${q||S.filter||S.subject||S.tool?btn('resetDB','重置筛选','','small'):''}</div>`+
  (n?sourceList(sources.slice(0,S.limit),n>S.limit?btn('loadMore','显示更多'+icon('down',16),'','loadmore secondary'):''):`<div class="empty">${saved&&!S.saved.size?'暂时没有收藏。':'没有匹配的数据库，试试简称或去掉筛选。'} ${btn(saved&&!S.saved.size?'finder':'home',saved&&!S.saved.size?'浏览数据库':'直接提问','','link')}</div>`);
 }
 function annualControls(r){
@@ -233,7 +238,7 @@ function guided(a){
   `<h2 class="lead">${esc(g.title)}</h2><p class="summary">${esc(g.next)}</p>`;
  const details=g.warning?'<p class="warn">'+esc(g.warning)+'</p>':'';
  const links=(!rows||g.noMatch||candidates.length>0&&!hideExtra)?`<section class="route-wrap extra">
- ${split('<h3>'+(g.noMatch?'查文献与数据':!rows?'数据来源':'其他来源')+'</h3>',btn('finder','全部数据库'+icon('right',15),'','small'))}
+ ${split('<h3>'+(g.noMatch?'查文献与数据':!rows?'数据来源':'其他来源')+'</h3>',btn('finder','数据库导航'+icon('right',15),'','small'))}
  ${sourceList((g.noMatch||!rows?g.refs:candidates).slice(0,4))}</section>`:'';
  return `<section class="guided">${intro}${tables}${details}
  <div class="actions guide-actions">${sampleText}${g.questions.length?btn('questions','调查问题','','ghost'):''}
@@ -294,7 +299,7 @@ function renderAnswer(top=false){
  const r=S.report;
  let content='';
  if(a.direct?.length){
-  content=`<section class="direct-results">${sourceList(a.direct.slice(0,8))}${btn('moreDB','在数据库中查看全部'+icon('right',16),'','link')}</section>`;
+  content=`<section class="direct-results">${sourceList(a.direct.slice(0,8))}${btn('moreDB','在数据库导航中查看'+icon('right',16),'','link')}</section>`;
  }else if(r){
   const refs=r.sourceIds.map(id=>sourceMap.get(id)).filter(Boolean);
   const secondary=refs.length&&r.kind!=='table'?`<details class="more-sources"><summary>${r.empty?'其他可查来源':'相关数据库'}${icon('down',17)}</summary>${sourceList(refs)}</details>`:'';
