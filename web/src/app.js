@@ -508,10 +508,7 @@ function act(name,v,b){
   case 'forgetYes':S.saved.clear();try{localStorage.removeItem(saveKey)}catch{}d.close();nav();if(S.view==='saved'||S.view==='finder')listDB();if(S.view==='result')renderAnswer();break;
   case 'about':showDialog('关于鹭问',`<section class="info-block"><p>为研究问题查找数据、计算和比较的独立工具。灵感来自厦门大学芙蓉湖。与学校和图书馆无隶属关系。</p>
   <p>默认在本页匹配资料和计算统计。接入个人模型后可定制研究方案，并结合候选资料和试算结果修订。模型提出的方案和候选来源仍需核实。</p>
-  <h3>数据来源</h3><p>${out('https://tjj.xm.gov.cn/tjnj/publish/2026/2026.htm','厦门市统计局 · 2026 年厦门经济特区年鉴')}、${out('https://tjj.xm.gov.cn/tjzl/ndgb/','历年统计公报')}。按原表节选和汇总。</p>
- <p>${out('https://doi.org/10.24432/C5TG7T','Cortez, P. (2008). Student Performance. UCI')}（${out('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}）。由鹭问按课程和学习情况计算分组均值。</p><p>${out('https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231','厦大图书馆数据库导航')} · ${DB.date}。馆藏状态、校外访问与批量授权以馆方、平台和账户权限为准。</p>
-  <p>${out('https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators','World Bank · WDI')}（${out('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}）。节选、翻译并计算。${out('https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily','NOAA · GHCN-Daily')}（Menne et al., 2012），${out('https://psmsl.org/data/obtaining/stations/727.php','PSMSL')}（Holgate et al., 2013）。</p>
-  <p>${out('https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html','NASA Exoplanet Archive')}（Caltech / NASA，Christiansen et al., 2025）。${out('https://github.com/MuseumofModernArt/collection','MoMA 藏品元数据')}（CC0）。</p></section>`);break;
+  <h3>馆藏目录</h3><p>${out('https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231','厦大图书馆数据库导航')} · ${DB.date}。馆藏状态、校外访问与批量授权以馆方、平台和账户权限为准。</p></section>`);break;
  }
 }
 document.addEventListener('click',e=>{

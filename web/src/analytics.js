@@ -105,7 +105,7 @@ function climateReport(a,o,data){
  r.labels=[title];r.points=r.rows.map(x=>x.slice(0,2));
  const bad=r.rows.filter(x=>x[1]===null);
  if(bad.length)r.note.push((bad.length>5?bad.length+' 个年份':bad.map(x=>x[0]).join('、')+' 年')+'缺测，已排除。');
- r.refs=[['GHCN 字段与观测说明','https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt']];
+ r.refs=[['Menne et al. (2012)','https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily'],['GHCN 字段与观测说明','https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt']];
  const done=summarizeTrend(r);
  if(done.empty)done.message='只统计逐日记录完整的年份。可查看原始日值，或调整时间范围。';
  if(/逐日|每一天|原始数据|每天|每日|日度|日数据/.test(a.query)){
@@ -121,7 +121,7 @@ function seaReport(a,o,data){
  const d=data.sea,years=d.rows.map(x=>x[0]);
  const r=baseReport(a,'厦门站 · 年均相对海平面','毫米',d.url,'PSMSL · 厦门站 727',['geo-psmsl','geo-uhslc'],years,o);
  r.foot='相对当地参考基准（RLR）的水位。原始档案的年均值止于 2003 年，月均值延续至 2004 年。';
- r.refs=[['验潮站资料','https://psmsl.org/data/obtaining/stations/727.php']];
+ r.refs=[['验潮站资料 · Holgate et al. (2013)','https://psmsl.org/data/obtaining/stations/727.php']];
  if(!r.xs.length)return unavailable(r,'厦门站的这组年均记录不覆盖所选年份。');
  r.keys=['年份','年均海平面（RLR 毫米）','插补标记'];r.rows=d.rows.filter(x=>r.xs.includes(x[0]));
  r.points=r.rows.map(x=>x.slice(0,2));r.labels=['相对海平面'];const count=r.rows.filter(x=>x[2]==='Y').length;
@@ -137,6 +137,8 @@ function seaReport(a,o,data){
 function archiveReport(a,o,data){
  const astro=a.kind==='planet',d=data[a.kind],years=d.rows.map(x=>x[0]),unit=astro?'颗':'件';
  const r=baseReport(a,astro?'系外行星 · 发现方法':'MoMA · 新入藏作品',unit,d.url,astro?'NASA Exoplanet Archive':'MoMA 开放馆藏',astro?['tech-nasa','tech-exoeu']:['archive-art','hum-moma'],years,o,{start:2016});
+ r.refs=astro?[['Caltech / NASA · Christiansen et al. (2025)','https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html']]:
+  [['馆藏元数据 · CC0','https://creativecommons.org/publicdomain/zero/1.0/']];
  r.foot=astro?'按发现年份统计行星综合表中的记录，不计当年尚未结束的部分。':'按入藏日期统计馆藏记录，不含缺少入藏年份的作品。作品创作年份可能早于入藏年份。';
  if(!r.xs.length)return unavailable(r);
  r.keys=['年份',...d.labels,'合计'];
@@ -189,6 +191,8 @@ function worldReport(a,o,data){
  if(ids.length>2)r.note.push('先比较所选的两项指标。');
  r.refs=[[x.label,u(keyX)]];
  if(y&&view!=='time')r.refs.push([y.label,u(keyY)]);
+ r.refs.push(['WDI 数据说明','https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators'],
+  ['CC BY 4.0 · 节选、翻译与计算','https://creativecommons.org/licenses/by/4.0/']);
  r.foot=x.label+'，'+x.note+(y&&view!=='time'?' '+y.label+'，'+y.note:'');
  if(!possible.length)return unavailable(r,'这组指标在所选地区没有共同观测。');
  if(wide){
