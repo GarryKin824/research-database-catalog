@@ -2,6 +2,8 @@
 
 输入一个研究想法，得到可执行的研究方案。鹭问逐项匹配来源，用能取得的原表试算，再根据实际覆盖范围调整做法。没有合适数据时，保留待采集项和替代方案。
 
+在网页或扩展中先看第 1 步，再按变量查看测量口径和数据库。点击库名打开数据入口，用「选库」指定来源，或改为自行采集。「按库合并」把同一数据库里要取的变量列在一起。候选来源仍需核对年份、字段和访问权限。
+
 [打开鹭问网页版](https://luwen.unitedape.chatgpt.site/) · 查公开数据无需密钥。设计方案和连续追问使用你自己的模型。厦大学生使用南强智枢时，推荐[浏览器扩展](#厦门大学学生)。
 
 ## 一句话安装
@@ -60,7 +62,7 @@
 
 如果客户端支持 Skill，可导入通用包中的 `research-database-catalog` 文件夹。只用 Python 或 MCP 时，进入 `.agents/skills/research-database-catalog`，参见[配置与取数指南](.agents/skills/research-database-catalog/references/data-model.md)。取数脚本使用 Python 3.12 标准库。
 
-截至 2026 年 12 月 23 日，目录含 [厦门大学图书馆](https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231) 284 个条目和 119 个外部来源。馆方目录、机构权限与第三方取数工具单独标注。名称或编号变化不等同于停订。鹭问是独立项目，与厦门大学及图书馆无隶属关系。
+截至 2026 年 12 月 23 日，基础目录含 [厦门大学图书馆](https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231) 284 个条目和 119 个外部来源。网页和扩展另收录 5 个公开数据入口，导出 Markdown 方案时一并保留对应链接。馆方目录、机构权限与第三方取数工具单独标注。名称或编号变化不等同于停订。鹭问是独立项目，与厦门大学及图书馆无隶属关系。
 
 ## 构建与验证
 
@@ -75,7 +77,7 @@ python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门�
 
 构建时会另存 `docs/luwen-web.zip`，便于从 GitHub 下载单文件网页。发布目录应为空。静态托管时上传 `build/release` 的全部文件，包含网页、按需加载的数据和三个可下载的压缩包。只需纯静态页和数据时用 `python web/build.py --site build/site`。单文件和扩展内含相同数据。源码自带的 `scripts/prepare_series.py` 和 `scripts/prepare_local.py` 用于从原始公开资料重建统计快照。
 
-运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。运行 `node web/tests/models.cjs` 验证多模型管理、档位和旧版连接升级，运行 `node web/tests/conversation.cjs` 验证连续追问、版本切换及失败恢复。模型测试使用模拟响应，无需真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
+运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。运行 `node web/tests/models.cjs` 验证多模型管理、档位和旧版连接升级，运行 `node web/tests/conversation.cjs` 验证连续追问、版本切换及失败恢复。运行 `node web/tests/plan.cjs` 验证变量角色、选库、合并、导出和手机布局。模型测试使用模拟响应，无需真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 
 从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.2.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
 

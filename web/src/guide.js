@@ -6,7 +6,11 @@ function describe(q,subjects){
  const student=uni||/中学生|学生|孩子|小学生|青少年|同学/.test(q);
  const survey=subjects.some(t=>t.id.startsWith('social-')||/rd-(work|education|income|trust|online|wellbeing|care|wealth|pisa-score)|ai-use|learn-eval/.test(t.id));
  let title='',next='',cols=[],disqualify=[],questions=[];
- if(include('social-transit')&&include('social-home')){
+ if(include('geo-green')&&include('geo-lst')){
+  title='选定同一片区域，下载同期的植被指数和地表温度。';
+  next='先做质量筛选，再将两份影像汇总到相同网格和时间段，比较不同植被覆盖水平下的地表温度。';
+  cols=['网格编号','观测时段','植被指数','地表温度','质量标记'];
+ }else if(include('social-transit')&&include('social-home')){
   title='比较新站周边和相似街区开通前后的房价。';
   next='找到站点开通日期和同一住宅的历史成交记录，按步行距离划分范围。全市房价指数不能单独回答站点周边有没有上涨。';
   cols=['匿名住宅编号','成交月份','成交单价','距车站步行米数','开通日期','面积','房龄'];
@@ -115,11 +119,12 @@ function describe(q,subjects){
  return {title,next,cols,disqualify,questions,uni,student,survey};
 }
 function extractRelations(q){
- const z=q.trim().replace(/^(?:我想(?:要)?(?:知道|探究|研究|分析|看看|了解)?|想研究|想了解|研究一下|研究|请问|我很好奇|能不能研究)[一下：:\s]*/,'').replace(/[？?。!！]+$/,'').slice(0,90);
- const pair=z.match(/^(.{1,26}?)(?:会不会|是否会|是否|会|能否|如何|怎么|能够|可不可以|可以|对)?(?:影响|导致|促进|提升|提高|降低|改变|改善|减少|带来|增加|造成|缓解|决定|使得|让)(.{1,26}?)$/)||
+ const z=q.trim().replace(/^(?:我(?:想(?:要)?|希望)(?:知道|探究|研究|分析|看看|了解)?|想研究|想了解|研究一下|研究|请问|我很好奇|能不能研究)[一下：:\s]*/,'').replace(/[,，]\s*(?:请|帮我|分析|该怎么|怎么做|如何做|给我).*$/,'').replace(/[？?。!！]+$/,'').slice(0,90);
+ const pair=z.match(/^(.{1,32}?)[,，]?\s*对(?:于)?(.{1,32}?)(?:的)?(?:影响|作用|有影响吗|会有影响吗|有什么影响|有何影响)$/)||
+ z.match(/^(.{1,26}?)(?:会不会|是否会|是否|会|能否|如何|怎么|能够|可不可以|可以|对)?(?:影响|导致|促进|提升|提高|降低|改变|改善|减少|带来|增加|造成|缓解|决定|使得|让)(.{1,26}?)$/)||
  z.match(/^(.{1,26}?)(?:对|与|和|跟)(.{1,26}?)(?:的影响|有影响吗|之间的关系|之间有什么关系|有什么关系|的关系|有关吗|的关联|有关系吗|相关吗|是否相关)$/)||
  z.match(/^(.{1,22}?)越(.{1,8}?)[,，](.{1,22}?)越(.{1,8}?)$/);
- const clean=s=>s.replace(/^(?:对|了|到|人们的|一个|的)/,'').replace(/(?:是否|会|有没有|能|了|吗|么|呢|的|有关|有关系)$/,'').trim();
+ const clean=s=>s.replace(/^(?:对于|对|了|到|人们的|一个|的)/,'').replace(/(?:是否|会|有没有|能|了|吗|么|呢|的|有关|有关系)$/,'').trim();
  return pair?[clean(pair[1]),clean(pair.length>3?pair[3]:pair[2])].filter(s=>s.length>0):[];
 }
 function guide(a,ids=[],include=true){
@@ -128,6 +133,10 @@ function guide(a,ids=[],include=true){
  if(topics.length>1)topics=topics.filter(t=>t.id!=='sci-paper');
  if(a.scope&&topics.some(t=>t.id==='rd-citygdp'))topics=topics.filter(t=>t.id!=='rd-macro');
  const d=describe(q,topics);
+ if(topics[0]?.hint&&fieldPaths.some(t=>t.id===topics[0].id)&&!paperOnly(q)){
+  d.title=topics[0].hint;
+  d.next=topics.length>1?'先取一小段样本，按日期和观测对象检查能否匹配，再扩大时间范围。':'先核对频率、起止日期和计量单位，再导出所需区间。';
+ }
  const hide=new Set([...d.disqualify,...S.exclude]);
  if(d.uni||/我国|中国|国内|小学/.test(q))hide.add('student-study');
  if(d.uni)hide.add('rd-pisa');
@@ -138,9 +147,13 @@ function guide(a,ids=[],include=true){
  const routes=topics.slice(0,7).map(t=>{
   let choices=[...new Set([...named,...common,...t.sources.map(id=>sourceMap.get(id))])].filter(s=>available(s)&&t.sources.includes(s.id));
   if(t.id==='rd-pisa-score'&&d.uni)choices=[];
-  if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime')choices=[];
-  const active=choices.find(s=>s.id===S.selection[t.id])||choices[0];
-  return {t,choices,active};
+  if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime'){
+   choices=[];t={...t,mode:'collect'};
+  }
+  const picked=sourceMap.get(S.selection[t.id]);
+  if(available(picked)&&!choices.includes(picked))choices.push(picked);
+  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||choices[0];
+  return {t,choices,active,role:variableRole('',t.label,q,'',t)};
  });
  const selected=routes.map(x=>x.active).filter(Boolean);
  const refs=[...new Set([...ids.map(id=>sourceMap.get(id)).filter(available),...named,...selected,...allSources])];

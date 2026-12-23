@@ -82,7 +82,8 @@ function accessMatches(s,filter){
 }
 function sourceSearch(q='',filter='',exact=false){
  const query=norm(q),words=query.split(/\s+/).filter(Boolean),ids=new Map();
- if(!exact&&query)for(const {item} of detect(query,conceptList))item.sources.forEach((id,i)=>ids.set(id,Math.max(ids.get(id)||0,23-i)));
+ if(!exact&&query)for(const item of [...fieldConcepts(query),...detect(query,conceptList).map(x=>x.item)])
+  item.sources.forEach((id,i)=>ids.set(id,Math.max(ids.get(id)||0,23-i)));
  const scored=[];
  for(const a of sourceInfo){
   const {s,name,main,mainTokens,broad,broadTokens}=a;
@@ -111,9 +112,11 @@ function infer(q,only=false){
  const named=detect(q,aliasList,8).map(r=>r.item);
  const loc=places(q);
  const range=period(q),matches=detect(q,metricList,6);
- let subjects=detect(q,conceptList,9).map(x=>x.item);
+ let subjects=[...fieldConcepts(q),...detect(q,conceptList,9).map(x=>x.item)];
  const has=id=>subjects.some(x=>x.id===id);
  const add=id=>{if(!has(id)&&conceptMap.has(id))subjects.push(conceptMap.get(id))};
+ if((has('geo-lst')||has('geo-sst'))&&!/气温|气象|air temperature/i.test(q))subjects=subjects.filter(t=>t.id!=='geo-temp');
+ if(subjects.some(t=>['rate','meeting','shock'].includes(t.id))&&!/国内政策|中国政策|国务院|政策法规/.test(q))subjects=subjects.filter(t=>t.id!=='rd-policy');
  if(/男[女生]|男女|男女之间|男女生|男的.*女的|女[人性].*男[人性]|男[人性].*女[人性]|性别差/.test(q)&&/寿命|活.*久|长寿/.test(q)){
   matches.splice(0,matches.length,...['SP.DYN.LE00.FE.IN','SP.DYN.LE00.MA.IN'].map(id=>({item:measures.get(id)})));
  }
@@ -126,7 +129,7 @@ function infer(q,only=false){
  if(/家庭.*(条件|背景|经济)|家里.*(钱|富|穷)|家境/.test(q))add('rd-ses');
  if(/生育意愿|想生|想不想生|愿意生/.test(q))add('social-fertility');
  if(/睡眠|熬夜|睡觉|晚睡/.test(q))add('social-sleep');
- if(/气温|变暖|夏天|气候|高温|天气|热天|热了|变热|更热|凉快|夏季|气候变化/.test(q)&&!has('geo-sst'))add('geo-temp');
+ if(/气温|变暖|夏天|气候|高温|天气|热天|热了|变热|更热|凉快|夏季|气候变化/.test(q)&&!has('geo-sst')&&(!has('geo-lst')||/气温|气象/.test(q)))add('geo-temp');
  if(/海平面|验潮/.test(q))add('geo-level');
  if(/雨量|下雨|降雨|降水|雨天|雨季|雨日|暴雨/.test(q))add('geo-rain');
  if(/世界银行|世界发展指标/.test(q)&&!named.some(s=>s.id==='ext-world-bank-wdi'))named.unshift(sourceMap.get('ext-world-bank-wdi'));
@@ -145,7 +148,7 @@ function infer(q,only=false){
  const xmlocal=chinaCity.test(q)&&!/(?:上海|北京|深圳|福州|广州|泉州|海南|杭州|汕头|青岛|珠海|广东|宁波|台湾|香港|全国|三亚|福州市)/.test(q);
  if(xmlocal&&!/小时|预测|明天|今天|本周|预报|哪一天|什么时候入夏|这周/.test(q)){
   if(has('geo-level')&&!/逐日|逐月|潮差|每月|海温|潮汐|台风|风暴/.test(q))kind='sea';
-  else if(has('geo-rain')||has('geo-temp')){
+  else if((has('geo-rain')||has('geo-temp'))&&!has('geo-lst')){
    kind='weather';
    mode=has('geo-rain')?(/多少天|天数|雨天|雨日|几天|暴雨|大雨|次数|频繁|越来越多天|下雨天/.test(q)?'wet':'mm'):
      /最高气温|高温天|高温日|酷暑/.test(q)?'hot':/夏|热天|天数|超过|几天|天更热|热的天|[1-3]\d\s*°?c|[1-3]\d度/.test(q)?'warm':'avg';

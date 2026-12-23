@@ -160,10 +160,8 @@ body:not([data-view=home]) .topline{min-height:70px}
 .route-wrap h3{font-size:16px;font-weight:600}
 .checkline,.checks label{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub);cursor:pointer;min-height:36px}
 input[type=checkbox]{width:15px;height:15px;accent-color:var(--ink);margin:0;flex:none}
-.routes,.sourceList{margin-top:7px;border-top:1px solid var(--line)}
-.route{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;padding:17px 0;border-bottom:1px solid var(--line)}
-.route b{font-weight:560}
-.route p,.srcname>div,.alt-row small{color:var(--sub);font-size:13.5px;margin-top:4px;line-height:1.55}
+.sourceList{margin-top:7px;border-top:1px solid var(--line)}
+.srcname>div,.alt-row small{color:var(--sub);font-size:13.5px;margin-top:4px;line-height:1.55}
 .candidate{font-size:14px;color:var(--sub)}
 .guide-actions{margin:19px 0 24px}
 .text-source{display:inline;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink);font-size:15.5px;font-weight:550;line-height:1.6}
@@ -235,8 +233,6 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .srcops{gap:9px}.srcops .tools{font-size:13px}
  .srcops .star{width:28px;padding:4px}
  .access{font-size:12px}
- .route{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 16px;padding-bottom:8px}
- .route .ops{grid-column:1/-1;gap:18px}
  .range{margin-left:0}
 }
 @media(max-width:580px){
@@ -310,24 +306,9 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 .studyFinding strong{display:block;font-size:17px;margin-top:3px;line-height:1.6}
 .studyFinding .netChange{display:block;font-size:14px;line-height:1.6;margin-top:3px}
 .studyFinding:hover{background:#e8f1f5}
-.planSection{margin-top:24px}
-.measures{margin-top:9px}
-.measureRow{padding:13px 0;display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr) auto;gap:8px 20px;align-items:center;border-top:1px solid var(--line)}
-.measureRow:last-child{border-bottom:1px solid var(--line)}
-.measureRow p,.measureRow small{display:block;color:var(--sub);font-size:13px;line-height:1.65}
-.measureRow .ops{justify-content:flex-end}
-.planSection ol{margin:10px 0 18px;padding-left:1.45em}
-.planSection li{padding:0 0 5px 3px}
-.planSection li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
 .constraint{color:var(--sub);padding-left:13px;border-left:2px solid #abbfcc;font-size:14px}
-.planSection details{margin:14px 0 22px;font-size:14px}
-.planSection details p{color:var(--sub);margin:6px 0 0}
-.planSection summary{color:var(--blue);cursor:pointer}
 .handoffText{background:var(--tint);padding:13px 15px;border-radius:7px}
 @media(max-width:660px){
- .measureRow{grid-template-columns:1fr auto;gap:6px 9px}
- .measureRow>div:first-child{grid-column:1/-1}
- .measureRow .ops{flex-wrap:wrap;gap:7px}
  .modelForm input,.modelForm select{font-size:16px}
  .studyFinding strong{font-size:16px}
  .studyMethod{font-size:15px}
@@ -344,8 +325,6 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 }
 @media(max-width:375px){
  .bar .primary.submit svg{display:none}
- .measureRow{grid-template-columns:1fr}
- .measureRow .ops{justify-content:flex-start}
  .bar .modelBadge span{max-width:63px}
 }
 
@@ -576,4 +555,118 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .versionTools{gap:8px}
  .versionTools [data-act=studyUndo],.versionTools [data-act=studyNext]{display:none}
  .versionTools select{font-size:13px;max-width:112px}
+}
+
+/* A first action and a field-to-source list. The reading order is the same on the phone. */
+.researchView{width:100%;margin-top:10px}
+.researchView .question{gap:12px;padding:10px 0 20px;border:0;align-items:flex-start}
+.researchView .question h1{font-size:24px;line-height:1.46;max-width:36em;text-wrap:balance}
+.researchView .studyTabs{margin-bottom:16px}
+.researchView .guided{margin:0}
+.planGrid{display:grid;grid-template-columns:minmax(270px,.5fr) minmax(0,1fr);gap:34px;align-items:start}
+.walk{background:#f0f5f8;border-radius:12px;padding:18px 20px 19px;line-height:1.68;font-size:14px}
+.walk summary,.longMeasure summary{list-style:none;cursor:pointer}
+.walk summary::-webkit-details-marker,.longMeasure summary::-webkit-details-marker{display:none}
+.stepHeader,.stepHeader>*,.fieldTitle,.fieldBar,.groupHeader,.fieldSource,.sourceFoot,.optionLinks,.alternate summary{display:flex;align-items:center;gap:8px}
+.stepHeader,.sourceFoot{justify-content:space-between}
+.stepHeader{color:var(--ink);margin-bottom:13px}
+.stepHeader strong{font-size:16px;font-weight:620}
+.stepHeader>span{font-size:13px;color:var(--sub);gap:4px}
+.walk:not([open]) .whenOpen,.walk[open] .whenClosed{display:none}
+.walk[open] .stepHeader>span svg,.longMeasure[open] svg,.alternate[open] summary svg{transform:rotate(180deg)}
+.stepLine{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;position:relative}
+.stepLine+.stepLine,.walk summary+.stepLine{margin-top:14px}
+.stepNo{display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink);background:white;border:1px solid #c6d5df;border-radius:50%;width:22px;height:22px;font-variant-numeric:tabular-nums;margin-top:1px}
+.firstStep .stepNo{background:var(--ink);color:white;border-color:var(--ink)}
+.firstStep{font-weight:560;color:#132e45}
+.walk[open] summary:has(+.stepLine) .stepLine::before,.stepLine:has(+.stepLine)::before{content:"";position:absolute;top:23px;bottom:-15px;left:10.5px;border-left:1px solid #c6d5df}
+.methodBlock{border-top:1px solid #d4e0e6;margin:18px 0 0;padding-top:14px}
+.methodBlock h4{font-size:14px;font-weight:600;margin-bottom:6px}
+.walk .studyMethod,.walk .scope,.walk .constraint,.alternate p{font-size:14px;line-height:1.7}
+.walk .constraint{margin-top:13px;padding-left:10px}
+.alternate{margin-top:10px;color:var(--sub)}
+.alternate summary{color:var(--blue);width:fit-content;min-height:32px}
+.fieldPanel{min-width:0}
+.fieldBar{gap:12px 16px;min-height:44px;flex-wrap:wrap;border-bottom:1px solid #cdd8df;padding-bottom:6px}
+.fieldBar h3{font-size:18px;letter-spacing:.1px;margin-right:auto}
+.groupFields,.chooseDB{color:var(--sub);gap:4px;font-size:13px;min-height:34px}
+.groupFields[aria-pressed="true"],.chooseDB:hover,.groupFields:hover{color:var(--blue)}
+.measureRow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name action" "measure measure" "links links";align-items:center;gap:3px 12px;padding:11px 0 15px;border-bottom:1px solid var(--line);scroll-margin-block:60px 150px}
+.fieldTitle{grid-area:name;flex-wrap:wrap;gap:4px 9px}
+.fieldTitle h4{font-size:16px;font-weight:620;color:#122e46}
+.roleMark{font-size:12px;line-height:1.6;display:inline-block;vertical-align:middle;padding:1px 7px;color:#465e6e;background:#ecf0f2;border-radius:5px;white-space:nowrap;font-weight:550}
+.role-x{color:#13569a;background:#e7f1fc}
+.role-y{color:#096451;background:#e0f3ee}
+.formulaTag,.choiceKind,.fieldNote,.accessNote{color:var(--sub);font-size:12px}
+.chooseDB{grid-area:action;min-width:48px;justify-content:flex-end}
+.fieldMeasure{grid-area:measure}
+.measureText{display:block;color:#475d6e;font-size:14px;line-height:1.65}
+.longMeasure summary{display:flex;align-items:start;gap:6px}
+.longMeasure summary svg{margin-top:5px;color:var(--blue)}
+.longMeasure:not([open]) .measureText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.fieldLinks{display:flex;grid-area:links;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:2px}
+.fieldSource{gap:6px;max-width:100%;min-width:0}
+.secondarySource .openField{font-weight:450}
+.picked,.chosenOption{color:var(--green);display:inline-flex;align-items:center}
+.openField,.seriesLink,.originalData{display:inline-flex;justify-content:start;text-align:left;min-height:32px;color:#075e95;font-size:14px;font-weight:550;gap:3px;overflow-wrap:anywhere}
+.openField svg,.seriesLink svg{width:13px;height:13px}
+.openField:hover,.seriesLink:hover{text-decoration:underline;text-underline-offset:3px}
+.choiceKind,.accessNote{white-space:nowrap}
+.fieldNote{width:100%}
+.recordData{color:var(--sub);font-size:13px;line-height:2}
+.dbGroup{padding:15px 0;border-bottom:1px solid var(--line)}
+.groupHeader{flex-wrap:wrap;gap:5px 9px}
+.groupHeader>span{display:flex;align-items:center;gap:8px;margin-left:auto}
+.groupHeader small{font-size:12px;color:var(--sub)}
+.dbGroup ul{display:grid;gap:11px;border-left:2px solid #dce6ed;list-style:none;padding:0 0 0 14px;margin:10px 0 3px}
+.dbGroup li>*:not(.measureText){margin-right:8px}
+.dbGroup .measureText{margin-top:3px}
+.pickField{overflow-wrap:anywhere}
+.pickField>p{color:var(--sub);margin-bottom:14px;font-size:14px}
+.pickField .field-search{margin-bottom:6px}
+.sourceOption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.sourceOption small{margin-left:9px;color:var(--sub)}
+.sourceOption p,.noOptions{font-size:14px;color:var(--sub);margin:3px 0 5px;line-height:1.65}
+.sourceOption .openField{font-size:15px}
+.optionLinks{flex-wrap:wrap}
+.chosenOption,.sourceOption>.secondary{min-width:66px;min-height:38px;font-size:14px}
+.sourceFoot{padding-top:10px}
+.noOptions{padding-block:14px}
+@media(max-width:899px){
+ .planGrid{grid-template-columns:1fr;gap:18px}
+ .walk{padding:14px 16px}
+ .stepHeader{margin-bottom:9px}
+ .stepLine{gap:9px}
+ .researchView .question h1{font-size:22px}
+ .fieldBar h3{font-size:17px}
+ .fieldBar{min-height:38px}
+}
+@media(max-width:580px){
+ .researchView{margin-top:4px}
+ .researchView .question{padding:6px 0 14px;gap:4px}
+ .researchView .question h1{font-size:18px;letter-spacing:0;line-height:1.52}
+ .researchView .question .square{width:30px;height:30px;min-height:30px;flex:none}
+ .planGrid{gap:13px}
+ .stepHeader strong{font-size:15px}
+ .walk{padding:12px 13px 14px;border-radius:10px}
+ .fieldBar{gap:2px 12px;padding-bottom:4px}
+ .fieldBar h3{font-size:16px}
+ .fieldBar .checkline{order:2;font-size:12px;gap:4px}
+ .fieldBar .groupFields{font-size:13px}
+ .measureRow{padding:9px 0 11px;gap:1px 7px}
+ .fieldTitle{gap:4px 6px}
+ .fieldTitle h4{font-size:15.5px}
+ .fieldLinks{gap:0 10px}
+ .fieldSource{gap:5px}
+ .openField,.seriesLink,.originalData{min-height:34px}
+ .roleMark{padding:1px 6px}
+ .chooseDB{min-height:36px}
+ .researchView #follow.chatComposer{padding:9px 10px 8px;gap:3px;bottom:8px}
+ .researchView .studyFinding{padding:11px 13px;margin-bottom:13px}
+ .researchView .studyFinding strong{font-size:15px}
+ .researchView .studyFinding .netChange{font-size:13px}
+}
+@media(max-width:390px){
+ .fieldBar:has(.checkline) .groupFields svg{display:none}
+ .fieldBar:has(.checkline){gap:0 8px}
 }

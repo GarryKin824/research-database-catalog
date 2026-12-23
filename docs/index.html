@@ -171,10 +171,8 @@ body:not([data-view=home]) .topline{min-height:70px}
 .route-wrap h3{font-size:16px;font-weight:600}
 .checkline,.checks label{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub);cursor:pointer;min-height:36px}
 input[type=checkbox]{width:15px;height:15px;accent-color:var(--ink);margin:0;flex:none}
-.routes,.sourceList{margin-top:7px;border-top:1px solid var(--line)}
-.route{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;padding:17px 0;border-bottom:1px solid var(--line)}
-.route b{font-weight:560}
-.route p,.srcname>div,.alt-row small{color:var(--sub);font-size:13.5px;margin-top:4px;line-height:1.55}
+.sourceList{margin-top:7px;border-top:1px solid var(--line)}
+.srcname>div,.alt-row small{color:var(--sub);font-size:13.5px;margin-top:4px;line-height:1.55}
 .candidate{font-size:14px;color:var(--sub)}
 .guide-actions{margin:19px 0 24px}
 .text-source{display:inline;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink);font-size:15.5px;font-weight:550;line-height:1.6}
@@ -246,8 +244,6 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .srcops{gap:9px}.srcops .tools{font-size:13px}
  .srcops .star{width:28px;padding:4px}
  .access{font-size:12px}
- .route{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 16px;padding-bottom:8px}
- .route .ops{grid-column:1/-1;gap:18px}
  .range{margin-left:0}
 }
 @media(max-width:580px){
@@ -321,24 +317,9 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 .studyFinding strong{display:block;font-size:17px;margin-top:3px;line-height:1.6}
 .studyFinding .netChange{display:block;font-size:14px;line-height:1.6;margin-top:3px}
 .studyFinding:hover{background:#e8f1f5}
-.planSection{margin-top:24px}
-.measures{margin-top:9px}
-.measureRow{padding:13px 0;display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr) auto;gap:8px 20px;align-items:center;border-top:1px solid var(--line)}
-.measureRow:last-child{border-bottom:1px solid var(--line)}
-.measureRow p,.measureRow small{display:block;color:var(--sub);font-size:13px;line-height:1.65}
-.measureRow .ops{justify-content:flex-end}
-.planSection ol{margin:10px 0 18px;padding-left:1.45em}
-.planSection li{padding:0 0 5px 3px}
-.planSection li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
 .constraint{color:var(--sub);padding-left:13px;border-left:2px solid #abbfcc;font-size:14px}
-.planSection details{margin:14px 0 22px;font-size:14px}
-.planSection details p{color:var(--sub);margin:6px 0 0}
-.planSection summary{color:var(--blue);cursor:pointer}
 .handoffText{background:var(--tint);padding:13px 15px;border-radius:7px}
 @media(max-width:660px){
- .measureRow{grid-template-columns:1fr auto;gap:6px 9px}
- .measureRow>div:first-child{grid-column:1/-1}
- .measureRow .ops{flex-wrap:wrap;gap:7px}
  .modelForm input,.modelForm select{font-size:16px}
  .studyFinding strong{font-size:16px}
  .studyMethod{font-size:15px}
@@ -355,8 +336,6 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 }
 @media(max-width:375px){
  .bar .primary.submit svg{display:none}
- .measureRow{grid-template-columns:1fr}
- .measureRow .ops{justify-content:flex-start}
  .bar .modelBadge span{max-width:63px}
 }
 
@@ -588,6 +567,120 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .versionTools [data-act=studyUndo],.versionTools [data-act=studyNext]{display:none}
  .versionTools select{font-size:13px;max-width:112px}
 }
+
+/* A first action and a field-to-source list. The reading order is the same on the phone. */
+.researchView{width:100%;margin-top:10px}
+.researchView .question{gap:12px;padding:10px 0 20px;border:0;align-items:flex-start}
+.researchView .question h1{font-size:24px;line-height:1.46;max-width:36em;text-wrap:balance}
+.researchView .studyTabs{margin-bottom:16px}
+.researchView .guided{margin:0}
+.planGrid{display:grid;grid-template-columns:minmax(270px,.5fr) minmax(0,1fr);gap:34px;align-items:start}
+.walk{background:#f0f5f8;border-radius:12px;padding:18px 20px 19px;line-height:1.68;font-size:14px}
+.walk summary,.longMeasure summary{list-style:none;cursor:pointer}
+.walk summary::-webkit-details-marker,.longMeasure summary::-webkit-details-marker{display:none}
+.stepHeader,.stepHeader>*,.fieldTitle,.fieldBar,.groupHeader,.fieldSource,.sourceFoot,.optionLinks,.alternate summary{display:flex;align-items:center;gap:8px}
+.stepHeader,.sourceFoot{justify-content:space-between}
+.stepHeader{color:var(--ink);margin-bottom:13px}
+.stepHeader strong{font-size:16px;font-weight:620}
+.stepHeader>span{font-size:13px;color:var(--sub);gap:4px}
+.walk:not([open]) .whenOpen,.walk[open] .whenClosed{display:none}
+.walk[open] .stepHeader>span svg,.longMeasure[open] svg,.alternate[open] summary svg{transform:rotate(180deg)}
+.stepLine{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;position:relative}
+.stepLine+.stepLine,.walk summary+.stepLine{margin-top:14px}
+.stepNo{display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink);background:white;border:1px solid #c6d5df;border-radius:50%;width:22px;height:22px;font-variant-numeric:tabular-nums;margin-top:1px}
+.firstStep .stepNo{background:var(--ink);color:white;border-color:var(--ink)}
+.firstStep{font-weight:560;color:#132e45}
+.walk[open] summary:has(+.stepLine) .stepLine::before,.stepLine:has(+.stepLine)::before{content:"";position:absolute;top:23px;bottom:-15px;left:10.5px;border-left:1px solid #c6d5df}
+.methodBlock{border-top:1px solid #d4e0e6;margin:18px 0 0;padding-top:14px}
+.methodBlock h4{font-size:14px;font-weight:600;margin-bottom:6px}
+.walk .studyMethod,.walk .scope,.walk .constraint,.alternate p{font-size:14px;line-height:1.7}
+.walk .constraint{margin-top:13px;padding-left:10px}
+.alternate{margin-top:10px;color:var(--sub)}
+.alternate summary{color:var(--blue);width:fit-content;min-height:32px}
+.fieldPanel{min-width:0}
+.fieldBar{gap:12px 16px;min-height:44px;flex-wrap:wrap;border-bottom:1px solid #cdd8df;padding-bottom:6px}
+.fieldBar h3{font-size:18px;letter-spacing:.1px;margin-right:auto}
+.groupFields,.chooseDB{color:var(--sub);gap:4px;font-size:13px;min-height:34px}
+.groupFields[aria-pressed="true"],.chooseDB:hover,.groupFields:hover{color:var(--blue)}
+.measureRow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name action" "measure measure" "links links";align-items:center;gap:3px 12px;padding:11px 0 15px;border-bottom:1px solid var(--line);scroll-margin-block:60px 150px}
+.fieldTitle{grid-area:name;flex-wrap:wrap;gap:4px 9px}
+.fieldTitle h4{font-size:16px;font-weight:620;color:#122e46}
+.roleMark{font-size:12px;line-height:1.6;display:inline-block;vertical-align:middle;padding:1px 7px;color:#465e6e;background:#ecf0f2;border-radius:5px;white-space:nowrap;font-weight:550}
+.role-x{color:#13569a;background:#e7f1fc}
+.role-y{color:#096451;background:#e0f3ee}
+.formulaTag,.choiceKind,.fieldNote,.accessNote{color:var(--sub);font-size:12px}
+.chooseDB{grid-area:action;min-width:48px;justify-content:flex-end}
+.fieldMeasure{grid-area:measure}
+.measureText{display:block;color:#475d6e;font-size:14px;line-height:1.65}
+.longMeasure summary{display:flex;align-items:start;gap:6px}
+.longMeasure summary svg{margin-top:5px;color:var(--blue)}
+.longMeasure:not([open]) .measureText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.fieldLinks{display:flex;grid-area:links;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:2px}
+.fieldSource{gap:6px;max-width:100%;min-width:0}
+.secondarySource .openField{font-weight:450}
+.picked,.chosenOption{color:var(--green);display:inline-flex;align-items:center}
+.openField,.seriesLink,.originalData{display:inline-flex;justify-content:start;text-align:left;min-height:32px;color:#075e95;font-size:14px;font-weight:550;gap:3px;overflow-wrap:anywhere}
+.openField svg,.seriesLink svg{width:13px;height:13px}
+.openField:hover,.seriesLink:hover{text-decoration:underline;text-underline-offset:3px}
+.choiceKind,.accessNote{white-space:nowrap}
+.fieldNote{width:100%}
+.recordData{color:var(--sub);font-size:13px;line-height:2}
+.dbGroup{padding:15px 0;border-bottom:1px solid var(--line)}
+.groupHeader{flex-wrap:wrap;gap:5px 9px}
+.groupHeader>span{display:flex;align-items:center;gap:8px;margin-left:auto}
+.groupHeader small{font-size:12px;color:var(--sub)}
+.dbGroup ul{display:grid;gap:11px;border-left:2px solid #dce6ed;list-style:none;padding:0 0 0 14px;margin:10px 0 3px}
+.dbGroup li>*:not(.measureText){margin-right:8px}
+.dbGroup .measureText{margin-top:3px}
+.pickField{overflow-wrap:anywhere}
+.pickField>p{color:var(--sub);margin-bottom:14px;font-size:14px}
+.pickField .field-search{margin-bottom:6px}
+.sourceOption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.sourceOption small{margin-left:9px;color:var(--sub)}
+.sourceOption p,.noOptions{font-size:14px;color:var(--sub);margin:3px 0 5px;line-height:1.65}
+.sourceOption .openField{font-size:15px}
+.optionLinks{flex-wrap:wrap}
+.chosenOption,.sourceOption>.secondary{min-width:66px;min-height:38px;font-size:14px}
+.sourceFoot{padding-top:10px}
+.noOptions{padding-block:14px}
+@media(max-width:899px){
+ .planGrid{grid-template-columns:1fr;gap:18px}
+ .walk{padding:14px 16px}
+ .stepHeader{margin-bottom:9px}
+ .stepLine{gap:9px}
+ .researchView .question h1{font-size:22px}
+ .fieldBar h3{font-size:17px}
+ .fieldBar{min-height:38px}
+}
+@media(max-width:580px){
+ .researchView{margin-top:4px}
+ .researchView .question{padding:6px 0 14px;gap:4px}
+ .researchView .question h1{font-size:18px;letter-spacing:0;line-height:1.52}
+ .researchView .question .square{width:30px;height:30px;min-height:30px;flex:none}
+ .planGrid{gap:13px}
+ .stepHeader strong{font-size:15px}
+ .walk{padding:12px 13px 14px;border-radius:10px}
+ .fieldBar{gap:2px 12px;padding-bottom:4px}
+ .fieldBar h3{font-size:16px}
+ .fieldBar .checkline{order:2;font-size:12px;gap:4px}
+ .fieldBar .groupFields{font-size:13px}
+ .measureRow{padding:9px 0 11px;gap:1px 7px}
+ .fieldTitle{gap:4px 6px}
+ .fieldTitle h4{font-size:15.5px}
+ .fieldLinks{gap:0 10px}
+ .fieldSource{gap:5px}
+ .openField,.seriesLink,.originalData{min-height:34px}
+ .roleMark{padding:1px 6px}
+ .chooseDB{min-height:36px}
+ .researchView #follow.chatComposer{padding:9px 10px 8px;gap:3px;bottom:8px}
+ .researchView .studyFinding{padding:11px 13px;margin-bottom:13px}
+ .researchView .studyFinding strong{font-size:15px}
+ .researchView .studyFinding .netChange{font-size:13px}
+}
+@media(max-width:390px){
+ .fieldBar:has(.checkline) .groupFields svg{display:none}
+ .fieldBar:has(.checkline){gap:0 8px}
+}
 </style>
 </head>
 <body>
@@ -730,6 +823,80 @@ Object.assign(glyphs,{
  send:'M12 20V4m-7 7 7-7 7 7'
 });
 
+// Additional public series for the browser. All destinations are editorial, never model URLs.
+const webData=[
+ ['fed-calendar','美联储 FOMC 日历','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
+  '逐次会议的日期、声明和纪要。早期记录见历史档案。',['FOMC','美联储议息会议','联邦公开市场委员会']],
+ ['sf-surprise','旧金山联储 · 政策意外','https://www.frbsf.org/research-and-insights/data-and-indicators/monetary-policy-surprises/',
+  'FOMC 公告前后 30 分钟的期货利率变动构成的意外指标。可下载原始和正交化序列，单位为基点。',['Monetary Policy Surprises','FRBSF']],
+ ['sf-usmpd','旧金山联储 USMPD','https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/',
+  '按声明、记者会等事件区分高频价格和利率变动，提供数据和构造意外指标的代码。',['USMPD','美国货币政策事件数据库']],
+ ['french-ind','Kenneth French 数据库','https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html',
+  'Industry Portfolios 提供按 SIC 分组的美国行业收益，含日频表。行业口径与 GICS 不同。',['French Data Library','行业组合','Industry Portfolios']],
+ ['cboe-vix','Cboe · VIX 历史数据','https://www.cboe.com/tradable-products/vix/vix-historical-data/',
+  'VIX 指数的历史日值及相关波动率指数。',['Cboe','VIX']]
+].map(([id,name,url,scope,tags])=>({id,name,url,scope,tags,kind:'公开',subject:'经济金融'}));
+DB.sources.push(...webData);
+const usPolicy=/美国|美联储|联邦基金|fomc|federal funds|\bfed\b|usmpd/i;
+const usMarket=/美国|美股|标普|道琼斯|纳斯达克|s&p|crsp|us stocks|industry portfolios/i;
+// Match a field independently of the other fields in a study. Context narrows the market.
+// Each route documents what can actually be obtained and which transformation is still needed.
+const fieldPaths=[
+ {id:'shock',label:'货币政策意外',scope:usPolicy,words:['政策意外','意外冲击','意外成分','政策惊喜','超预期调息','货币政策冲击','monetary policy surprise','usmpd'],
+  sources:['sf-surprise','sf-usmpd'],metric:'公告窗口内的意外利率变动',hint:'按公告日期下载意外指标，核对时间窗和单位。'},
+ {id:'rate',label:'联邦基金目标利率',scope:usPolicy,words:['加息','降息','利率决议','调息','政策方向','政策利率','目标利率','目标区间','利率调整','联邦基金利率目标','dfedtaru','federal funds target'],
+  sources:['ext-fred','fed-calendar'],metric:'目标区间上限的变化（基点）',hint:'对照声明记录调整前后的利率，分开记录公告日和生效日。'},
+ {id:'meeting',label:'FOMC 会议日期',scope:usPolicy,words:['议息会议','会议日期','会议日','公告日期','决议日','事件日','fomc','货币政策声明'],
+  sources:['fed-calendar','sf-usmpd'],metric:'声明发布日期与时刻',hint:'逐次核对声明发布日期，单独标明临时会议。'},
+ {id:'vol',label:'VIX 指数',scope:/\bvix(?:cls)?\b|恐慌指数/i,words:['vix','vixcls','恐慌指数'],
+  sources:['cboe-vix','ext-fred'],metric:'VIX 每日收盘值',hint:'取每日收盘值，核对时区和缺失日期。'},
+ {id:'sp',label:'标普 500 指数',scope:usMarket,words:['标普500','标普 500','标普指数','s&p 500','sp500','s&p500'],
+  sources:['ext-fred','13542752'],metric:'指数收盘值，收益率另算',hint:'先确认是价格指数还是含分红的总回报指数。'},
+ {id:'stock',label:'美股行业收益',scope:usMarket,words:['行业收益','板块收益','行业指数','板块指数','各板块','板块波动','行业波动','板块回报','行业回报','行业组合','美股收益','股票收益率','股票回报','日收益率','行业股票','sector returns','industry portfolios'],
+  sources:['13542752','french-ind'],metric:'行业组合日收益，可按窗口计算波动率',hint:'统一行业分类和权重，按日整理收益率，再按研究窗口计算。'}
+];
+function pathsFor(text,context=text){
+ const q=norm(text),all=q+' '+norm(context),tk=tokens(q);
+ return fieldPaths.filter(t=>t.scope.test(all)&&t.words.some(w=>matchesText(q,w,tk)));
+}
+function forField(t,text){
+ if(t.id==='stock'){
+  const item=/gics/i.test(text)?{...t,sources:['13542752']}:t;
+  return /波动率|波动性/.test(text)?{...item,label:'行业波动率',metric:'按窗口计算行业日收益率的标准差',mode:'calculate'}:item;
+ }
+ if(t.id==='meeting'&&/加息|降息|调息/i.test(text))return {...t,sources:['fed-calendar','ext-fred']};
+ return t;
+}
+function fieldConcepts(q){
+ const paths=pathsFor(q);
+ return paths.filter(t=>t.id!=='meeting'||!paths.some(x=>['rate','shock'].includes(x.id))||/会议日|公告日|事件日/.test(q))
+   .map(t=>forField(t,q));
+}
+function fieldPath(v,question){
+ const title=pathsFor(v.name,question+' '+v.measure);
+ const details=pathsFor([v.measure,...v.terms].join(' '),question);
+ // Event coding and shock series have different units. Never substitute one for the other.
+ const dateField=/公告日|决议日|日期|事件日|事件时间|会议日|公布时间|时间戳/.test(v.name);
+ const t=(dateField&&[...title,...details].find(t=>t.id==='meeting'))||
+  title[0]||details.find(t=>t.id!=='meeting')||details.find(t=>dateField&&t.id==='meeting');
+ return t?forField(t,v.name+' '+v.measure+' '+question):null;
+}
+function fieldAccess(path,s){
+ if(!path||!path.sources.includes(s.id))return null;
+ const series={rate:['DFEDTARU','上限日值，核对生效日'],vol:['VIXCLS','每日收盘值'],sp:['SP500','近十年收盘值，不含分红'],meeting:['DFEDTARU','按声明核对生效日']};
+ if(s.id==='ext-fred'&&series[path.id]){
+  const [code,note]=series[path.id];
+  return {name:'FRED · '+code,url:'https://fred.stlouisfed.org/series/'+code,note};
+ }
+ if(s.id==='13542752'&&path.id==='stock'&&path.sources.length===1)return {note:'日收益需另配历史 GICS 分类，按授权范围核对'};
+ if(s.id==='13542752')return {note:path.id==='sp'?'核对指数口径及授权范围':'取日收益自行分组，另核对历史行业分类和授权'};
+ if(s.id==='french-ind')return {note:'Industry Portfolios 日表，按 SIC 分组'};
+ if(s.id==='fed-calendar')return {note:'声明及公告日',archive:'https://www.federalreserve.gov/monetarypolicy/fomc_historical.htm'};
+ if(s.id==='sf-surprise')return {note:'下载 Excel，按公告日匹配'};
+ if(s.id==='sf-usmpd')return {note:'按事件类型区分时间窗'};
+ return null;
+}
+
 const sourceMap=new Map(DB.sources.map(s=>[s.id,s]));
 const measures=new Map(DB.measures.map(m=>[m.id,m]));
 const conceptMap=new Map(DB.concepts.map(m=>[m.id,m]));
@@ -814,7 +981,8 @@ function accessMatches(s,filter){
 }
 function sourceSearch(q='',filter='',exact=false){
  const query=norm(q),words=query.split(/\s+/).filter(Boolean),ids=new Map();
- if(!exact&&query)for(const {item} of detect(query,conceptList))item.sources.forEach((id,i)=>ids.set(id,Math.max(ids.get(id)||0,23-i)));
+ if(!exact&&query)for(const item of [...fieldConcepts(query),...detect(query,conceptList).map(x=>x.item)])
+  item.sources.forEach((id,i)=>ids.set(id,Math.max(ids.get(id)||0,23-i)));
  const scored=[];
  for(const a of sourceInfo){
   const {s,name,main,mainTokens,broad,broadTokens}=a;
@@ -843,9 +1011,11 @@ function infer(q,only=false){
  const named=detect(q,aliasList,8).map(r=>r.item);
  const loc=places(q);
  const range=period(q),matches=detect(q,metricList,6);
- let subjects=detect(q,conceptList,9).map(x=>x.item);
+ let subjects=[...fieldConcepts(q),...detect(q,conceptList,9).map(x=>x.item)];
  const has=id=>subjects.some(x=>x.id===id);
  const add=id=>{if(!has(id)&&conceptMap.has(id))subjects.push(conceptMap.get(id))};
+ if((has('geo-lst')||has('geo-sst'))&&!/气温|气象|air temperature/i.test(q))subjects=subjects.filter(t=>t.id!=='geo-temp');
+ if(subjects.some(t=>['rate','meeting','shock'].includes(t.id))&&!/国内政策|中国政策|国务院|政策法规/.test(q))subjects=subjects.filter(t=>t.id!=='rd-policy');
  if(/男[女生]|男女|男女之间|男女生|男的.*女的|女[人性].*男[人性]|男[人性].*女[人性]|性别差/.test(q)&&/寿命|活.*久|长寿/.test(q)){
   matches.splice(0,matches.length,...['SP.DYN.LE00.FE.IN','SP.DYN.LE00.MA.IN'].map(id=>({item:measures.get(id)})));
  }
@@ -858,7 +1028,7 @@ function infer(q,only=false){
  if(/家庭.*(条件|背景|经济)|家里.*(钱|富|穷)|家境/.test(q))add('rd-ses');
  if(/生育意愿|想生|想不想生|愿意生/.test(q))add('social-fertility');
  if(/睡眠|熬夜|睡觉|晚睡/.test(q))add('social-sleep');
- if(/气温|变暖|夏天|气候|高温|天气|热天|热了|变热|更热|凉快|夏季|气候变化/.test(q)&&!has('geo-sst'))add('geo-temp');
+ if(/气温|变暖|夏天|气候|高温|天气|热天|热了|变热|更热|凉快|夏季|气候变化/.test(q)&&!has('geo-sst')&&(!has('geo-lst')||/气温|气象/.test(q)))add('geo-temp');
  if(/海平面|验潮/.test(q))add('geo-level');
  if(/雨量|下雨|降雨|降水|雨天|雨季|雨日|暴雨/.test(q))add('geo-rain');
  if(/世界银行|世界发展指标/.test(q)&&!named.some(s=>s.id==='ext-world-bank-wdi'))named.unshift(sourceMap.get('ext-world-bank-wdi'));
@@ -877,7 +1047,7 @@ function infer(q,only=false){
  const xmlocal=chinaCity.test(q)&&!/(?:上海|北京|深圳|福州|广州|泉州|海南|杭州|汕头|青岛|珠海|广东|宁波|台湾|香港|全国|三亚|福州市)/.test(q);
  if(xmlocal&&!/小时|预测|明天|今天|本周|预报|哪一天|什么时候入夏|这周/.test(q)){
   if(has('geo-level')&&!/逐日|逐月|潮差|每月|海温|潮汐|台风|风暴/.test(q))kind='sea';
-  else if(has('geo-rain')||has('geo-temp')){
+  else if((has('geo-rain')||has('geo-temp'))&&!has('geo-lst')){
    kind='weather';
    mode=has('geo-rain')?(/多少天|天数|雨天|雨日|几天|暴雨|大雨|次数|频繁|越来越多天|下雨天/.test(q)?'wet':'mm'):
      /最高气温|高温天|高温日|酷暑/.test(q)?'hot':/夏|热天|天数|超过|几天|天更热|热的天|[1-3]\d\s*°?c|[1-3]\d度/.test(q)?'warm':'avg';
@@ -1137,7 +1307,11 @@ function describe(q,subjects){
  const student=uni||/中学生|学生|孩子|小学生|青少年|同学/.test(q);
  const survey=subjects.some(t=>t.id.startsWith('social-')||/rd-(work|education|income|trust|online|wellbeing|care|wealth|pisa-score)|ai-use|learn-eval/.test(t.id));
  let title='',next='',cols=[],disqualify=[],questions=[];
- if(include('social-transit')&&include('social-home')){
+ if(include('geo-green')&&include('geo-lst')){
+  title='选定同一片区域，下载同期的植被指数和地表温度。';
+  next='先做质量筛选，再将两份影像汇总到相同网格和时间段，比较不同植被覆盖水平下的地表温度。';
+  cols=['网格编号','观测时段','植被指数','地表温度','质量标记'];
+ }else if(include('social-transit')&&include('social-home')){
   title='比较新站周边和相似街区开通前后的房价。';
   next='找到站点开通日期和同一住宅的历史成交记录，按步行距离划分范围。全市房价指数不能单独回答站点周边有没有上涨。';
   cols=['匿名住宅编号','成交月份','成交单价','距车站步行米数','开通日期','面积','房龄'];
@@ -1246,11 +1420,12 @@ function describe(q,subjects){
  return {title,next,cols,disqualify,questions,uni,student,survey};
 }
 function extractRelations(q){
- const z=q.trim().replace(/^(?:我想(?:要)?(?:知道|探究|研究|分析|看看|了解)?|想研究|想了解|研究一下|研究|请问|我很好奇|能不能研究)[一下：:\s]*/,'').replace(/[？?。!！]+$/,'').slice(0,90);
- const pair=z.match(/^(.{1,26}?)(?:会不会|是否会|是否|会|能否|如何|怎么|能够|可不可以|可以|对)?(?:影响|导致|促进|提升|提高|降低|改变|改善|减少|带来|增加|造成|缓解|决定|使得|让)(.{1,26}?)$/)||
+ const z=q.trim().replace(/^(?:我(?:想(?:要)?|希望)(?:知道|探究|研究|分析|看看|了解)?|想研究|想了解|研究一下|研究|请问|我很好奇|能不能研究)[一下：:\s]*/,'').replace(/[,，]\s*(?:请|帮我|分析|该怎么|怎么做|如何做|给我).*$/,'').replace(/[？?。!！]+$/,'').slice(0,90);
+ const pair=z.match(/^(.{1,32}?)[,，]?\s*对(?:于)?(.{1,32}?)(?:的)?(?:影响|作用|有影响吗|会有影响吗|有什么影响|有何影响)$/)||
+ z.match(/^(.{1,26}?)(?:会不会|是否会|是否|会|能否|如何|怎么|能够|可不可以|可以|对)?(?:影响|导致|促进|提升|提高|降低|改变|改善|减少|带来|增加|造成|缓解|决定|使得|让)(.{1,26}?)$/)||
  z.match(/^(.{1,26}?)(?:对|与|和|跟)(.{1,26}?)(?:的影响|有影响吗|之间的关系|之间有什么关系|有什么关系|的关系|有关吗|的关联|有关系吗|相关吗|是否相关)$/)||
  z.match(/^(.{1,22}?)越(.{1,8}?)[,，](.{1,22}?)越(.{1,8}?)$/);
- const clean=s=>s.replace(/^(?:对|了|到|人们的|一个|的)/,'').replace(/(?:是否|会|有没有|能|了|吗|么|呢|的|有关|有关系)$/,'').trim();
+ const clean=s=>s.replace(/^(?:对于|对|了|到|人们的|一个|的)/,'').replace(/(?:是否|会|有没有|能|了|吗|么|呢|的|有关|有关系)$/,'').trim();
  return pair?[clean(pair[1]),clean(pair.length>3?pair[3]:pair[2])].filter(s=>s.length>0):[];
 }
 function guide(a,ids=[],include=true){
@@ -1259,6 +1434,10 @@ function guide(a,ids=[],include=true){
  if(topics.length>1)topics=topics.filter(t=>t.id!=='sci-paper');
  if(a.scope&&topics.some(t=>t.id==='rd-citygdp'))topics=topics.filter(t=>t.id!=='rd-macro');
  const d=describe(q,topics);
+ if(topics[0]?.hint&&fieldPaths.some(t=>t.id===topics[0].id)&&!paperOnly(q)){
+  d.title=topics[0].hint;
+  d.next=topics.length>1?'先取一小段样本，按日期和观测对象检查能否匹配，再扩大时间范围。':'先核对频率、起止日期和计量单位，再导出所需区间。';
+ }
  const hide=new Set([...d.disqualify,...S.exclude]);
  if(d.uni||/我国|中国|国内|小学/.test(q))hide.add('student-study');
  if(d.uni)hide.add('rd-pisa');
@@ -1269,9 +1448,13 @@ function guide(a,ids=[],include=true){
  const routes=topics.slice(0,7).map(t=>{
   let choices=[...new Set([...named,...common,...t.sources.map(id=>sourceMap.get(id))])].filter(s=>available(s)&&t.sources.includes(s.id));
   if(t.id==='rd-pisa-score'&&d.uni)choices=[];
-  if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime')choices=[];
-  const active=choices.find(s=>s.id===S.selection[t.id])||choices[0];
-  return {t,choices,active};
+  if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime'){
+   choices=[];t={...t,mode:'collect'};
+  }
+  const picked=sourceMap.get(S.selection[t.id]);
+  if(available(picked)&&!choices.includes(picked))choices.push(picked);
+  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||choices[0];
+  return {t,choices,active,role:variableRole('',t.label,q,'',t)};
  });
  const selected=routes.map(x=>x.active).filter(Boolean);
  const refs=[...new Set([...ids.map(id=>sourceMap.get(id)).filter(available),...named,...selected,...allSources])];
@@ -2922,7 +3105,7 @@ function checkAnnualReply(answer,r){
 }
 function priorContext(){
  const t=S.thread;
- const previous=S.study?studyPacket().plan:{question:S.q.slice(0,2400),request:recipe(S.report)};
+ const previous=S.study?activePlan():{question:S.q.slice(0,2400),request:recipe(S.report)};
  const evidence=publicEvidence(S.report);
  const sources=S.study?S.study.plan.variables.map(v=>sourceMap.get(v.source)).filter(Boolean):
   S.active?.direct?.length?S.active.direct.slice(0,5):S.guide?.refs?.slice(0,5)||[];
@@ -3046,7 +3229,7 @@ function returnToFollow(text,error=''){
 function contextPreview(){
  const {previous,sources,history,evidence,sample}=priorContext();
  const lines=[previous.question,previous.unit,previous.method,
-  ...(previous.variables||[]).map(v=>[v.name,v.measure,v.source].filter(Boolean).join(' · ')),
+  ...(previous.variables||[]).map(v=>[roleTitle(v.role),v.name,v.measure,sourceMap.get(v.source)?.name].filter(Boolean).join(' · ')),
   ...(previous.steps||[]),previous.limitation,previous.fallback,
   previous.request?.start&&previous.request?.end?previous.request.start+' 至 '+previous.request.end+' 年':'',sources.join('、')];
  if(evidence)lines.push(evidence.title,evidence.source,evidence.calculation,evidence.scope,evidence.description,
@@ -3099,25 +3282,41 @@ function cleanDesign(raw){
   question:shortText(raw.question,500,false),unit:shortText(raw.unit),method:shortText(raw.method,1000),
   variables:raw.variables.map(v=>{
    if(!asObject(v))throw new Error(formatError);
-   return {name:shortText(v.name,80),measure:shortText(v.measure),
+   const name=shortText(v.name,80),measure=shortText(v.measure);
+   const role=variableRole(v.role,name,raw.question,measure);
+   const mode=['collect','calculate','lookup'].includes(v.mode)?v.mode:'';
+   return {name,measure,...(role?{role}:{}),...(mode?{mode}:{}),
     terms:(Array.isArray(v.terms)?v.terms:[]).slice(0,4).map(s=>shortText(s,80,false))};
   }),
   steps:cleanSteps(raw.steps),limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)
  };
 }
 function matchingCandidates(v,question,only){
+ const context=question+' '+v.name+' '+v.measure;
  const denyStudent=new RegExp(designRules.excludeStudent,'i').test(question);
  const uni=/高校|大学|本科|研究生/.test(question);
- const scores=new Map();
+ const us=/美国|美股|美联储|fomc|标普/i.test(context)&&!/中国|中美|境内|国内/.test(context);
+ const scores=new Map(),path=fieldPath(v,question);
  const add=(s,points)=>{
   if(!s||expired(s)||only&&!isPublic(s)||s.id==='student-study'&&denyStudent||s.id==='rd-pisa'&&uni)return;
+  if(us&&/中国经济数据库|国家统计局|中国统计年鉴|国务院政策文件库/.test(s.name))return;
   scores.set(s,(scores.get(s)||0)+points);
  };
- for(const term of new Set([v.name,...v.terms])){
+ // A known series is stronger evidence than a broad institution name or an alias.
+ if(path)return path.sources.map(id=>sourceMap.get(id)).filter(s=>s&&!expired(s)&&(!only||isPublic(s)));
+ const terms=[...new Set([v.name,...v.terms])];
+ const subjects=text=>detect(text,conceptList,3).filter(({item})=>item.id!=='sci-paper');
+ const main=subjects(v.name),inMeasure=subjects(v.measure);
+ const mapConcept=(hits,weight)=>hits.forEach(({item},i)=>item.sources.forEach((id,k)=>add(sourceMap.get(id),weight/(i+1)-k)));
+ mapConcept(main,20);
+ mapConcept(inMeasure,main.length?5:13);
+ for(const term of terms){
+  if(norm(term).length<2||/^(数据|数据库|统计|公开|年鉴|指标|样本|研究|调查|记录|年度|年份|原始数据|控制变量|变量|测量|中国|美国|data|survey|na|null)$/i.test(term))continue;
   const rows=sourceSearch(term,only?'public':'');
   rows.slice(0,5).forEach((s,i)=>add(s,5-i));
  }
- return [...scores].sort((a,b)=>b[1]-a[1]).slice(0,4).map(el=>el[0]);
+ // Prefer terms from the field over concepts that occur only in the wider study.
+ return [...scores].filter(([,score])=>score>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(el=>el[0]);
 }
 function catalogDigest(){
  const xm=Object.entries(DB.local.city).map(([id,t])=>[id,t.name,t.dimension==='月份'?'2025月表':t.rows[0][0]+'–'+t.rows.at(-1)[0],t.unit,t.columns]);
@@ -3229,8 +3428,10 @@ const researchSystem=`你是鹭问的研究设计助手。你负责设计，实�
 正文不提接口字段、来源编号、null、候选行号和内部处理过程。直接写数据出处、算法或需要自行记录的内容。优先满足时间、预算、设备及隐私限制，不擅自增加仪器、注册或复杂分析。沿用原表单位，换算须写明。公式写清基期值和末期值，不能直接拿年份做减法。观察单位用短语，方法限两句、约80字，每步只写一个具体动作。`;
 function planningInput(q,previous,only,seed){
  return {
-  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–5 个，每个提供 1–3 个短检索词或数据库别名，步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。',
-  input:q,previous:previous||undefined,public_only:only,format:{...designRules.design,request:seed?.request||null},
+  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–6 个，按研究需要列出核心解释变量、结果、分组、控制或其他必需指标。描述性、定性问题不要硬分因果。每项给 1–3 个能找到原始数据的指标名、短检索词或数据库别名。名称不带角色前缀，口径先写要取的原始列和单位，再写算法。步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。',
+  input:q,previous:previous||undefined,public_only:only,format:{...designRules.design,variables:[{...designRules.design.variables[0],
+    role:'仅选一个 x 解释变量 / y 结果变量 / control 控制变量 / group 分组 / mediator 中介 / moderator 调节 / instrument 工具变量 / id 匹配键 / indicator 其他指标，填英文代码',
+    mode:'lookup 查原表、calculate 取原始值再计算、collect 自行采集，填英文代码'}],request:seed?.request||null},
   request_rule:'先核对 suggestion.request 是否匹配，匹配时直接采用。能试算时输出 request 对象，含 dataset 和对应代码，年份为整数。否则必须填 null。不同目标人群、地区层级或测量概念不得替用。world 限 1–5 个经济体和 1 个指标，或一个经济体/ALL 与 2 个指标。ALL 仅单年。不指定年份就省略 start/end。没有的字段不要输出。不要改变用户指定的时间范围。',
   suggestion:seed||undefined,...catalogDigest()
  };
@@ -3238,8 +3439,11 @@ function planningInput(q,previous,only,seed){
 function reviewInput(plan,routes,trial,only,revision){
  return {task:'结合所列资料范围和本页真实试取信息修订方案。检索命中不等于存在该变量。对每个变量，从同一行的候选选择一个来源编号，否则选 null。若 trial 给出的实测数据能回答问题，use_data 填布尔值 true。试取失败或对象、地区、频率或概念不匹配时填 false，并解释缺口。若只覆盖部分年份，明确可用区间。只描述如何做，不能自报分析结果。写清可执行的替代做法。缺数据时可以提出原创的定性或调查设计。不要把不匹配的来源勉强填入表内。',
   ...(revision?{revision,change_rule:'逐项核对本轮要求和实际取到的年份、单位、样本及口径。修订后所有步骤和基期必须与本版数据一致。未能满足的要求写在 limitation。'}:{}),
-  writing:'保留用户能实际执行的最简方案。自行采集和按公式计算的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
-  plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map(list=>list.map(s=>[s.id,s.name,s.scope?.slice(0,100),statusOf(s)])),
+  writing:'第一步直接写先在哪个来源取哪几列或先做哪项记录，限 40 字。后续写如何对齐、比较、核查。步骤和变量使用相同名称。保留用户能实际执行的最简方案。计算项选择能取得原始值的来源，注明另算。需实地采集的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
+  plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map((list,i)=>list.map(s=>{
+    const access=fieldAccess(fieldPath(plan.variables[i],plan.question+' '+plan.unit),s);
+    return [s.id,access?.name||s.name,[s.scope?.slice(0,100),access?.note].filter(Boolean).join(' · '),statusOf(s)];
+   })),
   format:{...(revision?{changes:'用一句话说明本版实际调整了什么。'}:{}),use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],method:'两句内写清用什么比较、怎么算',steps:['2到4条，每条约40字'],limitation:'一句话写出最重要的证据边界',fallback:'一条替代做法'}};
 }
 // Correct explicit source-unit labels only. A stated conversion or a rate has its own unit.
@@ -3276,7 +3480,7 @@ function applyReview(raw,plan,routes,trial){
  const revised={...plan,unit:align(plan.unit),method:align(shortText(raw.method,1000)),steps:cleanSteps(raw.steps).map(align),
    limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)};
  revised.variables=plan.variables.map((v,i)=>{
-  const source=routes[i].find(s=>s.id===String(raw.sources[i]));
+  const source=v.mode==='collect'?null:routes[i].find(s=>s.id===String(raw.sources[i]));
   const measured={...v,measure:ok?alignMeasure(v.measure,trial.report,v.name):v.measure};
   return source?{...measured,source:source.id}:measured;
  });
@@ -3389,7 +3593,8 @@ async function startDesign(text,follow){
      !a.range.some(Boolean)&&!raw.request.start&&!raw.request.end&&!/全(?:部)?年份|不限年份|取消时间|整个时期|所有年份|全时段/.test(text)){
    a.range=[previous.request.start||null,previous.request.end||null];
   }
-  const routes=plan.variables.map(v=>matchingCandidates(v,plan.question+' '+plan.unit+' '+query,only));
+  const matchContext=plan.question+' '+plan.unit+' '+query;
+  const routes=plan.variables.map(v=>matchingCandidates(v,matchContext,only));
   let trial=await tryRequest(raw.request,a,plan,only);
   if(!trial.report){
    const candidate=follow?await localCandidate(a):suggested;
@@ -3402,9 +3607,12 @@ async function startDesign(text,follow){
    plan.request=trial.selected;
    // A table that actually supplied the sample belongs in the list for review.
    const reference=sourceMap.get(trial.report.sourceIds[0]);
-   if(reference&&(!only||isPublic(reference)))for(const list of routes){
-    if(!list.includes(reference))list.unshift(reference);
-   }
+   trial.suggested=[];
+   if(reference&&(!only||isPublic(reference)))routes.forEach((list,i)=>{
+    if(!list.includes(reference)&&plan.variables[i].mode!=='collect'&&!fieldPath(plan.variables[i],matchContext)){
+     list.unshift(reference);trial.suggested[i]=reference;
+    }
+   });
   }
   if(stopped())return;
   pendingPlan={plan:{...plan,request:null},routes,trial,query,only,a};
@@ -3427,7 +3635,11 @@ async function startDesign(text,follow){
 function presentStudy(pending,result,follow,text,summary){
  const {routes,trial,query,only,a}=pending;
  const {plan,ok,warning}=result;
- S.study={plan,routes,warning,offline:!ok&&trial.report?trial.report.name:'',tab:'plan',
+ // A trial source that was declined in review is not a field recommendation.
+ const usable=routes.map((list,i)=>list.filter(s=>s!==trial.suggested?.[i]||
+   ok&&(plan.variables[i].source===s.id||computedMeasure(plan.variables[i],trial.report))));
+ for(const [i,v] of plan.variables.entries())if(v.source&&!usable[i].some(s=>s.id===v.source))delete v.source;
+ S.study={plan,routes:usable,warning,offline:!ok&&trial.report?trial.report.name:'',tab:'plan',
   gap:!ok&&!warning&&trial.gap&&trial.gap!=='目录中尚无直接匹配的可计算数据。'?trial.gap:''};
  S.pending=null;S.q=query;S.input=query;S.only=only;
  S.active=ok?trial.detail:a;S.opts={};S.report=ok?trial.report:null;
@@ -3435,58 +3647,33 @@ function presentStudy(pending,result,follow,text,summary){
  saveResearch(text,follow,summary||plan.method);
  renderAnswer(true);
 }
-function studyScreen(r,reportHTML){
- const state=S.study,p=state.plan,verified=r&&!r.empty;
- const tabs=r?`<div class="studyTabs">${btn('studyTab','研究方案','plan',state.tab==='plan'?'here':'')}${btn('studyTab','数据与图表'+(verified?' · '+r.rows.length+' 行':''),'evidence',state.tab==='evidence'?'here':'')}</div>`:'';
- if(r&&state.tab==='evidence')return tabs+reportHTML;
- const rows=p.variables.map((v,i)=>{
-  const selected=state.routes[i].find(s=>s.id===v.source);
-  const choices=state.routes[i].length;
-  const derived=computedMeasure(v,r);
-  const title=selected?btn('source',esc(selected.name),selected.id,'text-source'):
-    derived?btn('studyTab','由原表计算','evidence','text-source'):'<span class="muted">待补充</span>';
-  return `<div class="measureRow"><div><b>${esc(v.name)}</b><p>${esc(v.measure)}</p></div>
-    <div>${title}${selected?'<small>'+(derived?'由原表计算':esc(statusOf(selected)))+'</small>':''}</div>
-    <div class="ops">${choices?btn('chooseStudySource',selected?'换来源':'查看候选',i,'small'):''}
-    ${selected?toolButton(selected,true)+sLink(selected,true):''}</div>
-    </div>`;
- }).join('');
- const net=verified&&r.cityKey?.startsWith('island_')&&r.head.includes('%')&&r.message?
-  '<span class="netChange">'+esc(r.message)+'</span>':'';
- const trial=verified?btn('studyTab',`<span><small>${esc(r.owner)} · ${r.rows.length} 行</small><strong>${esc(r.head)}</strong>${net}</span>${icon('right')}`,'evidence','studyFinding'):'';
- return `${tabs}<section class="studyPlan">
-  ${state.warning?'<p role="alert" class="warn">'+esc(state.warning)+'</p>':''}
-  ${trial}
-  <p class="studyMethod">${esc(p.method)}</p><p class="scope">${esc(p.unit)}</p>
-  ${state.gap?'<p class="warn">'+esc(state.gap)+'</p>':''}
-  ${state.offline?btn('viewLocalOnly','单独查看 '+esc(state.offline)+icon('right',14),'','link'):''}
-  <section class="planSection">${split('<h3>变量与候选来源</h3>',S.only?'<small>仅公开来源</small>':'')}
-  <div class="measures">${rows}</div></section>
-  <section class="planSection"><h3>怎么做</h3><ol>${p.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>
-  <p class="constraint">${esc(p.limitation)}</p>
-  <details><summary>替代方案</summary><p>${esc(p.fallback)}</p></details></section>
-  <div class="actions planActions">${btn('studyDownload',icon('download',16)+'导出方案','','secondary')}${btn('studyHandoff',icon('cube',16)+'交给 Agent','','ghost')}
-  ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}</div>
- </section>`;
+function activePlan(){
+ return {...S.study.plan,request:recipe(S.report)};
 }
-function chooseStudySource(i){
- const list=S.study.routes[i],v=S.study.plan.variables[i];
- showDialog(v.name,`<div class="choice-list">${list.map(s=>btn('changeStudySource','<span>'+esc(s.name)+'<small>'+esc(statusOf(s))+' · '+esc(s.scope)+'</small></span>'+icon(v.source===s.id?'check':'right'),i+'|'+s.id,'alt-row')).join('')}
- ${btn('changeStudySource','自行采集',i+'|','alt-row')}</div>`);
-}
+// luwen.research.v1 has a closed MCP schema. Keep UI metadata in the conversation
+// and the readable Markdown. The native tool accepts only these four variable fields.
 function studyPacket(){
- const plan={...S.study.plan,request:recipe(S.report)};
+ const plan=activePlan();
+ plan.variables=plan.variables.map(({name,measure,terms,source})=>{
+  const website=webData.find(s=>s.id===source);
+  const keywords=website?[...new Set([website.name,...terms])].slice(0,4):terms;
+  return {name,measure,terms:keywords,...(source?{source}:{})};
+ });
  return {format:designRules.format,snapshot:DB.date,public_only:!!S.only,plan};
 }
 function studyMarkdown(){
  const p=S.study.plan;
  const escapeMD=s=>String(s).replace(/[\\`*_{}\[\]()<>!|#]/g,'\\$&');
- const body=['# '+escapeMD(p.question),'',escapeMD(p.unit),'',escapeMD(p.method),'','## 变量与候选来源',''];
- for(const v of p.variables){
-  const s=sourceMap.get(v.source);
-  const origin=s?'['+escapeMD(s.name)+']('+s.url+')':'';
-  const source=computedMeasure(v,S.report)?'由原表计算 '+origin:origin||'待采集';
-  body.push('- '+escapeMD(v.name)+'　'+escapeMD(v.measure)+'　'+source.trim());
+ const body=['# '+escapeMD(p.question),'',escapeMD(p.unit),'',escapeMD(p.method),'','## 变量与数据库',''];
+ for(const row of planFields()){
+  const origin=shownSources(row).map(s=>{
+   const a=seriesInfo(row,s);
+   const tag=row.selected===s?'已选':row.selected?'备选':'候选';
+   return tag+' ['+escapeMD(a.name)+']('+a.url+')'+(a.note?'（'+escapeMD(a.note)+'）':'');
+  });
+  if(row.derived)origin.unshift('由原表计算');
+  if(row.own)origin.push('自行采集');
+  body.push('- '+[roleTitle(row.role),escapeMD(row.name),escapeMD(row.measure),origin.join('　')||'暂无匹配的数据库'].filter(Boolean).join('　'));
  }
  body.push('','## 研究步骤','',...p.steps.map((v,i)=>(i+1)+'. '+escapeMD(v)),'',escapeMD(p.limitation),'','## 替代方案','',escapeMD(p.fallback));
  if(S.study.warning)body.push('',escapeMD(S.study.warning));
@@ -3498,7 +3685,7 @@ function studyMarkdown(){
 const installGuide='https://raw.githubusercontent.com/GarryKin824/research-database-catalog/main/INSTALL.md';
 const installPrompt=`请按 ${installGuide} 在当前环境安装鹭问，配置好后试查一次数据。`;
 function handoff(){
- const prompt='请使用鹭问研究插件复核随附的研究方案。先用 luwen_study 验证候选来源和试取范围，检查已授权工具的实际可用性。核对数据后给出可复现的结果。如无法取数，请具体说明缺口并调整方案。';
+ const prompt='请使用鹭问研究插件复核随附的研究方案。先用 luwen_study 验证候选来源和试取范围，核对各变量的口径、指定来源与候选来源，检查已授权工具的实际可用性。核对数据后给出可复现的结果。如无法取数，请具体说明缺口并调整方案。';
  showDialog('交给 Agent 继续研究',`<section class="info-block">
  <p>将方案文件和下面这句话一起发给已安装鹭问的 AI。</p>
  ${btn('copyInstall','还没安装？复制安装指令','','link')}
@@ -3558,6 +3745,222 @@ function agentInstall(){
   for(const el of $('detailBody').querySelectorAll('[data-act=selectClient]'))el.onclick=()=>panel(+el.dataset.val,true);
  }
  panel(location.protocol==='chrome-extension:'?1:0);
+}
+
+// One field model powers the variable list, the download-by-source view, and exports.
+const roleNames={x:'X 解释变量',y:'Y 结果变量',control:'控制变量',group:'分组',mediator:'中介变量',
+ moderator:'调节变量',instrument:'工具变量',id:'匹配键',indicator:'指标'};
+const roleTitle=id=>Object.hasOwn(roleNames,id)?roleNames[id]:'';
+function variableRole(raw,name,question,measure='',topic=null){
+ const aliases={x:/^(?:x[0-9]*|解释变量|自变量|处理变量|暴露变量|核心解释变量|independent)$/,
+  y:/^(?:y[0-9]*|结果变量|因变量|被解释变量|结局变量|dependent|outcome)$/,
+  control:/^(?:control[s]?|控制(?:变量|项)?|协变量|混杂因素)$/,group:/^(?:分组(?:变量)?|group)$/,
+  mediator:/^(?:mediator|中介(?:变量)?)$/,moderator:/^(?:moderator|调节(?:变量)?)$/,
+  instrument:/^(?:instrument|iv|工具变量)$/,id:/^(?:id|匹配键|标识符|对齐键)$/,indicator:/^(?:指标|indicator)$/};
+ const explicit=typeof raw==='string'?norm(raw).split(/[\s:：(（·/]/)[0]:'';
+ const label=norm(name).match(/^(?:[（(【[])?(核心解释变量|自变量|被解释变量|因变量|结果变量|控制变量|协变量|分组变量|中介变量|调节变量|工具变量|解释变量|[xy]\d*)(?=$|[\s:：.、）)\]】（(])/i)?.[1];
+ for(const [id,pattern] of Object.entries(aliases))if(pattern.test(explicit)||pattern.test(label||''))return id;
+ if(/分组$|分组变量/.test(name))return 'group';
+ if(/控制变量|作为控制项/.test(name)||/^(?:作为|用作|用于)?控制变量/.test(measure))return 'control';
+ if(!/影响|导致|促进|提高|改变|减少|降低|提升|改善|增加|造成|缓解|决定|带来|作用|使得/.test(question))return '';
+ const pair=extractRelations(norm(question));
+ if(pair.length!==2)return '';
+ const inferred=topic||pathsFor(name,question)[0];
+ const words=inferred?[inferred.label,...inferred.words]:[name];
+ const sides=pair.map(q=>words.some(w=>key(w).length>1&&key(q).includes(key(w)))||
+   (inferred&&pathsFor(q,question).some(t=>t.id===inferred.id)));
+ return sides[0]===sides[1]?'':sides[0]?'x':'y';
+}
+function planFields(guide=null){
+ const rows=guide?guide.routes.map(({t,choices,active,role})=>({
+  key:t.id,name:t.label,mode:t.mode,measure:t.metric||'',choices,role,path:t,selected:active,
+  picked:!!active&&S.selection[t.id]===active.id,own:S.selection[t.id]==='own',local:true
+ })):S.study.plan.variables.map((v,i)=>{
+  const {routes,plan}=S.study;
+  const selected=routes[i].find(s=>s.id===v.source);
+  const own=v.mode==='collect'&&!selected;
+  const derived=!own&&computedMeasure(v,S.report);
+  const path=fieldPath(v,[plan.question,plan.unit,S.q].join(' '));
+  return {...v,key:String(i),selected,own,derived,path,choices:routes[i],
+   picked:!!selected,local:false};
+ });
+ // Preserve the protocol order and original indices for reviews, version history and Agent handoff.
+ const x=rows.find(r=>r.role==='x'),y=rows.find(r=>r.role==='y');
+ const rank=r=>r===x?0:r===y?1:({x:2,y:2,mediator:3,moderator:3,instrument:3,group:4,control:5,id:6}[r.role]??7);
+ return rows.sort((a,b)=>rank(a)-rank(b));
+}
+function shownSources(row){
+ if(row.own||row.derived&&!row.selected)return [];
+ return [...new Set([row.selected,...row.choices].filter(Boolean))].slice(0,2);
+}
+function seriesInfo(row,s){
+ const access=fieldAccess(row.path,s);
+ return {name:access?.name||s.name,url:access?.url||s.direct||s.url,note:access?.note||'',archive:access?.archive};
+}
+function roleMark(role){
+ const label=roleTitle(role);
+ if(!label||role==='indicator')return '';
+ return `<span class="roleMark role-${role}">${esc(label)}</span>`;
+}
+function measureText(text){
+ if(!text)return '';
+ const p='<span class="measureText">'+esc(text)+'</span>';
+ return Array.from(text).length<=54?p:
+  `<details class="longMeasure"><summary title="展开或收起测量口径">${p}${icon('down',14)}</summary></details>`;
+}
+function fieldRow(row){
+ const list=shownSources(row);
+ const act=row.local?'alt':'chooseStudySource';
+ const label=!list.length?'查找数据库':row.picked?'换库':row.choices.length>2?row.choices.length+' 个库':'选库';
+ const change=btn(act,label+icon('down',13),row.key,'chooseDB',row.name+'，'+label);
+ let links='';
+ if(list.length){
+  links=list.map((s,i)=>{
+   const a=seriesInfo(row,s),picked=row.selected===s&&row.picked;
+   const tag=picked?'<span class="picked" title="已选" aria-label="已选">'+icon('check',14)+'</span>':
+    (i===0?'<span class="choiceKind">候选</span>':'<span class="choiceKind">备选</span>');
+   return `<div class="fieldSource${i?' secondarySource':''}">${tag}${out(a.url,a.name,'openField')}
+    <span class="accessNote">${esc(isPublic(s)?'公开':s.kind==='馆藏'&&!s.until?'厦大馆藏':statusOf(s))}</span></div>`;
+  }).join('');
+  const note=seriesInfo(row,list[0]).note;
+  if(note)links+=`<span class="fieldNote">${esc(note)}</span>`;
+  if(row.picked)links+=toolButton(row.selected,true);
+ }
+ const input=row.derived?btn('studyTab','由原表计算'+icon('right',14),'evidence','originalData'):
+  row.own||row.local&&!list.length&&row.mode==='collect'?'<span class="recordData">自行采集</span>':
+  !list.length?'<span class="recordData">暂无匹配的数据库</span>':'';
+ return `<div class="measureRow${row.local?' route':''}" data-field="${esc(row.key)}">
+  <div class="fieldTitle">${roleMark(row.role)}<h4>${esc(row.name)}</h4>${row.mode==='calculate'&&!row.derived?'<span class="formulaTag">需计算</span>':''}</div>
+  <div class="fieldMeasure">${measureText(row.measure)}</div>
+  <div class="fieldLinks">${links}${input}</div>${change}</div>`;
+}
+function groupedSources(fields){
+ const byId=new Map(),left=[];
+ for(const row of fields){
+  // Count a chosen database once. Unassigned fields stay candidates, never silently assigned.
+  const sources=row.picked?[row.selected]:shownSources(row);
+  if(!sources.length){left.push(row);continue}
+  for(const source of sources){
+   if(!byId.has(source))byId.set(source,[]);
+   byId.get(source).push(row);
+  }
+ }
+ return [...byId].sort((a,b)=>b[1].length-a[1].length).map(([s,rows])=>{
+  const entries=rows.map(r=>{
+   const a=seriesInfo(r,s);
+   return `<li>${roleMark(r.role)}<strong>${esc(r.name)}</strong>${r.picked?'':'<span class="choiceKind">候选</span>'}
+    ${a.url!==(s.direct||s.url)?out(a.url,a.name,'seriesLink'):''}${measureText(r.measure)}${a.note?'<span class="fieldNote">'+esc(a.note)+'</span>':''}</li>`;
+  }).join('');
+  return `<section class="dbGroup"><div class="groupHeader">
+   ${btn('source',esc(s.name),s.id,'text-source')}<small>${esc(statusOf(s))}</small>
+   <span>${toolButton(s,true)}${sLink(s,true)}</span></div><ul>${entries}</ul></section>`;
+ }).join('')+(left.length?`<section class="dbGroup"><h4>其他变量</h4>${left.map(fieldRow).join('')}</section>`:'');
+}
+function fieldPanel(rows,only=''){
+ const group=rows.length>1&&rows.some(row=>shownSources(row).length);
+ return `<section class="fieldPanel" aria-labelledby="fieldHeading">
+  <div class="fieldBar"><h3 id="fieldHeading">变量与数据库</h3>${only}
+  ${group?'<button type="button" data-act="groupFields" aria-pressed="false" aria-controls="bySource" class="groupFields">'+icon('stack',15)+'按库合并</button>':''}</div>
+  <div class="measures" id="byField">${rows.map(fieldRow).join('')}</div>
+  ${group?'<div id="bySource" hidden>'+groupedSources(rows)+'</div>':''}</section>`;
+}
+function stepPanel(steps,method='',unit='',limitation='',fallback=''){
+ const desktop=matchMedia('(min-width:900px)').matches;
+ const header=steps.length>1?'全部 '+steps.length+' 步':'方案详情';
+ return `<section class="stepPanel"><details class="walk" ${desktop?'open':''}>
+  <summary><span class="stepHeader"><strong>${icon('grid',16)}研究步骤</strong>
+   <span><span class="whenClosed">${header}</span><span class="whenOpen">收起</span>${icon('down',14)}</span></span>
+   <span class="stepLine firstStep"><span class="stepNo">1</span><span>${esc(steps[0])}</span></span></summary>
+  ${steps.slice(1).map((t,i)=>`<div class="stepLine"><span class="stepNo">${i+2}</span><span>${esc(t)}</span></div>`).join('')}
+  ${method?`<div class="methodBlock"><h4>分析方法</h4><p class="studyMethod">${esc(method)}</p>
+   ${unit?'<p class="scope">'+esc(unit)+'</p>':''}</div>`:''}
+  ${limitation?'<p class="constraint">'+esc(limitation)+'</p>':''}
+  ${fallback?'<details class="alternate"><summary>替代方案 '+icon('down',14)+'</summary><p>'+esc(fallback)+'</p></details>':''}
+  </details></section>`;
+}
+function studyScreen(r,reportHTML){
+ const state=S.study,p=state.plan,verified=r&&!r.empty;
+ const tabs=r?`<div class="studyTabs">${btn('studyTab','研究方案','plan',state.tab==='plan'?'here':'')}${btn('studyTab','数据与图表'+(verified?' · '+r.rows.length+' 行':''),'evidence',state.tab==='evidence'?'here':'')}</div>`:'';
+ if(r&&state.tab==='evidence')return tabs+reportHTML;
+ const net=verified&&r.cityKey?.startsWith('island_')&&r.head.includes('%')&&r.message?
+  '<span class="netChange">'+esc(r.message)+'</span>':'';
+ const trial=verified?btn('studyTab',`<span><small>${esc(r.owner)} · ${r.rows.length} 行</small><strong>${esc(r.head)}</strong>${net}</span>${icon('right') }`,'evidence','studyFinding'):'';
+ return `${tabs}<section class="studyPlan">
+  ${state.warning?'<p role="alert" class="warn">'+esc(state.warning)+'</p>':''}
+  ${trial}${state.gap?'<p class="warn">'+esc(state.gap)+'</p>':''}
+  <div class="planGrid">
+   ${stepPanel(p.steps,p.method,p.unit,p.limitation,p.fallback)}
+   ${fieldPanel(planFields(),S.only?'<small>仅公开来源</small>':'')}
+  </div>
+  ${state.offline?btn('viewLocalOnly','单独查看 '+esc(state.offline)+icon('right',14),'','link'):''}
+  <div class="actions planActions">${btn('studyDownload',icon('download',16)+'导出方案','','secondary')}${btn('studyHandoff',icon('cube',16)+'交给 Agent','','ghost')}
+   ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}</div>
+ </section>`;
+}
+
+function switchFieldView(button){
+ const grouped=button.getAttribute('aria-pressed')!=='true';
+ button.setAttribute('aria-pressed',String(grouped));
+ button.innerHTML=icon(grouped?'grid':'stack',15)+(grouped?'按变量看':'按库合并');
+ $('bySource').hidden=!grouped;$('byField').hidden=grouped;
+}
+function fieldAvailable(s){
+ return s&&!expired(s)&&(!S.only||isPublic(s))&&!S.exclude.has(s.id)&&!(S.guide?.disqualify||[]).includes(s.id);
+}
+function chooseFieldSource(id,local=false){
+ const row=planFields(local?S.guide:null).find(r=>r.key===id);
+ if(!row)return;
+ const action=local?'useAlt':'changeStudySource';
+ const options=list=>list.map(s=>{
+  const info=seriesInfo(row,s);
+  const active=row.picked&&row.selected===s;
+  return `<div class="sourceOption">
+   <div>${out(info.url,info.name,'openField')}<small>${esc(statusOf(s))}</small>
+    <p>${esc(info.note||s.scope||s.subject)}</p><div class="optionLinks">
+     ${btn('source','查看详情',s.id,'small')}${info.archive?out(info.archive,'历史档案','small'):''}${toolButton(s,true)}
+    </div></div>
+   ${btn(action,active?icon('check',15)+'已选':'选用',id+'|'+s.id,active?'chosenOption':'secondary','选用'+info.name)}
+  </div>`;
+ }).join('');
+ const initial=[...new Set([row.selected,...row.choices].filter(fieldAvailable))];
+ showDialog(row.name,`<div class="pickField">
+ <p>${esc(row.measure)}</p>
+ <label class="field-search">${icon('search',18)}<input id="findField" type="search" aria-label="查找数据库" placeholder="${S.only?'搜索公开数据库':'搜库名、缩写或指标'}" maxlength="100" autocomplete="off"></label>
+ <div id="sourceOptions"></div>
+ <div class="sourceFoot">${btn(action,row.own?icon('check',14)+'自行采集':'自行采集',id+'|','small')}
+ ${S.only?'<small>仅公开来源</small>':''}</div></div>`);
+ const input=$('findField');
+ input.oninput=()=>{
+  const query=input.value.trim();
+  const list=query?sourceSearch(query,S.only?'public':'').filter(fieldAvailable).slice(0,16):initial;
+  $('sourceOptions').innerHTML=options(list)||'<p class="noOptions">'+(query?'没有匹配的库，试试其他名称或缩写。':'没有合适的候选，可搜索其他库或自行采集。')+'</p>';
+ };
+ input.oninput();
+}
+function updateField(choice,local){
+ const [i,id]=choice.split('|'),s=sourceMap.get(id);
+ if(id&&!fieldAvailable(s))return;
+ if(local){
+  if(!S.guide?.routes.some(row=>row.t.id===i))return;
+  S.selection[i]=id||'own';
+ }else{
+  const v=S.study?.plan.variables[i],list=S.study?.routes[i];
+  if(!v||!list)return;
+  if(s){
+   if(!list.includes(s))list.push(s);
+   v.source=s.id;
+   if(v.mode==='collect')v.mode='lookup';
+  }else{delete v.source;v.mode='collect'}
+ }
+ const details=document.querySelector('.walk'),grouped=$('byField')?.hidden;
+ const open=details?.open;
+ $('modal').close();
+ renderAnswer();
+ if(details&&document.querySelector('.walk'))document.querySelector('.walk').open=open;
+ const toggle=document.querySelector('.groupFields');
+ if(grouped&&toggle)switchFieldView(toggle);
+ const target=grouped&&toggle||[...document.querySelectorAll('#byField .chooseDB')].find(el=>el.dataset.val===i);
+ target?.focus({preventScroll:true});
 }
 
 const $=id=>document.getElementById(id);
@@ -3659,7 +4062,7 @@ function sLink(s,mini=false){
 }
 function infoSource(id){
  const s=sourceMap.get(id);if(!s)return;
- const refs=DB.concepts.filter(t=>t.sources.includes(id));
+ const refs=[...DB.concepts,...fieldPaths].filter(t=>t.sources.includes(id));
  const tag=s.full||s.name;
  const description=s.kind==='馆藏'?[s.scope,s.subject].filter(Boolean).join(' · '):s.scope;
  showDialog(s.name,`<section class="info-block">
@@ -3699,6 +4102,7 @@ function listDB(){
  if(saved)sources=sources.filter(s=>S.saved.has(s.id));
  if(S.subject){
   const ids=new Set(DB.concepts.filter(t=>t.subject===S.subject).flatMap(t=>t.sources));
+  if(S.subject==='经济金融')for(const t of fieldPaths)for(const id of t.sources)ids.add(id);
   sources=sources.filter(s=>ids.has(s.id)||fieldPatterns[S.subject]?.test([s.scope,s.subject,s.name].join(' ')));
  }
  if(!q&&!saved){
@@ -3783,22 +4187,16 @@ function guided(a){
  const g=guide(a);
  S.guide=g;
  const tables=g.localTables.length?`<section class="route-wrap extra"><h3>厦门经济特区年鉴 · 2026</h3><div class="yearbook">${g.localTables.map(t=>out(t.url,t.tid+'　'+t.title,'text-source')).join('')}</div></section>`:'';
- const rows=g.routes.map(({t,active,choices})=>{
-  const metric=t.metric||t.label, available=active?btn('source',esc(active.name),active.id,'text-source'):'需要补充记录';
-  const alt=choices.length>1?btn('alt','换来源',t.id,'small'):'';
-  return `<div class="route"><div><b>${esc(t.label)}</b>${metric!==t.label?'<p>'+esc(metric)+'</p>':''}</div>
-  <div class="candidate">${available}${active?'<p>'+esc(statusOf(active))+'</p>':''}</div>
-  <div class="ops">${alt}${active?toolButton(active,true)+sLink(active,true):''}</div></div>`;
- }).join('');
- const candidates=g.refs.filter(s=>!g.selected.includes(s)&&!g.disqualify.includes(s.id));
+ const rows=g.routes.length>0;
+ const displayed=new Set(planFields(g).flatMap(shownSources));
+ const candidates=g.refs.filter(s=>!displayed.has(s)&&!g.disqualify.includes(s.id));
  const hideExtra=g.uni&&g.topics.some(t=>t.id==='rd-pisa-score');
  const sampleText=g.cols.length?btn('template',icon('download',16)+'空白表格','','secondary'):'';
- const intro=`<h2 class="lead">${esc(g.title)}</h2><p class="summary">${esc(g.next)}</p>${g.warning?'<p class="warn">'+esc(g.warning)+'</p>':''}`;
- const details=rows?`<section class="route-wrap">
- <div class="split"><h3>${a.query.length>180?'文中涉及的数据':'需要的数据'}</h3><label class="checkline"><input id="onlyPublic" type="checkbox" ${S.only?'checked':''}>仅公开来源</label></div>
- <div class="routes">${rows}</div>
- ${S.only&&!g.selected.length?'<p class="warn">暂无直接匹配的公开数据，可查看其他来源或自行补充记录。</p>':''}
- </section>`:'';
+ const only=`<label class="checkline"><input id="onlyPublic" type="checkbox" ${S.only?'checked':''}>仅公开来源</label>`;
+ const intro=rows?`<div class="planGrid">${stepPanel([g.title,g.next].filter(Boolean))}
+  ${fieldPanel(planFields(g),only)}</div>`:
+  `<h2 class="lead">${esc(g.title)}</h2><p class="summary">${esc(g.next)}</p>`;
+ const details=g.warning?'<p class="warn">'+esc(g.warning)+'</p>':'';
  const links=(!rows||g.noMatch||candidates.length>0&&!hideExtra)?`<section class="route-wrap extra">
  ${split('<h3>'+(g.noMatch?'查文献与数据':!rows?'数据来源':'其他来源')+'</h3>',btn('finder','全部数据库'+icon('right',15),'','small'))}
  ${sourceList((g.noMatch||!rows?g.refs:candidates).slice(0,4))}</section>`:'';
@@ -3809,7 +4207,9 @@ function guided(a){
 }
 function headerLine(){
  let title=S.q.replace(/\s*\n\s*/g,' ').trim();
- if(S.q.length>240||S.q.includes('\n'))title='所选材料';
+ const question=S.study?.plan.question;
+ if(question&&question.length<=64&&(title.length>30||S.q.includes('\n'))&&question.length<title.length)title=question;
+ else if(S.q.length>240||S.q.includes('\n'))title='所选材料';
  else if(title.length>94)title=title.slice(0,91)+'…';
  return `<div class="question"><h1>${esc(title||'分析表格')}</h1>${btn('edit',icon('pen',17),'','square','修改问题')}</div>`;
 }
@@ -3868,7 +4268,7 @@ function renderAnswer(top=false){
  if(!S.file&&!S.thread)S.thread=newThread();
  if(S.study)content=studyScreen(r,content);
  const reset=S.file?btn('clearFile',icon('close',16)+'移除表格','','small'):threadControls();
- setPage('result',`<article class="answer${!r?' plan':''}">
+ setPage('result',`<article class="answer${!r?' plan':''}${(S.study&&S.study.tab==='plan'||!r&&!a.direct?.length&&S.guide?.routes.length)?' researchView':''}">
  ${split(btn('home',icon('back',15)+'新问题','','small'),reset)}
  ${headerLine()}${content}
  ${S.file?`<form id="follow"><label>${icon('pen',17)}<input autocomplete="off" maxlength="300" id="followQ" aria-label="继续提问" placeholder="继续分析这份表格…"></label><button type="submit" class="square" title="继续" aria-label="继续">${icon('arrow',20)}</button></form>`:followComposer()}</article>`,top);
@@ -3952,7 +4352,13 @@ function markdown(){
  const r=S.report;
  if(r)return ['# '+r.name,'',r.head,r.message,'',...r.note,r.foot,'',r.url?'[来源 · '+r.owner+']('+r.url+')':r.owner,...r.refs.filter(([,url])=>url!==r.url).map(([s,u])=>'['+s+']('+u+')'),'','鹭问 · '+DB.date].join('\n');
  const g=S.guide;
- return ['# 研究提纲','',g.title,g.next,g.warning||'','',...g.routes.map(({t,active})=>'- '+t.label+'　'+(t.metric||'')+(active?' ['+active.name+']('+active.url+')':'　需要补充记录')),'',...g.questions,'',...g.localTables.map(t=>'['+t.title+']('+t.url+')'),...g.refs.slice(0,5).map(s=>'['+s.name+']('+s.url+')'),'','鹭问 · '+DB.date].join('\n');
+ return ['# 研究提纲','',g.title,g.next,g.warning||'','',...planFields(g).map(r=>{
+  const links=shownSources(r).map(s=>{
+   const a=seriesInfo(r,s);
+   return (r.picked&&s===r.selected?'已选':'候选')+' ['+a.name+']('+a.url+')';
+  });
+  return '- '+[roleTitle(r.role),r.name,r.measure,links.join('　')||'自行采集'].filter(Boolean).join('　');
+ }),'',...g.questions,'',...g.localTables.map(t=>'['+t.title+']('+t.url+')'),...g.refs.slice(0,5).map(s=>'['+s.name+']('+s.url+')'),'','鹭问 · '+DB.date].join('\n');
 }
 async function copyText(s,b){
  try{await navigator.clipboard.writeText(s);if(b){const old=b.innerHTML;b.textContent='已复制';setTimeout(()=>b.innerHTML=old,1600)}else toast('已复制')}
@@ -3977,12 +4383,9 @@ function act(name,v,b){
   case 'studyTab':S.study.tab=v;renderAnswer(true);break;
   case 'studyDownload':downloadFile('鹭问-研究方案.md',studyMarkdown(),'text/markdown;charset=utf-8');break;
   case 'studyTemplate':csvDownload('鹭问-采集表',['匿名编号','观测时间',...new Set(S.study.plan.variables.map(v=>v.name))],[]);break;
-  case 'chooseStudySource':chooseStudySource(+v);break;
-  case 'changeStudySource':{
-   const [i,id]=v.split('|');const variable=S.study.plan.variables[+i];
-   if(S.study.routes[+i].some(s=>s.id===id))variable.source=id;else delete variable.source;
-   d.close();renderAnswer();break;
-  }
+  case 'groupFields':switchFieldView(b);break;
+  case 'chooseStudySource':chooseFieldSource(v);break;
+  case 'changeStudySource':updateField(v,false);break;
   case 'studyUndo':changeVersion(S.thread.index-1);break;
   case 'studyNext':changeVersion(S.thread.index+1);break;
   case 'showVersion':changeVersion(+v);break;
@@ -4036,12 +4439,8 @@ function act(name,v,b){
    const check=boxes.some(x=>!x.checked);boxes.forEach(el=>el.checked=check);batchStatus();break;
   }
   case 'batchCSV':batchCSV();break;
-  case 'alt':{
-   const {choices,active,t}=S.guide.routes.find(x=>x.t.id===v);
-   showDialog(t.label,`<div class="choice-list">${choices.map(s=>btn('useAlt','<span>'+esc(s.name)+'<small>'+esc(statusOf(s))+' · '+esc(s.scope)+'</small></span>'+icon(s.id===active.id?'check':'right'),t.id+'|'+s.id,'alt-row')).join('')}</div>`);
-   break;
-  }
-  case 'useAlt':{const [k,s]=v.split('|');S.selection[k]=s;d.close();renderAnswer();break}
+  case 'alt':chooseFieldSource(v,true);break;
+  case 'useAlt':updateField(v,true);break;
   case 'dismiss':d.close();break;
   case 'backSheet':returnSheet();break;
   case 'refresh':S.opts={};refreshReport();break;

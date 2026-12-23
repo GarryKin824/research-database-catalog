@@ -99,7 +99,7 @@ function checkAnnualReply(answer,r){
 }
 function priorContext(){
  const t=S.thread;
- const previous=S.study?studyPacket().plan:{question:S.q.slice(0,2400),request:recipe(S.report)};
+ const previous=S.study?activePlan():{question:S.q.slice(0,2400),request:recipe(S.report)};
  const evidence=publicEvidence(S.report);
  const sources=S.study?S.study.plan.variables.map(v=>sourceMap.get(v.source)).filter(Boolean):
   S.active?.direct?.length?S.active.direct.slice(0,5):S.guide?.refs?.slice(0,5)||[];
@@ -223,7 +223,7 @@ function returnToFollow(text,error=''){
 function contextPreview(){
  const {previous,sources,history,evidence,sample}=priorContext();
  const lines=[previous.question,previous.unit,previous.method,
-  ...(previous.variables||[]).map(v=>[v.name,v.measure,v.source].filter(Boolean).join(' · ')),
+  ...(previous.variables||[]).map(v=>[roleTitle(v.role),v.name,v.measure,sourceMap.get(v.source)?.name].filter(Boolean).join(' · ')),
   ...(previous.steps||[]),previous.limitation,previous.fallback,
   previous.request?.start&&previous.request?.end?previous.request.start+' 至 '+previous.request.end+' 年':'',sources.join('、')];
  if(evidence)lines.push(evidence.title,evidence.source,evidence.calculation,evidence.scope,evidence.description,

@@ -41,25 +41,41 @@ function cleanDesign(raw){
   question:shortText(raw.question,500,false),unit:shortText(raw.unit),method:shortText(raw.method,1000),
   variables:raw.variables.map(v=>{
    if(!asObject(v))throw new Error(formatError);
-   return {name:shortText(v.name,80),measure:shortText(v.measure),
+   const name=shortText(v.name,80),measure=shortText(v.measure);
+   const role=variableRole(v.role,name,raw.question,measure);
+   const mode=['collect','calculate','lookup'].includes(v.mode)?v.mode:'';
+   return {name,measure,...(role?{role}:{}),...(mode?{mode}:{}),
     terms:(Array.isArray(v.terms)?v.terms:[]).slice(0,4).map(s=>shortText(s,80,false))};
   }),
   steps:cleanSteps(raw.steps),limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)
  };
 }
 function matchingCandidates(v,question,only){
+ const context=question+' '+v.name+' '+v.measure;
  const denyStudent=new RegExp(designRules.excludeStudent,'i').test(question);
  const uni=/高校|大学|本科|研究生/.test(question);
- const scores=new Map();
+ const us=/美国|美股|美联储|fomc|标普/i.test(context)&&!/中国|中美|境内|国内/.test(context);
+ const scores=new Map(),path=fieldPath(v,question);
  const add=(s,points)=>{
   if(!s||expired(s)||only&&!isPublic(s)||s.id==='student-study'&&denyStudent||s.id==='rd-pisa'&&uni)return;
+  if(us&&/中国经济数据库|国家统计局|中国统计年鉴|国务院政策文件库/.test(s.name))return;
   scores.set(s,(scores.get(s)||0)+points);
  };
- for(const term of new Set([v.name,...v.terms])){
+ // A known series is stronger evidence than a broad institution name or an alias.
+ if(path)return path.sources.map(id=>sourceMap.get(id)).filter(s=>s&&!expired(s)&&(!only||isPublic(s)));
+ const terms=[...new Set([v.name,...v.terms])];
+ const subjects=text=>detect(text,conceptList,3).filter(({item})=>item.id!=='sci-paper');
+ const main=subjects(v.name),inMeasure=subjects(v.measure);
+ const mapConcept=(hits,weight)=>hits.forEach(({item},i)=>item.sources.forEach((id,k)=>add(sourceMap.get(id),weight/(i+1)-k)));
+ mapConcept(main,20);
+ mapConcept(inMeasure,main.length?5:13);
+ for(const term of terms){
+  if(norm(term).length<2||/^(数据|数据库|统计|公开|年鉴|指标|样本|研究|调查|记录|年度|年份|原始数据|控制变量|变量|测量|中国|美国|data|survey|na|null)$/i.test(term))continue;
   const rows=sourceSearch(term,only?'public':'');
   rows.slice(0,5).forEach((s,i)=>add(s,5-i));
  }
- return [...scores].sort((a,b)=>b[1]-a[1]).slice(0,4).map(el=>el[0]);
+ // Prefer terms from the field over concepts that occur only in the wider study.
+ return [...scores].filter(([,score])=>score>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(el=>el[0]);
 }
 function catalogDigest(){
  const xm=Object.entries(DB.local.city).map(([id,t])=>[id,t.name,t.dimension==='月份'?'2025月表':t.rows[0][0]+'–'+t.rows.at(-1)[0],t.unit,t.columns]);
@@ -171,8 +187,10 @@ const researchSystem=`你是鹭问的研究设计助手。你负责设计，实�
 正文不提接口字段、来源编号、null、候选行号和内部处理过程。直接写数据出处、算法或需要自行记录的内容。优先满足时间、预算、设备及隐私限制，不擅自增加仪器、注册或复杂分析。沿用原表单位，换算须写明。公式写清基期值和末期值，不能直接拿年份做减法。观察单位用短语，方法限两句、约80字，每步只写一个具体动作。`;
 function planningInput(q,previous,only,seed){
  return {
-  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–5 个，每个提供 1–3 个短检索词或数据库别名，步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。',
-  input:q,previous:previous||undefined,public_only:only,format:{...designRules.design,request:seed?.request||null},
+  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–6 个，按研究需要列出核心解释变量、结果、分组、控制或其他必需指标。描述性、定性问题不要硬分因果。每项给 1–3 个能找到原始数据的指标名、短检索词或数据库别名。名称不带角色前缀，口径先写要取的原始列和单位，再写算法。步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。',
+  input:q,previous:previous||undefined,public_only:only,format:{...designRules.design,variables:[{...designRules.design.variables[0],
+    role:'仅选一个 x 解释变量 / y 结果变量 / control 控制变量 / group 分组 / mediator 中介 / moderator 调节 / instrument 工具变量 / id 匹配键 / indicator 其他指标，填英文代码',
+    mode:'lookup 查原表、calculate 取原始值再计算、collect 自行采集，填英文代码'}],request:seed?.request||null},
   request_rule:'先核对 suggestion.request 是否匹配，匹配时直接采用。能试算时输出 request 对象，含 dataset 和对应代码，年份为整数。否则必须填 null。不同目标人群、地区层级或测量概念不得替用。world 限 1–5 个经济体和 1 个指标，或一个经济体/ALL 与 2 个指标。ALL 仅单年。不指定年份就省略 start/end。没有的字段不要输出。不要改变用户指定的时间范围。',
   suggestion:seed||undefined,...catalogDigest()
  };
@@ -180,8 +198,11 @@ function planningInput(q,previous,only,seed){
 function reviewInput(plan,routes,trial,only,revision){
  return {task:'结合所列资料范围和本页真实试取信息修订方案。检索命中不等于存在该变量。对每个变量，从同一行的候选选择一个来源编号，否则选 null。若 trial 给出的实测数据能回答问题，use_data 填布尔值 true。试取失败或对象、地区、频率或概念不匹配时填 false，并解释缺口。若只覆盖部分年份，明确可用区间。只描述如何做，不能自报分析结果。写清可执行的替代做法。缺数据时可以提出原创的定性或调查设计。不要把不匹配的来源勉强填入表内。',
   ...(revision?{revision,change_rule:'逐项核对本轮要求和实际取到的年份、单位、样本及口径。修订后所有步骤和基期必须与本版数据一致。未能满足的要求写在 limitation。'}:{}),
-  writing:'保留用户能实际执行的最简方案。自行采集和按公式计算的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
-  plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map(list=>list.map(s=>[s.id,s.name,s.scope?.slice(0,100),statusOf(s)])),
+  writing:'第一步直接写先在哪个来源取哪几列或先做哪项记录，限 40 字。后续写如何对齐、比较、核查。步骤和变量使用相同名称。保留用户能实际执行的最简方案。计算项选择能取得原始值的来源，注明另算。需实地采集的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
+  plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map((list,i)=>list.map(s=>{
+    const access=fieldAccess(fieldPath(plan.variables[i],plan.question+' '+plan.unit),s);
+    return [s.id,access?.name||s.name,[s.scope?.slice(0,100),access?.note].filter(Boolean).join(' · '),statusOf(s)];
+   })),
   format:{...(revision?{changes:'用一句话说明本版实际调整了什么。'}:{}),use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],method:'两句内写清用什么比较、怎么算',steps:['2到4条，每条约40字'],limitation:'一句话写出最重要的证据边界',fallback:'一条替代做法'}};
 }
 // Correct explicit source-unit labels only. A stated conversion or a rate has its own unit.
@@ -218,7 +239,7 @@ function applyReview(raw,plan,routes,trial){
  const revised={...plan,unit:align(plan.unit),method:align(shortText(raw.method,1000)),steps:cleanSteps(raw.steps).map(align),
    limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)};
  revised.variables=plan.variables.map((v,i)=>{
-  const source=routes[i].find(s=>s.id===String(raw.sources[i]));
+  const source=v.mode==='collect'?null:routes[i].find(s=>s.id===String(raw.sources[i]));
   const measured={...v,measure:ok?alignMeasure(v.measure,trial.report,v.name):v.measure};
   return source?{...measured,source:source.id}:measured;
  });
@@ -331,7 +352,8 @@ async function startDesign(text,follow){
      !a.range.some(Boolean)&&!raw.request.start&&!raw.request.end&&!/全(?:部)?年份|不限年份|取消时间|整个时期|所有年份|全时段/.test(text)){
    a.range=[previous.request.start||null,previous.request.end||null];
   }
-  const routes=plan.variables.map(v=>matchingCandidates(v,plan.question+' '+plan.unit+' '+query,only));
+  const matchContext=plan.question+' '+plan.unit+' '+query;
+  const routes=plan.variables.map(v=>matchingCandidates(v,matchContext,only));
   let trial=await tryRequest(raw.request,a,plan,only);
   if(!trial.report){
    const candidate=follow?await localCandidate(a):suggested;
@@ -344,9 +366,12 @@ async function startDesign(text,follow){
    plan.request=trial.selected;
    // A table that actually supplied the sample belongs in the list for review.
    const reference=sourceMap.get(trial.report.sourceIds[0]);
-   if(reference&&(!only||isPublic(reference)))for(const list of routes){
-    if(!list.includes(reference))list.unshift(reference);
-   }
+   trial.suggested=[];
+   if(reference&&(!only||isPublic(reference)))routes.forEach((list,i)=>{
+    if(!list.includes(reference)&&plan.variables[i].mode!=='collect'&&!fieldPath(plan.variables[i],matchContext)){
+     list.unshift(reference);trial.suggested[i]=reference;
+    }
+   });
   }
   if(stopped())return;
   pendingPlan={plan:{...plan,request:null},routes,trial,query,only,a};
@@ -369,7 +394,11 @@ async function startDesign(text,follow){
 function presentStudy(pending,result,follow,text,summary){
  const {routes,trial,query,only,a}=pending;
  const {plan,ok,warning}=result;
- S.study={plan,routes,warning,offline:!ok&&trial.report?trial.report.name:'',tab:'plan',
+ // A trial source that was declined in review is not a field recommendation.
+ const usable=routes.map((list,i)=>list.filter(s=>s!==trial.suggested?.[i]||
+   ok&&(plan.variables[i].source===s.id||computedMeasure(plan.variables[i],trial.report))));
+ for(const [i,v] of plan.variables.entries())if(v.source&&!usable[i].some(s=>s.id===v.source))delete v.source;
+ S.study={plan,routes:usable,warning,offline:!ok&&trial.report?trial.report.name:'',tab:'plan',
   gap:!ok&&!warning&&trial.gap&&trial.gap!=='目录中尚无直接匹配的可计算数据。'?trial.gap:''};
  S.pending=null;S.q=query;S.input=query;S.only=only;
  S.active=ok?trial.detail:a;S.opts={};S.report=ok?trial.report:null;
@@ -377,58 +406,33 @@ function presentStudy(pending,result,follow,text,summary){
  saveResearch(text,follow,summary||plan.method);
  renderAnswer(true);
 }
-function studyScreen(r,reportHTML){
- const state=S.study,p=state.plan,verified=r&&!r.empty;
- const tabs=r?`<div class="studyTabs">${btn('studyTab','研究方案','plan',state.tab==='plan'?'here':'')}${btn('studyTab','数据与图表'+(verified?' · '+r.rows.length+' 行':''),'evidence',state.tab==='evidence'?'here':'')}</div>`:'';
- if(r&&state.tab==='evidence')return tabs+reportHTML;
- const rows=p.variables.map((v,i)=>{
-  const selected=state.routes[i].find(s=>s.id===v.source);
-  const choices=state.routes[i].length;
-  const derived=computedMeasure(v,r);
-  const title=selected?btn('source',esc(selected.name),selected.id,'text-source'):
-    derived?btn('studyTab','由原表计算','evidence','text-source'):'<span class="muted">待补充</span>';
-  return `<div class="measureRow"><div><b>${esc(v.name)}</b><p>${esc(v.measure)}</p></div>
-    <div>${title}${selected?'<small>'+(derived?'由原表计算':esc(statusOf(selected)))+'</small>':''}</div>
-    <div class="ops">${choices?btn('chooseStudySource',selected?'换来源':'查看候选',i,'small'):''}
-    ${selected?toolButton(selected,true)+sLink(selected,true):''}</div>
-    </div>`;
- }).join('');
- const net=verified&&r.cityKey?.startsWith('island_')&&r.head.includes('%')&&r.message?
-  '<span class="netChange">'+esc(r.message)+'</span>':'';
- const trial=verified?btn('studyTab',`<span><small>${esc(r.owner)} · ${r.rows.length} 行</small><strong>${esc(r.head)}</strong>${net}</span>${icon('right')}`,'evidence','studyFinding'):'';
- return `${tabs}<section class="studyPlan">
-  ${state.warning?'<p role="alert" class="warn">'+esc(state.warning)+'</p>':''}
-  ${trial}
-  <p class="studyMethod">${esc(p.method)}</p><p class="scope">${esc(p.unit)}</p>
-  ${state.gap?'<p class="warn">'+esc(state.gap)+'</p>':''}
-  ${state.offline?btn('viewLocalOnly','单独查看 '+esc(state.offline)+icon('right',14),'','link'):''}
-  <section class="planSection">${split('<h3>变量与候选来源</h3>',S.only?'<small>仅公开来源</small>':'')}
-  <div class="measures">${rows}</div></section>
-  <section class="planSection"><h3>怎么做</h3><ol>${p.steps.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol>
-  <p class="constraint">${esc(p.limitation)}</p>
-  <details><summary>替代方案</summary><p>${esc(p.fallback)}</p></details></section>
-  <div class="actions planActions">${btn('studyDownload',icon('download',16)+'导出方案','','secondary')}${btn('studyHandoff',icon('cube',16)+'交给 Agent','','ghost')}
-  ${btn('studyTemplate',icon('grid',16)+'采集表','','ghost')}</div>
- </section>`;
+function activePlan(){
+ return {...S.study.plan,request:recipe(S.report)};
 }
-function chooseStudySource(i){
- const list=S.study.routes[i],v=S.study.plan.variables[i];
- showDialog(v.name,`<div class="choice-list">${list.map(s=>btn('changeStudySource','<span>'+esc(s.name)+'<small>'+esc(statusOf(s))+' · '+esc(s.scope)+'</small></span>'+icon(v.source===s.id?'check':'right'),i+'|'+s.id,'alt-row')).join('')}
- ${btn('changeStudySource','自行采集',i+'|','alt-row')}</div>`);
-}
+// luwen.research.v1 has a closed MCP schema. Keep UI metadata in the conversation
+// and the readable Markdown. The native tool accepts only these four variable fields.
 function studyPacket(){
- const plan={...S.study.plan,request:recipe(S.report)};
+ const plan=activePlan();
+ plan.variables=plan.variables.map(({name,measure,terms,source})=>{
+  const website=webData.find(s=>s.id===source);
+  const keywords=website?[...new Set([website.name,...terms])].slice(0,4):terms;
+  return {name,measure,terms:keywords,...(source?{source}:{})};
+ });
  return {format:designRules.format,snapshot:DB.date,public_only:!!S.only,plan};
 }
 function studyMarkdown(){
  const p=S.study.plan;
  const escapeMD=s=>String(s).replace(/[\\`*_{}\[\]()<>!|#]/g,'\\$&');
- const body=['# '+escapeMD(p.question),'',escapeMD(p.unit),'',escapeMD(p.method),'','## 变量与候选来源',''];
- for(const v of p.variables){
-  const s=sourceMap.get(v.source);
-  const origin=s?'['+escapeMD(s.name)+']('+s.url+')':'';
-  const source=computedMeasure(v,S.report)?'由原表计算 '+origin:origin||'待采集';
-  body.push('- '+escapeMD(v.name)+'　'+escapeMD(v.measure)+'　'+source.trim());
+ const body=['# '+escapeMD(p.question),'',escapeMD(p.unit),'',escapeMD(p.method),'','## 变量与数据库',''];
+ for(const row of planFields()){
+  const origin=shownSources(row).map(s=>{
+   const a=seriesInfo(row,s);
+   const tag=row.selected===s?'已选':row.selected?'备选':'候选';
+   return tag+' ['+escapeMD(a.name)+']('+a.url+')'+(a.note?'（'+escapeMD(a.note)+'）':'');
+  });
+  if(row.derived)origin.unshift('由原表计算');
+  if(row.own)origin.push('自行采集');
+  body.push('- '+[roleTitle(row.role),escapeMD(row.name),escapeMD(row.measure),origin.join('　')||'暂无匹配的数据库'].filter(Boolean).join('　'));
  }
  body.push('','## 研究步骤','',...p.steps.map((v,i)=>(i+1)+'. '+escapeMD(v)),'',escapeMD(p.limitation),'','## 替代方案','',escapeMD(p.fallback));
  if(S.study.warning)body.push('',escapeMD(S.study.warning));
@@ -440,7 +444,7 @@ function studyMarkdown(){
 const installGuide='https://raw.githubusercontent.com/GarryKin824/research-database-catalog/main/INSTALL.md';
 const installPrompt=`请按 ${installGuide} 在当前环境安装鹭问，配置好后试查一次数据。`;
 function handoff(){
- const prompt='请使用鹭问研究插件复核随附的研究方案。先用 luwen_study 验证候选来源和试取范围，检查已授权工具的实际可用性。核对数据后给出可复现的结果。如无法取数，请具体说明缺口并调整方案。';
+ const prompt='请使用鹭问研究插件复核随附的研究方案。先用 luwen_study 验证候选来源和试取范围，核对各变量的口径、指定来源与候选来源，检查已授权工具的实际可用性。核对数据后给出可复现的结果。如无法取数，请具体说明缺口并调整方案。';
  showDialog('交给 Agent 继续研究',`<section class="info-block">
  <p>将方案文件和下面这句话一起发给已安装鹭问的 AI。</p>
  ${btn('copyInstall','还没安装？复制安装指令','','link')}

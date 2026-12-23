@@ -97,7 +97,7 @@ function sLink(s,mini=false){
 }
 function infoSource(id){
  const s=sourceMap.get(id);if(!s)return;
- const refs=DB.concepts.filter(t=>t.sources.includes(id));
+ const refs=[...DB.concepts,...fieldPaths].filter(t=>t.sources.includes(id));
  const tag=s.full||s.name;
  const description=s.kind==='馆藏'?[s.scope,s.subject].filter(Boolean).join(' · '):s.scope;
  showDialog(s.name,`<section class="info-block">
@@ -137,6 +137,7 @@ function listDB(){
  if(saved)sources=sources.filter(s=>S.saved.has(s.id));
  if(S.subject){
   const ids=new Set(DB.concepts.filter(t=>t.subject===S.subject).flatMap(t=>t.sources));
+  if(S.subject==='经济金融')for(const t of fieldPaths)for(const id of t.sources)ids.add(id);
   sources=sources.filter(s=>ids.has(s.id)||fieldPatterns[S.subject]?.test([s.scope,s.subject,s.name].join(' ')));
  }
  if(!q&&!saved){
@@ -221,22 +222,16 @@ function guided(a){
  const g=guide(a);
  S.guide=g;
  const tables=g.localTables.length?`<section class="route-wrap extra"><h3>厦门经济特区年鉴 · 2026</h3><div class="yearbook">${g.localTables.map(t=>out(t.url,t.tid+'　'+t.title,'text-source')).join('')}</div></section>`:'';
- const rows=g.routes.map(({t,active,choices})=>{
-  const metric=t.metric||t.label, available=active?btn('source',esc(active.name),active.id,'text-source'):'需要补充记录';
-  const alt=choices.length>1?btn('alt','换来源',t.id,'small'):'';
-  return `<div class="route"><div><b>${esc(t.label)}</b>${metric!==t.label?'<p>'+esc(metric)+'</p>':''}</div>
-  <div class="candidate">${available}${active?'<p>'+esc(statusOf(active))+'</p>':''}</div>
-  <div class="ops">${alt}${active?toolButton(active,true)+sLink(active,true):''}</div></div>`;
- }).join('');
- const candidates=g.refs.filter(s=>!g.selected.includes(s)&&!g.disqualify.includes(s.id));
+ const rows=g.routes.length>0;
+ const displayed=new Set(planFields(g).flatMap(shownSources));
+ const candidates=g.refs.filter(s=>!displayed.has(s)&&!g.disqualify.includes(s.id));
  const hideExtra=g.uni&&g.topics.some(t=>t.id==='rd-pisa-score');
  const sampleText=g.cols.length?btn('template',icon('download',16)+'空白表格','','secondary'):'';
- const intro=`<h2 class="lead">${esc(g.title)}</h2><p class="summary">${esc(g.next)}</p>${g.warning?'<p class="warn">'+esc(g.warning)+'</p>':''}`;
- const details=rows?`<section class="route-wrap">
- <div class="split"><h3>${a.query.length>180?'文中涉及的数据':'需要的数据'}</h3><label class="checkline"><input id="onlyPublic" type="checkbox" ${S.only?'checked':''}>仅公开来源</label></div>
- <div class="routes">${rows}</div>
- ${S.only&&!g.selected.length?'<p class="warn">暂无直接匹配的公开数据，可查看其他来源或自行补充记录。</p>':''}
- </section>`:'';
+ const only=`<label class="checkline"><input id="onlyPublic" type="checkbox" ${S.only?'checked':''}>仅公开来源</label>`;
+ const intro=rows?`<div class="planGrid">${stepPanel([g.title,g.next].filter(Boolean))}
+  ${fieldPanel(planFields(g),only)}</div>`:
+  `<h2 class="lead">${esc(g.title)}</h2><p class="summary">${esc(g.next)}</p>`;
+ const details=g.warning?'<p class="warn">'+esc(g.warning)+'</p>':'';
  const links=(!rows||g.noMatch||candidates.length>0&&!hideExtra)?`<section class="route-wrap extra">
  ${split('<h3>'+(g.noMatch?'查文献与数据':!rows?'数据来源':'其他来源')+'</h3>',btn('finder','全部数据库'+icon('right',15),'','small'))}
  ${sourceList((g.noMatch||!rows?g.refs:candidates).slice(0,4))}</section>`:'';
@@ -247,7 +242,9 @@ function guided(a){
 }
 function headerLine(){
  let title=S.q.replace(/\s*\n\s*/g,' ').trim();
- if(S.q.length>240||S.q.includes('\n'))title='所选材料';
+ const question=S.study?.plan.question;
+ if(question&&question.length<=64&&(title.length>30||S.q.includes('\n'))&&question.length<title.length)title=question;
+ else if(S.q.length>240||S.q.includes('\n'))title='所选材料';
  else if(title.length>94)title=title.slice(0,91)+'…';
  return `<div class="question"><h1>${esc(title||'分析表格')}</h1>${btn('edit',icon('pen',17),'','square','修改问题')}</div>`;
 }
@@ -306,7 +303,7 @@ function renderAnswer(top=false){
  if(!S.file&&!S.thread)S.thread=newThread();
  if(S.study)content=studyScreen(r,content);
  const reset=S.file?btn('clearFile',icon('close',16)+'移除表格','','small'):threadControls();
- setPage('result',`<article class="answer${!r?' plan':''}">
+ setPage('result',`<article class="answer${!r?' plan':''}${(S.study&&S.study.tab==='plan'||!r&&!a.direct?.length&&S.guide?.routes.length)?' researchView':''}">
  ${split(btn('home',icon('back',15)+'新问题','','small'),reset)}
  ${headerLine()}${content}
  ${S.file?`<form id="follow"><label>${icon('pen',17)}<input autocomplete="off" maxlength="300" id="followQ" aria-label="继续提问" placeholder="继续分析这份表格…"></label><button type="submit" class="square" title="继续" aria-label="继续">${icon('arrow',20)}</button></form>`:followComposer()}</article>`,top);
@@ -390,7 +387,13 @@ function markdown(){
  const r=S.report;
  if(r)return ['# '+r.name,'',r.head,r.message,'',...r.note,r.foot,'',r.url?'[来源 · '+r.owner+']('+r.url+')':r.owner,...r.refs.filter(([,url])=>url!==r.url).map(([s,u])=>'['+s+']('+u+')'),'','鹭问 · '+DB.date].join('\n');
  const g=S.guide;
- return ['# 研究提纲','',g.title,g.next,g.warning||'','',...g.routes.map(({t,active})=>'- '+t.label+'　'+(t.metric||'')+(active?' ['+active.name+']('+active.url+')':'　需要补充记录')),'',...g.questions,'',...g.localTables.map(t=>'['+t.title+']('+t.url+')'),...g.refs.slice(0,5).map(s=>'['+s.name+']('+s.url+')'),'','鹭问 · '+DB.date].join('\n');
+ return ['# 研究提纲','',g.title,g.next,g.warning||'','',...planFields(g).map(r=>{
+  const links=shownSources(r).map(s=>{
+   const a=seriesInfo(r,s);
+   return (r.picked&&s===r.selected?'已选':'候选')+' ['+a.name+']('+a.url+')';
+  });
+  return '- '+[roleTitle(r.role),r.name,r.measure,links.join('　')||'自行采集'].filter(Boolean).join('　');
+ }),'',...g.questions,'',...g.localTables.map(t=>'['+t.title+']('+t.url+')'),...g.refs.slice(0,5).map(s=>'['+s.name+']('+s.url+')'),'','鹭问 · '+DB.date].join('\n');
 }
 async function copyText(s,b){
  try{await navigator.clipboard.writeText(s);if(b){const old=b.innerHTML;b.textContent='已复制';setTimeout(()=>b.innerHTML=old,1600)}else toast('已复制')}
@@ -415,12 +418,9 @@ function act(name,v,b){
   case 'studyTab':S.study.tab=v;renderAnswer(true);break;
   case 'studyDownload':downloadFile('鹭问-研究方案.md',studyMarkdown(),'text/markdown;charset=utf-8');break;
   case 'studyTemplate':csvDownload('鹭问-采集表',['匿名编号','观测时间',...new Set(S.study.plan.variables.map(v=>v.name))],[]);break;
-  case 'chooseStudySource':chooseStudySource(+v);break;
-  case 'changeStudySource':{
-   const [i,id]=v.split('|');const variable=S.study.plan.variables[+i];
-   if(S.study.routes[+i].some(s=>s.id===id))variable.source=id;else delete variable.source;
-   d.close();renderAnswer();break;
-  }
+  case 'groupFields':switchFieldView(b);break;
+  case 'chooseStudySource':chooseFieldSource(v);break;
+  case 'changeStudySource':updateField(v,false);break;
   case 'studyUndo':changeVersion(S.thread.index-1);break;
   case 'studyNext':changeVersion(S.thread.index+1);break;
   case 'showVersion':changeVersion(+v);break;
@@ -474,12 +474,8 @@ function act(name,v,b){
    const check=boxes.some(x=>!x.checked);boxes.forEach(el=>el.checked=check);batchStatus();break;
   }
   case 'batchCSV':batchCSV();break;
-  case 'alt':{
-   const {choices,active,t}=S.guide.routes.find(x=>x.t.id===v);
-   showDialog(t.label,`<div class="choice-list">${choices.map(s=>btn('useAlt','<span>'+esc(s.name)+'<small>'+esc(statusOf(s))+' · '+esc(s.scope)+'</small></span>'+icon(s.id===active.id?'check':'right'),t.id+'|'+s.id,'alt-row')).join('')}</div>`);
-   break;
-  }
-  case 'useAlt':{const [k,s]=v.split('|');S.selection[k]=s;d.close();renderAnswer();break}
+  case 'alt':chooseFieldSource(v,true);break;
+  case 'useAlt':updateField(v,true);break;
   case 'dismiss':d.close();break;
   case 'backSheet':returnSheet();break;
   case 'refresh':S.opts={};refreshReport();break;
