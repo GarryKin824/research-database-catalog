@@ -7,7 +7,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / ".agents/skills/research-database-catalog"
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 
 
 def emit(path, document):

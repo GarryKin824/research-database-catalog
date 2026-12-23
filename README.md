@@ -2,7 +2,17 @@
 
 输入一个研究想法，得到可执行的研究方案。鹭问逐项匹配来源，用能取得的原表试算，再根据实际覆盖范围调整做法。没有合适数据时，保留待采集项和替代方案。
 
-## 从这里开始
+## 一句话安装
+
+复制下面这句话，发给能操作终端的 AI。
+
+```text
+请按 https://raw.githubusercontent.com/GarryKin824/research-database-catalog/main/INSTALL.md 在当前环境安装鹭问，配置好后试查一次数据。
+```
+
+[查看安装指南](INSTALL.md) · 使用当前客户端的模型。安装和试查均无需 API 密钥。
+
+## 手动下载
 
 | 你平时在哪里做研究 | 下载 | 怎么用 |
 |---|---|---|
@@ -37,7 +47,7 @@
 
 ## 在 AI 工具里使用
 
-使用 [Codex 与 Claude Code 安装说明](scripts/PLUGIN.md) 中的命令安装对应平台的插件，用客户端已有的模型设计和修改研究。插件同时提供 Skill 和 10 个只读 MCP 工具。可从新问题开始，也可以附上网页导出的方案，要求「核对范围，试取数据，告诉我能验证到哪一步」。
+把页首的安装指令发给当前 AI，它会选择对应的安装方式。Codex、Claude Code 可用原生插件，AGY 可同时接入 Skill 和 MCP，Gemini CLI、OpenCode 可直接安装 Skill。安装后用客户端已有的模型设计和修改研究。原生插件提供 Skill 和 10 个只读 MCP 工具。可从新问题开始，也可以附上网页导出的方案，要求「核对范围，试取数据，告诉我能验证到哪一步」。
 
 如果客户端支持 Skill，可导入通用包中的 `research-database-catalog` 文件夹。只用 Python 或 MCP 时，进入 `.agents/skills/research-database-catalog`，参见[配置与取数指南](.agents/skills/research-database-catalog/references/data-model.md)。取数脚本使用 Python 3.12 标准库。
 
@@ -56,8 +66,8 @@ python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门�
 
 构建时会另存 `docs/luwen-web.zip`，便于从 GitHub 下载单文件网页。发布目录应为空。静态托管时上传 `build/release` 的全部文件，包含网页、按需加载的数据和三个可下载的压缩包。只需纯静态页和数据时用 `python web/build.py --site build/site`。单文件和扩展内含相同数据。源码自带的 `scripts/prepare_series.py` 和 `scripts/prepare_local.py` 用于从原始公开资料重建统计快照。
 
-集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。后者模拟接口响应，不使用真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
+运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。后者模拟接口响应，不使用真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 
-从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.1.1 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
+从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.2.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
 
 程序代码按 MIT 许可分发。数据及引用规则见[取数指南](.agents/skills/research-database-catalog/references/data-model.md)。

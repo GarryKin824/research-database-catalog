@@ -401,6 +401,7 @@ function act(name,v,b){
  switch(name){
   case 'model':modelSession.settings();break;
   case 'getAgent':agentInstall();break;
+  case 'copyInstall':copyText(installPrompt,b);break;
   case 'disconnect':modelSession.disconnect();break;
   case 'viewLocalOnly':ask(S.q,false,true);break;
   case 'stopModel':finishPending();break;

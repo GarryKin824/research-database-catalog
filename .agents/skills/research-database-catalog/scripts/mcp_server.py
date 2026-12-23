@@ -154,7 +154,7 @@ class Server:
                 return error(-32602,"Missing protocolVersion")
             self.initialized=True
             result={"protocolVersion":version if version in SUPPORTED else SUPPORTED[0],
-                    "serverInfo":{"name":"luwen","version":"2.1.0"},
+                    "serverInfo":{"name":"luwen","version":"2.2.0"},
                     "capabilities":{"tools":{"listChanged":False}}}
         elif method=="ping":
             result={}

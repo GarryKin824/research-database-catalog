@@ -2,7 +2,15 @@
 
 直接告诉 Codex 或 Claude Code 你想研究什么。鹭问把问题拆成可以观察的变量，找到对应资料，核对数据是否真的可用，再根据结果调整方案。插件使用客户端当前的模型，不要求另填网页密钥。
 
-## 开始
+## 交给 AI 安装
+
+将这句话发给能操作终端的 AI。
+
+```text
+请按 https://raw.githubusercontent.com/GarryKin824/research-database-catalog/main/INSTALL.md 在当前环境安装鹭问，配置好后试查一次数据。
+```
+
+## 手动安装
 
 安装包解压后进入对应目录。Windows 选 `windows`，需要 `py -3.12`。macOS 和 Linux 选 `posix`，需要 `python3` 指向 Python 3.12 或以上版本。脚本使用标准库。
 

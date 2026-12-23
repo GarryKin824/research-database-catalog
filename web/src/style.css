@@ -391,3 +391,18 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .installPanel .recipeTabs{gap:4px}
  .installPanel .recipeTabs button{font-size:13px;padding-inline:6px}
 }
+
+.installPanel{display:grid;gap:15px;font-size:15px;line-height:1.7}
+.installPanel .installPrompt{background:var(--tint);padding:15px 17px;border-radius:9px;overflow-wrap:anywhere;user-select:all;cursor:text}
+.installPanel .installActions{justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.installPanel .installActions .primary{min-width:150px;min-height:41px;justify-content:center}
+.installActions a.small{gap:4px}
+.installPanel details .recipes{padding:12px 0 2px}
+.installPanel details summary{padding:4px 0}
+.installPanel details[open]>summary{font-weight:550}
+@media(max-width:400px){
+ .installPanel{font-size:14px;gap:12px}
+ .installPanel .installPrompt{padding:12px}
+ .installPanel .installActions .primary{min-width:0;padding-inline:11px}
+ .installPanel .installActions{gap:8px}
+}

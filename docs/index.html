@@ -402,6 +402,21 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
  .installPanel .recipeTabs{gap:4px}
  .installPanel .recipeTabs button{font-size:13px;padding-inline:6px}
 }
+
+.installPanel{display:grid;gap:15px;font-size:15px;line-height:1.7}
+.installPanel .installPrompt{background:var(--tint);padding:15px 17px;border-radius:9px;overflow-wrap:anywhere;user-select:all;cursor:text}
+.installPanel .installActions{justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.installPanel .installActions .primary{min-width:150px;min-height:41px;justify-content:center}
+.installActions a.small{gap:4px}
+.installPanel details .recipes{padding:12px 0 2px}
+.installPanel details summary{padding:4px 0}
+.installPanel details[open]>summary{font-weight:550}
+@media(max-width:400px){
+ .installPanel{font-size:14px;gap:12px}
+ .installPanel .installPrompt{padding:12px}
+ .installPanel .installActions .primary{min-width:0;padding-inline:11px}
+ .installPanel .installActions{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -2501,11 +2516,13 @@ function studyMarkdown(){
  else body.push('','鹭问 · '+DB.date);
  return body.join('\n');
 }
+const installGuide='https://raw.githubusercontent.com/GarryKin824/research-database-catalog/main/INSTALL.md';
+const installPrompt=`请按 ${installGuide} 在当前环境安装鹭问，配置好后试查一次数据。`;
 function handoff(){
  const prompt='请使用鹭问研究插件复核随附的研究方案。先用 luwen_study 验证候选来源和试取范围，检查已授权工具的实际可用性。核对数据后给出可复现的结果。如无法取数，请具体说明缺口并调整方案。';
  showDialog('交给 Agent 继续研究',`<section class="info-block">
- <p>在已启用鹭问插件的 Codex 或 Claude Code 中，附上方案文件和下面这句话。</p>
- ${downloadBundle('agent','下载原生 Agent 插件')}
+ <p>将方案文件和下面这句话一起发给已安装鹭问的 AI。</p>
+ ${btn('copyInstall','还没安装？复制安装指令','','link')}
  <p class="handoffText">${esc(prompt)}</p>
  <p class="muted">文件包含方案、来源编号和试取条件，不含密钥、原始对话或上传表格。</p>
  <div class="dialog-tail">${btn('copyStudyPrompt','复制指令','','ghost')}${btn('studyJSON',icon('download',16)+'下载方案 JSON','','primary')}</div></section>`);
@@ -2525,8 +2542,8 @@ function agentInstall(){
   'claude plugin marketplace add ./\nclaude plugin install luwen@luwen-research'
  ];
  const snippets=(code,tip)=>`<pre id="setupCode">${esc(code)}</pre><div class="split"><small>${esc(tip)}</small>${btn('copySetup','复制命令','','secondary')}</div>`;
- function panel(i){
-  const [name,type,download]=platforms[i];
+ function panel(i,expanded=false){
+  const [,type,download]=platforms[i];
   let steps='';
   if(i===0){
    steps=`<ol class="installSteps"><li>解压下载的文件。</li><li>在 Chrome 或 Edge 的扩展管理页打开「开发者模式」。</li><li>点「加载已解压的扩展程序」，选择含 manifest.json 的文件夹。</li></ol><p class="muted">点鹭问图标可直接提问。选中网页文字后，也可以右键查资料。</p>`;
@@ -2539,9 +2556,13 @@ function agentInstall(){
    ${select('installOS',[['windows','Windows'],['posix','macOS / Linux']],/Win/.test(navigator.platform)?'windows':'posix','操作系统')}
    <pre id="setupCode"></pre>${btn('copySetup','复制配置','','secondary')}</details>`;
   }
-  showDialog('安装鹭问插件',`<section class="recipes installPanel">
-   <div class="recipeTabs">${platforms.map(([label],j)=>btn('selectClient',label,j,i===j?'active':'')).join('')}</div>
-   <div>${downloadBundle(type,download)}</div>${steps}
+  showDialog('安装鹭问插件',`<section class="installPanel">
+   <p>复制下面这句话，发给能操作终端的 AI。</p>
+   <div class="installPrompt" id="installPrompt" dir="auto">${esc(installPrompt)}</div>
+   <div class="split installActions">${btn('copyInstall',icon('copy',16)+'复制安装指令','','primary')}${out(installGuide,'查看安装指南','small')}</div>
+   <details id="manualSetup" ${expanded?'open':''}><summary>手动安装与浏览器扩展</summary>
+   <div class="recipes"><div class="recipeTabs">${platforms.map(([label],j)=>btn('selectClient',label,j,i===j?'active':'')).join('')}</div>
+   <div>${downloadBundle(type,download)}</div>${steps}</div></details>
    <p class="muted" id="afterDownload" hidden>觉得好用，欢迎${out(repository,'给鹭问点个 Star')}。</p>
   </section>`);
   if($('installOS')){
@@ -2555,7 +2576,7 @@ function agentInstall(){
   }
   const copy=$('detailBody').querySelector('[data-act=copySetup]');
   if(copy)copy.onclick=e=>copyText($('setupCode').textContent,e.currentTarget);
-  for(const el of $('detailBody').querySelectorAll('[data-act=selectClient]'))el.onclick=()=>panel(+el.dataset.val);
+  for(const el of $('detailBody').querySelectorAll('[data-act=selectClient]'))el.onclick=()=>panel(+el.dataset.val,true);
  }
  panel(location.protocol==='chrome-extension:'?1:0);
 }
@@ -2963,6 +2984,7 @@ function act(name,v,b){
  switch(name){
   case 'model':modelSession.settings();break;
   case 'getAgent':agentInstall();break;
+  case 'copyInstall':copyText(installPrompt,b);break;
   case 'disconnect':modelSession.disconnect();break;
   case 'viewLocalOnly':ask(S.q,false,true);break;
   case 'stopModel':finishPending();break;
