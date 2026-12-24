@@ -60,9 +60,12 @@ def definitions(online=False):
               "variables":array(variable,8,1),"steps":array(string(600),6,1),
               "limitation":string(800),"fallback":string(800),"request":request},
              ["question","unit","method","variables","steps","limitation","fallback"])
+    sample=obj({"columns":array(string(160),100,1),
+                "rows":array(array({"type":"string","maxLength":256},100,1),200)},["columns"])
+    sample["description"]="Optional public, non-sensitive sample only. Ordered headers and up to 200 string rows. For private files use study.py --sample locally."
     return [
-        tool("luwen_study","Test your tailored research design or a web-exported plan. Supply raw fields in measure, optional short terms, and independent database names in databases. Set mode=manual only for explicitly required self-collection. Match each variable to catalog candidates and available host tool names, trial one optional offline public data query, compute complete cases and differences, flag scope gaps and suggest a next action. Pass only tool names, never secrets. No external connectors are invoked by this tool.",
-            {"plan":plan,"public_only":{"type":"boolean"},"connected_tools":array(string(140),50),"exclude":EXCLUDE},["plan"]),
+        tool("luwen_study","Check a design or web-exported plan. Supply raw fields in measure, optional terms and database names. Use mode=manual for required self-collection. Returns source-specific evidence, missing inputs, coverage and optional sample counts. Document locations require extraction, schema does not imply access. Use connected_tools for names only, never secrets. No external connectors are invoked.",
+            {"plan":plan,"public_only":{"type":"boolean"},"connected_tools":array(string(140),50),"exclude":EXCLUDE,"sample":sample},["plan"]),
         tool("luwen_wish","Interpret a research question. Return evidence candidates, sample limitations and available public observations. Do not infer causality or treat access as verified.",{"query":QUERY,"start":YEAR,"end":YEAR,**opts},["query"]),
         tool("luwen_sources","Find sources, compare alternatives or locate a variable or paper excerpt. Use a short query.",{"query":QUERY,"field":ENTRY,**opts},["query"]),
         tool("luwen_source","Get official access links, notices and optional tools for a source ID.",{"id":ENTRY},["id"]),
@@ -157,7 +160,7 @@ class Server:
                 return error(-32602,"Missing protocolVersion")
             self.initialized=True
             result={"protocolVersion":version if version in SUPPORTED else SUPPORTED[0],
-                    "serverInfo":{"name":"luwen","version":"2.6.0"},
+                    "serverInfo":{"name":"luwen","version":"2.7.0"},
                     "capabilities":{"tools":{"listChanged":False}}}
         elif method=="ping":
             result={}

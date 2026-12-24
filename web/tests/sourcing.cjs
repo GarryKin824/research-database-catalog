@@ -64,10 +64,7 @@ const replies=protocol([...inputs.map(x=>['luwen_study',x]),
    assert.equal(row.status,native.field_check.status,label);
    if(n<cases.length){
     const [, ,expected,code]=cases[n][2][i];
-    if(expected==='16043725'&&!row.ids.includes(expected)){
-     // Time-limited institutional trials can expire.
-     assert(row.ids.includes('cn-swi'));
-    }else assert.equal(row.ids[0]||'',expected,label);
+    assert.equal(row.ids[0]||'',expected,label);
     if(code)assert(row.code.includes(code),label);
     total++;
    }

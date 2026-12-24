@@ -19,6 +19,7 @@ from datetime import date
 import sourcing
 from public_data import query_data, export
 import field_check
+import sample_check
 
 
 ROLES = dict(x="X 解释变量", y="Y 结果变量", control="控制变量", group="分组", mediator="中介变量",
@@ -155,6 +156,7 @@ def candidates(v, access, excluded, tools, text, ctx):
     def allowed(sid):
         s = index().get(sid)
         return (s and sid not in excluded and accept(s,access) and field_check.allowed(sid,ctx)
+                and sourcing.source_allowed(sid,v,text)
                 and (not s.get("until") or s["until"]>=date.today().isoformat()))
 
     if sourcing.is_primary(v,topics):
@@ -165,12 +167,14 @@ def candidates(v, access, excluded, tools, text, ctx):
                     field_check={"status":"unchecked","note":"按方案自行采集，不替换为统计汇总。"})
     if v.get("mode")=="collect":
         v["mode"]="lookup"
-    check=field_check.verify(v,ctx) or sourcing.schema(v,topics,text,ctx["years"])
+    check=field_check.verify(v,ctx)
+    records=sourcing.evidence(v,topics,text,ctx["years"]) if not check else []
+    proofs={p["source"]:p for p in records if allowed(p["source"])}
     proposals = sourcing.safe_names(v.pop("databases",[]))
     if not check or check.get("alternatives"):
         names = [name for name in proposals if (
             any(allowed(sid) for sid in sourcing.resolve(name)) if sourcing.resolve(name)
-            else access=="all" and not excluded and not check)]
+            else access=="all" and not excluded and not check and not proofs)]
         if names:
             v["databases"] = names
     choices, why = sourcing.score(v,topics,text,allowed)
@@ -182,16 +186,22 @@ def candidates(v, access, excluded, tools, text, ctx):
             choices=[sid]+[k for k in choices if k!=sid][:3]
         elif sid and check["status"]!="gap":
             check=None if choices else dict(status="filtered",note="来源不在允许范围内。")
-    # A selected alternative may use different column codes than the default.
-    if check and check.get("alternatives") and v.get("source") in choices and v["source"]!=check["source"]:
-        choices=[v["source"]]+[s for s in choices if s!=v["source"]]
-        check=None
+    elif records:
+        choices=list(dict.fromkeys([*proofs,*choices]))
+        chosen=v.get("source")
+        if chosen in choices:
+            choices=[chosen]+[k for k in choices if k!=chosen]
+        choices=choices[:4]
+        check=proofs.get(choices[0]) if choices else dict(status="filtered",note="来源不在允许范围内。")
     options=[]
     for sid in choices:
-        verified=check and check.get("source")==sid
-        options.append(dict(**base(index()[sid]), tools=connector_hints(sid,tools),
-                            basis=check["status"] if verified else "candidate",
-                            hint=check["note"] if verified else why.get(sid,"按该来源的原始数据字典核对。")))
+        proof=check if check and check.get("source")==sid else proofs.get(sid)
+        entry=dict(**base(index()[sid]), tools=connector_hints(sid,tools),
+                   basis=proof["status"] if proof else "candidate",
+                   hint=proof["note"] if proof else why.get(sid,"按该来源的原始数据字典核对。"))
+        if proof and proof is not check:
+            entry["field_check"]=proof
+        options.append(entry)
     row = dict(name=v["name"], candidates=options,
                field_check=check or {"status":"unchecked"},
                status="candidate" if choices else "derived" if check and check["status"]=="derived" else "unverified")
@@ -261,7 +271,7 @@ def profile(table, objective=""):
     return result
 
 
-def assess(plan, public_only=False, connected_tools=(), exclude=()):
+def assess(plan, public_only=False, connected_tools=(), exclude=(), sample=None):
     """Return the trial and source routes separately from the user's proposed design."""
     clean = clean_plan(plan)
     text = norm(clean["question"]+" "+clean["unit"])
@@ -280,12 +290,17 @@ def assess(plan, public_only=False, connected_tools=(), exclude=()):
         for e in checked:
             e["joint_years"]=common
     for v,row in zip(clean["variables"],routes):
-        if row["field_check"]["status"]=="proxy" or v.get("source") not in {s["id"] for s in row["candidates"]}:
+        if row["field_check"]["status"] in ("proxy","choose") or v.get("source") not in {s["id"] for s in row["candidates"]}:
             v.pop("source",None)
     out = dict(format=specification()["format"], snapshot=dataset()["date"],
                public_only=public_only, plan=clean, routes=routes,
                evidence={"status":"not_requested"},
                note="按 field_check 核对表名、字段和匹配键。代码本不证明个人权限，未匹配不代表原库缺失。")
+    joint=sourcing.overlap([r["field_check"] for r in routes],text)
+    if joint:
+        out["joint_coverage"]=joint
+    if sample is not None:
+        out["sample_check"]=sample_check.summarize(routes,sample)
     table = None
     if plan.get("request") is not None:
         try:
@@ -321,6 +336,9 @@ def markdown(report):
         return v
     plan, evidence = safe(report["plan"]), report["evidence"]
     lines=["# "+plan["question"], "", plan["unit"], "", plan["method"], "", "## 变量和候选来源", ""]
+    if joint:=report.get("joint_coverage"):
+        age=str(joint["min_age"])+" 岁及以上" if joint["min_age"] else "全体"
+        lines.extend([f'NHANES {joint["cycle"]}–{joint["end"]} 年，{age}，{len(joint["codes"])} 列同时有效 {joint["valid"]}/{joint["total"]} 人。'+joint["note"],""])
     for v, route in zip(plan["variables"],report["routes"]):
         sources="、".join(f'[{s["name"]}]({s["url"]})' for s in route["candidates"])
         if not sources:
@@ -329,8 +347,12 @@ def markdown(report):
             sources+="；目录外线索（未核实）："+"、".join(safe(route["unverified_names"]))
         info=route["field_check"]
         label={"observed":"有数据","partial":"部分缺失","schema":"已核字段","proxy":"仅作代理",
+               "documented":"已定位资料","extract":"需从原文提取","choose":"需确定口径","incomplete":"仍缺依据",
                "derived":"需计算","gap":"范围不符","filtered":"筛选已排除","unchecked":"待核实"}.get(info["status"],"待核实")
-        fields=[label]+[str(info[k]) for k in ("table","code","note","join") if k in info]
+        fields=[label]+[str(info[k]) for k in ("table","code","sample","warning","note","join") if k in info]
+        if probe:=info.get("probe"):
+            counts="、".join(f'{k} 非空 {n}/{probe["rows"]}' for k,n in probe["counts"].items())
+            fields.append(f'抽查 {probe["label"]}，{counts}（{probe["date"]}）。仅限该样本。')
         if info.get("period"):
             fields.append("–".join(map(str, info["period"])))
         for k in ("sample_counts", "counts"):
@@ -341,8 +363,9 @@ def markdown(report):
                     fields.append(f"{group} {count}")
         if info.get("joint_years") is not None:
             fields.append(f"共同有效 {len(info['joint_years'])} 年")
-        if info.get("proof"):
-            fields.append("[字段依据]("+info["proof"]+")")
+        proofs=list(dict.fromkeys([info.get("proof")]+[p["proof"] for p in info.get("parts",[])]))
+        for i,url in enumerate(filter(None,proofs)):
+            fields.append("[字段依据"+(str(i+1) if len(proofs)>1 else "")+"]("+url+")")
         detail=" · ".join(fields)
         prefix=ROLES[v["role"]]+"　" if v.get("role") else ""
         lines.append(f'- {prefix}{v["name"]}　{v["measure"]}　{sources}　{detail}')
@@ -366,6 +389,16 @@ def markdown(report):
         if isinstance(url,str) and url.startswith("https://"):lines += ["",f"[核对原表]({url})"]
         lines += ["", evidence["meta"].get("note",""),
                   *(f'[{s["name"]}]({s["url"]})' for s in evidence.get("sources",[]))]
+    if sample:=report.get("sample_check"):
+        lines.extend(["","## 样本核对","",f'已匹配 {sample["matched"]}/{len(sample["fields"])} 项。'+
+                     (f'所选列同时通过检查 {sample["joint_valid"]}/{sample["rows"]} 行。' if sample["joint_valid"] is not None else ""),
+                     sample["note"]])
+        for item in sample["fields"]:
+            name=safe(item["name"])
+            if item["matched"] and sample["rows"]:
+                lines.append(f'- {name}　通过 {item["valid"]} 行，空值 {item["empty"]} 行，缺失码 {item["sentinel"]} 行，异常 {item["invalid"]} 行。')
+            else:
+                lines.append(f'- {name}　'+("已匹配表头" if item["matched"] else "未匹配"))
     lines.extend([*evidence.get("issues",[])])
     if evidence["status"] not in ("observed","partial"):lines.extend(["",report["next_action"]])
     lines.extend(["",f'鹭问 · {report["snapshot"]}'])
@@ -375,6 +408,7 @@ def markdown(report):
 def main():
     parser=argparse.ArgumentParser(description="复核鹭问方案，使用内置数据重现试取和数据表")
     parser.add_argument("input",type=Path,help="从鹭问导出的研究方案 JSON")
+    parser.add_argument("--sample",type=Path,help="在本机核对 CSV 或 TSV，只输出汇总计数")
     parser.add_argument("--out",type=Path,help="创建新目录，写入研究方案、核验 JSON 和可用的数据表")
     args=parser.parse_args()
     if args.input.stat().st_size>256*1024:
@@ -382,7 +416,8 @@ def main():
     data=json.loads(args.input.read_text(encoding="utf-8-sig"))
     if not isinstance(data,dict) or data.get("format")!=specification()["format"]:
         raise ValueError("请使用鹭问导出的研究方案。")
-    report,table=assess(data.get("plan"),data.get("public_only",False))
+    report,table=assess(data.get("plan"),data.get("public_only",False),
+                        sample=sample_check.read_table(args.sample) if args.sample else None)
     if args.out:
         args.out.mkdir(exist_ok=False)
         (args.out/"evidence.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")

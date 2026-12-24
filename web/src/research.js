@@ -53,14 +53,16 @@ function cleanDesign(raw){
 }
 function matchingCandidates(v,question,only,ctx,check){
  if(check?.status==='gap'||check&&!check.source)return [];
- const allowed=s=>s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx);
+ const allowed=s=>s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx)&&sourcing.allowedSource(s.id,v,question);
  const proven=check&&sourceMap.get(check.source);
  if(check&&!check.alternatives)return allowed(proven)?[proven]:[];
  if(ctx.pisa&&/性别|国家|权重|学校标识|家庭背景/.test(v.name))return [];
  const topics=sourcing.topics(v,question);
  if(sourcing.primary(v,topics))return [];
  const ranked=sourcing.score(v,topics,question,allowed);
- return allowed(proven)?[proven,...ranked.filter(s=>s!==proven)].slice(0,4):ranked;
+ const sources=sourceRecords(check).map(p=>sourceMap.get(p.source)).filter(allowed);
+ const combined=[...new Set([...sources,...ranked])],picked=combined.find(s=>s.id===v.source);
+ return (picked?[picked,...combined.filter(s=>s!==picked)]:combined).slice(0,4);
 }
 // The model may propose names in either turn. Only an approved catalog entry
 // can become an actionable source. An unsupported suggestion stays plain text.
@@ -72,19 +74,18 @@ function constrainSources(plan,ctx,checks,only,extra){
    const ids=sourcing.resolve(name);
    return ids.length?ids.some(id=>{
     const s=sourceMap.get(id);
-    return s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx);
+    return s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx)&&sourcing.allowedSource(id,v,ctx.subject||'');
    }):!only&&!checks[i];
   }).slice(0,3);
   if(names.length)v.databases=names;
   else delete v.databases;
   const f=checks[i];
   if(f?.alternatives){
-   if(v.source&&v.source!==f.source&&sourcing.score(v,sourcing.topics(v,ctx.subject),ctx.subject,
-     s=>s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx)).some(s=>s.id===v.source)){
-    checks[i]=null;return;
-   }
-   const s=sourceMap.get(f.source);
-   if(!s||expired(s)||only&&!isPublic(s)||!fieldAllowed(s,ctx))checks[i]=null;
+   const list=matchingCandidates(v,ctx.subject,only,ctx,f);
+   const bySource=sourceRecords(f).filter(p=>list.some(s=>s.id===p.source));
+   const first=bySource.find(p=>p.source===list[0]?.id);
+   checks[i]=first?{...first,bySource}:!list.length?{status:'filtered',note:'来源不在允许范围内。'}:
+    bySource.length?{status:'unchecked',source:list[0].id,bySource,alternatives:true,note:'需核对此库字段。'}:null;
   }
  });
 }
@@ -214,7 +215,8 @@ function reviewInput(plan,routes,trial,only,revision,checks){
   ...(revision?{revision,change_rule:'逐项核对本轮要求和实际取到的年份、单位、样本及口径。修订后所有步骤和基期必须与本版数据一致。未能满足的要求写在 limitation。'}:{}),
   writing:'第一步直接写先在哪个来源取哪几列或先做哪项记录，限 40 字。后续写如何对齐、比较、核查。步骤和变量使用相同名称。保留用户能实际执行的最简方案。计算项选择能取得原始值的来源，注明另算。需实地采集的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
   verified_fields:checks.map((p,i)=>p&&[plan.variables[i].name,proofLabels[p.status],proofText(p)]),
-  verify_rule:'verified_fields 是按行核对的字段与覆盖证据。代码本存在不代表下载完成。已核字段优先。表名和周期必须与证据一致。不得将本页没有样本或候选为空误说成原库字段缺失。不要在研究正文复述试取过程。年份不符的只能作为代理。不同观察单位不能用名称硬连。对齐跨市场数据要写出可用时点和时区，防止引用未来数据。',
+  joint_coverage:sourcing.overlap(checks,plan.question+' '+plan.unit)||undefined,
+  verify_rule:'verified_fields 逐行对应变量和来源。已核字段仅证明代码本有列，不能声称有下载权限或已覆盖研究样本。已定位资料、需从原文提取、仍缺依据、需确定口径时，按提示把核对、编码或选择写入步骤，不能当成可直接下载的字段。不得以近似口径填补缺项。按来源分别核实表名与周期。不同观察单位不能用名称硬连。跨市场数据要写出可用时点和时区，防止引用未来数据。',
   plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map((list,i)=>list.map(s=>{
     const access=fieldAccess(fieldPath(plan.variables[i],plan.question+' '+plan.unit),s);
     return [s.id,access?.name||s.name,[s.scope?.slice(0,100),access?.note].filter(Boolean).join(' · '),statusOf(s)];
@@ -256,8 +258,8 @@ function applyReview(raw,plan,routes,trial,checks){
    limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)};
  revised.variables=plan.variables.map((v,i)=>{
   const checked=checks[i];
-  const trusted=checked&&!['gap','proxy'].includes(checked.status)&&routes[i].find(s=>s.id===checked.source);
-  const source=v.mode==='collect'||v.mode==='manual'||checked?.status==='proxy'?null:trusted||routes[i].find(s=>s.id===String(raw.sources[i]));
+  const trusted=checked&&['schema','partial','observed','derived','documented','extract'].includes(checked.status)&&routes[i].find(s=>s.id===checked.source);
+  const source=v.mode==='collect'||v.mode==='manual'||['proxy','choose','incomplete'].includes(checked?.status)?null:trusted||routes[i].find(s=>s.id===String(raw.sources[i]));
   const value=verifiedMeasure(v,checked);
    const measured={...v,measure:ok?alignMeasure(value,trial.report,v.name):value};
   return source?{...measured,source:source.id}:measured;
@@ -463,7 +465,9 @@ function studyMarkdown(){
  const p=S.study.plan;
  const escapeMD=s=>String(s).replace(/[\\`*_{}\[\]()<>!|#]/g,'\\$&');
  const body=['# '+escapeMD(p.question),'',escapeMD(p.unit),'',escapeMD(p.method),'','## 变量与数据库',''];
- for(const row of planFields()){
+ const fields=planFields(),joint=commonSample(fields);
+ if(joint)body.push(overlapText(joint)+'。'+joint.note,'');
+ for(const row of fields){
   const origin=shownSources(row).map(s=>{
    const a=seriesInfo(row,s);
    const tag=row.selected===s?'已选':row.selected?'备选':'候选';
@@ -471,7 +475,10 @@ function studyMarkdown(){
   });
   if(row.derived)origin.unshift('由原表计算');
   if(row.leads?.length)origin.push('目录外线索（未核实） '+row.leads.map(escapeMD).join('、'));
-  if(checkNote(row))origin.push(escapeMD(checkNote(row))+(row.evidence?.proof&&(!row.selected||proofFor(row,row.selected))?' [字段依据]('+row.evidence.proof+')':''));
+  if(checkNote(row)){
+   const sources=[...new Set([row.evidence?.proof,...(row.evidence?.parts||[]).map(r=>r.proof)].filter(Boolean))];
+   origin.push(escapeMD(checkNote(row))+sources.map((url,i)=>' [字段依据'+(sources.length>1?i+1:'')+']('+url+')').join(''));
+  }
   if(row.own&&!row.evidence)origin.push('自行采集');
   body.push('- '+[roleTitle(row.role),escapeMD(row.name),escapeMD(row.measure),origin.join('　')||'来源待查证'].filter(Boolean).join('　'));
  }

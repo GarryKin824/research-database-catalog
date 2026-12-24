@@ -9,7 +9,9 @@ description: 使用鹭问把研究想法、论文片段、表头或 luwen.resear
 
 ## 变量核查
 
-研究设计调用 `luwen_study` 后，按每个变量的 `field_check` 核对表名、字段、匹配键和时间范围。`schema` 只确认列的定义，`derived` 要从原始列计算，`proxy` 仅作代理。`observed` 与 `partial` 对应内置数据的实有记录，按 `joint_years` 核对共同年份。`counts` 按列或方法统计，`sample_counts` 是样本表人数。多个单列计数无法推出可匹配的样本量。[字段核对](references/field-checks.md)列有依据。`gap`、`filtered` 或 `unchecked` 时说明范围或证据缺口，不能断言原库没有数据。工具的候选结果不代表下载授权。
+调用 `luwen_study` 后按变量看 `field_check` 与 `parts`，逐项核对表、原始列、匹配键、时期和权限。切换来源须使用该候选自己的 `field_check`，没有依据时先查证。`schema` 确认字段定义，`documented` 定位到资料，`extract` 需要提取编码，`incomplete` 需补列或补来源，`choose` 先明确计量方式，`proxy` 只能作代理。把 `warning` 指出的冲突落实到方案，保留缺项。区分原表、派生量和需要人工编码的变量。
+
+`observed` 和 `partial` 对应给定范围内的记录。多个单列人数无法推出共同样本量。使用 `joint_coverage` 或 `joint_years` 时同时报告分母和筛选条件。`probe` 只描述抽查，不能外推到用户研究期。对公开非敏感样本，可传 `sample` 核对原始列。私有表使用本机 `study.py 方案.json --sample 样本.csv`，不把表格内容传入模型。按[字段核对](references/field-checks.md)说明取数和权限缺口。`gap`、`filtered`、`unchecked` 都不能推出原库无数据。
 
 ## 从问题到证据
 

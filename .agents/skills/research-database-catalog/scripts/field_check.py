@@ -1,5 +1,6 @@
 """Read the same documented field definitions as the browser, without network I/O."""
 import re
+from functools import lru_cache
 import unicodedata
 from atlas_data import dataset, series
 from discovery import parse_query
@@ -9,12 +10,11 @@ def match(pattern, text):
     return re.search(pattern, text, re.I) is not None
 
 
-def country_codes(text):
-    text = re.sub("全国|国内生产总值|world bank|worldcover|dynamic world", " ", text, flags=re.I)
-    for name, full in (("日韩", "日本和韩国"), ("中美两国", "中国与美国"), ("中日两国", "中国与日本")):
-        text = text.replace(name, full)
+@lru_cache(maxsize=1)
+def country_patterns():
+    # Cache only public vocabulary. Never store research questions.
     world = series()["world"]
-    matches = []
+    patterns = []
     for code, name in world["names"].items():
         english = world["english"].get(code, "")
         for word in [name, english, code]:
@@ -23,9 +23,19 @@ def country_codes(text):
             pattern = re.escape(word)
             if word.isascii():
                 pattern = r"(?<![A-Za-z])"+pattern+r"(?![A-Za-z])"
-            result = re.search(pattern, text, re.I)
-            if result:
-                matches.append((*result.span(), code))
+            patterns.append((code,re.compile(pattern,re.I)))
+    return tuple(patterns)
+
+
+def country_codes(text):
+    text = re.sub("全国|国内生产总值|world bank|worldcover|dynamic world", " ", text, flags=re.I)
+    for name, full in (("日韩", "日本和韩国"), ("中美两国", "中国与美国"), ("中日两国", "中国与日本")):
+        text = text.replace(name, full)
+    matches = []
+    for code,pattern in country_patterns():
+        result=pattern.search(text)
+        if result:
+            matches.append((*result.span(), code))
     found = []
     for a,b,k in sorted(matches,key=lambda m:(m[0],-m[1])):
         if not any(i<=a and j>=b for i,j,_ in found):

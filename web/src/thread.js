@@ -105,6 +105,7 @@ function priorContext(){
   S.active?.direct?.length?S.active.direct.slice(0,5):S.guide?.refs?.slice(0,5)||[];
  const context={previous,public_only:S.only,evidence,
   verified_fields:S.study?planFields().map(row=>[row.name,checkNote(row)]):undefined,
+  joint_coverage:S.study?commonSample(planFields())||undefined:undefined,
   sources:[...new Set(sources.map(s=>s.name))],history:t.trail.map(turn=>({
    user:turn.text.slice(0,750),assistant:turn.answer.slice(0,1200),version:turn.version||undefined
   }))};

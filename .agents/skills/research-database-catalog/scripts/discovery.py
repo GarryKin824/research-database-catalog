@@ -78,7 +78,9 @@ def tool_fit(sid,kind):
 def related(q,field):
     paths=sourcing.path_hits(q,q)
     eligible=[t for t in dataset()["concepts"] if sourcing.eligible(t,q,q)]
-    return sourcing.distinct([t for t in paths+detect(q,eligible,lambda t:[t["label"],*t["words"]])
+    found=detect(q,eligible,lambda t:[t["label"],*t["words"]])
+    found.extend(t for t in eligible if t not in found and sourcing.signal(t,norm(q),q))
+    return sourcing.distinct([t for t in paths+found
                               if not field or t["subject"]==field])
 
 
@@ -227,6 +229,18 @@ def explore(query="",field=None,access="all",limit=5,exclude=()):
             t["needs_data"]=not t["candidates"]
             if t["id"]=="rd-pisa-score":
                 t.update(candidates=[],needs_data=True,hint="PISA 以 15 岁左右在校生为主。需要大学生本人的成绩记录或专门调查。")
+    if query:
+        variable={"name":"","measure":query,"terms":[]}
+        for t in best:
+            checks=sourcing.evidence(variable,[concepts()[t["id"]]],query,ctx["years"])
+            by_id={row["id"]:row for row in t["candidates"]}
+            checks=[check for check in checks if check["source"] in by_id]
+            if checks:
+                t["field_check"]=checks[0]
+                for check in checks[1:]:
+                    by_id[check["source"]]["field_check"]=check
+                order=dict.fromkeys([p["source"] for p in checks]+list(by_id))
+                t["candidates"]=[by_id[sid] for sid in order]
     tables=matching_tables(norm(query)) if "xm-book" not in exclude and access in ("all","public") else []
     return dict(mentioned=literal[:limit],items=best,other_sources=direct,tables=tables,
                 snapshot=dataset()["date"],range_hint=parse_query(query))

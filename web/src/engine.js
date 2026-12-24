@@ -115,6 +115,7 @@ function infer(q,only=false){
  const loc=places(q);
  const range=period(q),matches=detect(q,metricList,6);
  let subjects=sourcing.distinct([...fieldConcepts(q),...detect(q,conceptList,9).map(x=>x.item).filter(t=>sourcing.eligible(t,q,q))]);
+ subjects=sourcing.distinct([...subjects,...DB.concepts.filter(t=>!subjects.some(x=>x.id===t.id)&&sourcing.eligible(t,q,q)&&sourcing.signal(t,q,q))]);
  const has=id=>subjects.some(x=>x.id===id);
  const add=id=>{if(!has(id)&&conceptMap.has(id))subjects.push(conceptMap.get(id))};
  if((has('geo-lst')||has('geo-sst'))&&!/气温|气象|air temperature/i.test(q))subjects=subjects.filter(t=>t.id!=='geo-temp');

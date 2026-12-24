@@ -1,0 +1,989 @@
+{
+  "profiles": [
+    {
+      "topics": [
+        "expect"
+      ],
+      "source": "cme-fedwatch",
+      "table": "CME FedWatch · 历史概率",
+      "join": "目标会议 + 观测日 + 利率区间",
+      "proof": "https://www.cmegroup.com/tools-information/quikstrike/cme-fedwatch-tool-user-guide.html",
+      "fields": [
+        {
+          "match": "降息概率|加息概率|调息概率|隐含概率|目标区间概率|会议概率|fedwatch|rate (cut|hike) probability|target rate probability",
+          "label": "目标区间概率",
+          "note": "按会议选择历史下载，合计目标区间低于基准的概率才是降息概率。逐日固定会议和参考区间，先查可下载日期。",
+          "status": "documented"
+        },
+        {
+          "match": "OIS|隔夜指数掉期|隐含(?:的)?(?:政策|目标)?利率|期货结算价|期货隐含利率",
+          "label": "隐含利率或合约报价",
+          "note": "会议概率和利率单位不同。需要隐含利率或合约结算价时另核期限与报价来源。",
+          "status": "unresolved",
+          "requires": "降息概率|加息概率|隐含概率|目标区间概率|会议概率|fedwatch|rate (cut|hike) probability",
+          "warning": "会议概率与利率不能拼成一条序列。"
+        }
+      ],
+      "avoid": "仅用OIS|只用OIS|仅用隔夜|实际目标利率上限|问卷|调查预期|主观预期|分钟级|日内高频|期权隐含|只用期货结算价|仅用期货结算价"
+    },
+    {
+      "topics": [
+        "cn-industry"
+      ],
+      "source": "cn-swi",
+      "table": "申万宏源 · 行业分类与指数",
+      "join": "分类版本 + 行业代码；行情按指数代码和交易日",
+      "proof": "https://www.swsresearch.com/institute_sw/allIndex/downloadCenter/industryType",
+      "fields": [
+        {
+          "match": "行业分类|行业代码|行业分组|行业标签|行业归属|行业类别|一级行业|二级行业|三级行业",
+          "label": "行业分类代码",
+          "note": "按研究日期选分类版本，保留层级和行业代码。行业分类代码与指数代码分开存。",
+          "status": "documented",
+          "proof": "https://wxweb.swsresearch.com/swsreport/2021_08/328340.pdf"
+        },
+        {
+          "match": "指数收盘|指数日收盘|收盘点位|行业(?:日)?收益|行业(?:指数)?行情|行业指数代码",
+          "label": "行业指数行情",
+          "note": "按行业指数代码查历史行情，固定价格或全收益口径后再算收益。先确认下载日期范围。",
+          "status": "documented",
+          "proof": "https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code=801080"
+        },
+        {
+          "match": "个股|成分变动|历史归属|调入调出|证券代码|行业变更|成分股历史",
+          "label": "历史成分归属",
+          "note": "分类标准本身不含个股历次生效与失效日期，需另取变更记录。",
+          "status": "unresolved"
+        }
+      ],
+      "scope": "申万|SW行业|SW一级",
+      "avoid": "中信行业|GICS|国民经济|证监会|行业市盈率"
+    },
+    {
+      "topics": [
+        "cn-industry"
+      ],
+      "source": "16044525",
+      "table": "Choice · 行业指数行情",
+      "join": "指数代码 + 最近交易日期",
+      "proof": "https://library.xmu.edu.cn/info/5231/16044525.htm",
+      "fields": [
+        {
+          "match": "行业(?:日)?收益|指数收盘|指数日收盘|收盘点位|行业指数行情",
+          "label": "价格指数日行情",
+          "note": "抽查过一只申万一级行业指数的两个交易日。已见指数行情，分类生效区间和个人下载权限另核。",
+          "status": "schema",
+          "aliases": [
+            "指数收盘价"
+          ],
+          "numeric": true,
+          "example": "2024-09-18 至 09-19，电子（申万）两日均有收盘点位。",
+          "code": "收盘价"
+        },
+        {
+          "match": "行业分类|行业分组|行业代码|分类生效|个股行业|证券代码|行业变更",
+          "label": "分类映射",
+          "note": "指数代码不能充当公司历史行业代码。还需当期证券与行业映射。",
+          "status": "unresolved"
+        }
+      ],
+      "scope": "申万|SW行业|SW一级",
+      "avoid": "中信行业|仅分类|全收益|含红利|分钟|特定时点|复权"
+    },
+    {
+      "topics": [
+        "cny",
+        "fx-parity"
+      ],
+      "source": "cn-fx",
+      "table": "中国外汇交易中心 · 人民币汇率",
+      "join": "交易日 + 货币对 + 报价时点",
+      "proof": "https://www.chinamoney.com.cn/chinese/rdgz/20221230/2526857.html",
+      "fields": [
+        {
+          "match": "收盘|16:30|十六点半",
+          "label": "在岸即期 16:30 收盘价",
+          "note": "用同一时点的 USD/CNY，按交易日排序。先核对历史下载范围和报价方向。",
+          "status": "documented",
+          "avoid": "不要收盘|排除收盘|不用收盘"
+        },
+        {
+          "match": "中间价|中央平价",
+          "label": "人民币中间价",
+          "note": "按公布日期取美元中间价，不能与即期收盘价混算。",
+          "status": "documented",
+          "avoid": "排除中间价|不使用中间价|不用中间价|不要中间价|不是中间价",
+          "proof": "https://www.chinamoney.com.cn/chinese/bkccpr/index.html",
+          "url": "https://www.chinamoney.com.cn/chinese/bkccpr/index.html"
+        },
+        {
+          "match": "即期|在岸",
+          "label": "在岸即期成交价",
+          "note": "补充报价时点和报价方向，再选连续交易日。",
+          "status": "choose",
+          "avoid": "收盘|16:30|十六点半|排除即期|不使用即期|不用即期|不要即期",
+          "warning": "先明确即期交易时点。"
+        }
+      ],
+      "scope": "美元|USD|CNY|USDCNY",
+      "avoid": "离岸|CNH|纽约午间|DEXCHUS|买入价|卖出价|远期|有效汇率|日元|港币|欧元|欧兑|夜盘|23:30|03:00|凌晨|盘中|小时|分钟",
+      "exclusive": true,
+      "priority": 4
+    },
+    {
+      "topics": [
+        "cny",
+        "fx-parity"
+      ],
+      "source": "16044525",
+      "table": "Choice · 宏观数据（日）",
+      "join": "交易日 + 指标",
+      "proof": "https://library.xmu.edu.cn/info/5231/16044525.htm",
+      "fields": [
+        {
+          "match": "中间价",
+          "label": "美元兑人民币中间价",
+          "note": "按公布日期导出，区分来源与报价方向。",
+          "status": "schema",
+          "numeric": true,
+          "avoid": "排除中间价|不使用中间价|不用中间价|不要中间价",
+          "example": "抽查 2024-09-18、19 两日均有值。",
+          "code": "中间价:美元兑人民币"
+        },
+        {
+          "match": "即期|在岸|16:30|收盘",
+          "label": "美元兑人民币即期汇率",
+          "note": "日指标已见记录，返回字段没有写明收盘时点。若要求 16:30，请先查时间定义。",
+          "status": "incomplete",
+          "numeric": true,
+          "avoid": "排除即期|不使用即期|不用即期|不要即期",
+          "example": "抽查 2024-09-18、19 两日均有值。",
+          "code": "即期汇率:美元兑人民币(USD/CNY)"
+        }
+      ],
+      "scope": "美元|USD|CNY|USDCNY",
+      "avoid": "离岸|CNH|纽约午间|DEXCHUS|买入价|卖出价|远期|有效汇率|日元|港币|欧元|欧兑|夜盘|23:30|03:00|凌晨|盘中|小时|分钟",
+      "exclusive": true
+    },
+    {
+      "topics": [
+        "ust10",
+        "bond-us"
+      ],
+      "source": "us-treasury",
+      "table": "美国财政部 · 国债收益率曲线",
+      "join": "观察日 + 期限",
+      "proof": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "fields": [
+        {
+          "match": "10\\s*年|十年|10.year|10y|BC_10YEAR",
+          "label": "十年期平价收益率",
+          "note": "按日期取 10 Yr（日值，%）。指定时点成交价需另查。",
+          "status": "schema",
+          "aliases": [
+            "10 Yr"
+          ],
+          "numeric": true,
+          "proxy": "收盘|指定时点|尾盘",
+          "code": "BC_10YEAR"
+        }
+      ],
+      "scope": "美债|美国国债|美国.*国债|US Treasury|美国财政部|Treasury|BC_10YEAR",
+      "avoid": "实际利率|实际收益率|通胀保值|零息|期限利差|票面利率|个券|分钟|TIPS"
+    },
+    {
+      "topics": [
+        "tech-xtal",
+        "material-structure"
+      ],
+      "source": "tech-cod",
+      "table": "COD · 晶体结构 CIF",
+      "join": "COD 编号 + 结构版本",
+      "proof": "https://www.iucr.org/__data/iucr/cifdic_html/1/cif_core.dic/Cspace_group.html",
+      "fields": [
+        {
+          "match": "空间群号|空间群编号|空间群符号|晶系|crystal.system|space.group|_symmetry_Int_Tables_number|_symmetry_space_group_name",
+          "label": "空间群",
+          "note": "先查国际表编号或 Hermann–Mauguin 符号，再归为晶系。不同 CIF 版本的标签会变，单个文件可能只有符号。",
+          "status": "documented",
+          "fields": [
+            "_space_group_IT_number",
+            "_symmetry_Int_Tables_number",
+            "_space_group_name_H-M_alt",
+            "_symmetry_space_group_name_H-M",
+            "_space_group_crystal_system"
+          ],
+          "example": "COD 9000777 的 CIF 仅见旧版空间群符号，未见国际表编号。"
+        },
+        {
+          "match": "晶格常数|晶胞参数|晶格参数|cell_length",
+          "label": "晶胞边长",
+          "note": "按结构记录读取 a、b、c 三轴长度，晶胞角度需另取。",
+          "status": "schema",
+          "numeric": true,
+          "proof": "https://www.iucr.org/__data/iucr/cifdic_html/1/cif_core.dic/Ccell.html",
+          "code": "_cell_length_a + _cell_length_b + _cell_length_c"
+        },
+        {
+          "match": "结构来源|结构出处|条目来源|结构溯源|实验解析|理论衍生|实验结构|数据库来源|structure_source",
+          "label": "原始结构出处",
+          "note": "逐条核查实验方法、原始文献和结构编号。仅凭 COD 收录无法判定目标结构是实验测定还是理论计算。",
+          "status": "incomplete",
+          "proof": "https://www.crystallography.net/cod/"
+        }
+      ],
+      "avoid": "仅用MP|仅用材料项目|仅用ICSD|只用ICSD|计算带隙|电子带隙",
+      "recall": "tech-xtal",
+      "recallScope": "材料|晶体|晶格|晶系|晶胞|空间群|化学式|Materials Project|CIF|material_id|symmetry[.]"
+    },
+    {
+      "topics": [
+        "tech-xtal",
+        "material-structure"
+      ],
+      "source": "tech-mp",
+      "table": "Materials Project · Summary",
+      "join": "material_id + 结构版本",
+      "proof": "https://github.com/materialsproject/emmet/blob/main/emmet-core/emmet/core/symmetry.py",
+      "fields": [
+        {
+          "label": "材料标识",
+          "status": "schema",
+          "match": "材料(?:唯一)?标识|材料编号|材料ID|material_id|material_key|MP编号|mp-id",
+          "code": "material_id",
+          "note": "在同一版数据中按材料标识关联结构和属性。计算任务另按 task_id 区分。",
+          "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data",
+          "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量"
+        },
+        {
+          "label": "化学式",
+          "status": "schema",
+          "match": "化学式|化学组成|组分|原子分数|formula_pretty",
+          "code": "formula_pretty",
+          "note": "显示化学式用于核对组成。不同晶型可能同式，原子分数需按元素计量另算。",
+          "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data",
+          "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量"
+        },
+        {
+          "match": "晶系|crystal.system|symmetry.crystal_system",
+          "label": "晶系",
+          "note": "读取该结构的对称性分类。对比原始晶体时需区分计算弛豫结构和实验结构。",
+          "status": "schema",
+          "code": "symmetry.crystal_system"
+        },
+        {
+          "match": "空间群号|空间群编号|symmetry.number|space group number",
+          "label": "空间群号",
+          "note": "国际表编号，按同一结构与对称性容差核对。",
+          "status": "schema",
+          "numeric": true,
+          "min": 1,
+          "max": 230,
+          "code": "symmetry.number"
+        },
+        {
+          "match": "空间群符号|symmetry.symbol|space group symbol",
+          "label": "空间群符号",
+          "note": "核对晶轴设置与原胞选择。",
+          "status": "schema",
+          "code": "symmetry.symbol"
+        },
+        {
+          "match": "结构来源|结构出处|条目来源|实验解析|理论衍生|结构溯源|database_IDs|structure_source|实验结构",
+          "label": "外库结构匹配",
+          "note": "database_IDs 可查与 ICSD 的结构匹配。缺少匹配不能推断为理论结构，须追溯实验文献和计算任务。",
+          "status": "incomplete",
+          "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/examples",
+          "code": "database_IDs",
+          "warning": "没有外库记录，不能据此认定为理论结构。"
+        }
+      ],
+      "avoid": "仅用COD|只用COD|仅用ICSD|只用ICSD|实验实测值|实验原始坐标",
+      "prefer": "Materials Project|材料.+计算|计算.+带隙|计算条目|DFT|material_id",
+      "recall": "tech-xtal",
+      "recallScope": "材料|晶体|晶格|晶系|晶胞|空间群|化学式|Materials Project|CIF|material_id|symmetry[.]"
+    },
+    {
+      "topics": [
+        "history-pages"
+      ],
+      "source": "13544462",
+      "table": "中国近代文献资源全库",
+      "join": "报刊名 + 出版日期 + 版次 + 版内序号",
+      "proof": "https://library.xmu.edu.cn/info/5231/13544462.htm",
+      "fields": [
+        {
+          "match": "报名|报刊名|报纸名称|刊名|期号|日期|刊期|年月日|出版时间|星期",
+          "label": "报刊与日期",
+          "note": "馆藏目录列有多种报纸，可按刊别定位。先核对研究期的缺期、增刊与版别。",
+          "status": "documented"
+        },
+        {
+          "match": "唯一编号|记录编号|重复组|版内序号|记录标识|篇目编号|广告编号",
+          "label": "逐条编号",
+          "note": "按版面顺序自建序号，跨期重刊保留原记录并另建关联号。",
+          "status": "extract"
+        },
+        {
+          "match": "版次|刊登位置|位置优势|版面位置|版位|栏位|头版|版面坐标|上半版|左栏|右栏",
+          "label": "版面位置",
+          "note": "从原版标页码和边界坐标，再按统一分区编码。检索定位不等于有现成位置评分。",
+          "status": "extract"
+        },
+        {
+          "match": "面积|版框|广告尺寸|栏高|行高|总栏数|广告条数|版面容量|占版率|版面占比|广告占比|图文比例|篇幅",
+          "label": "版面测量",
+          "note": "从同一张原版量取对象与版框，按统一单位计算占比。先抽查跨栏、裁边和缺页。",
+          "status": "extract"
+        },
+        {
+          "match": "广告文本|广告主|广告类|行业类别|内容类|图文类|广告频次|广告数量|广告标引|图文标识",
+          "label": "内容分类",
+          "note": "用广告标引筛出候选，行业和图文类别需自行制定编码表并抽样复核。",
+          "status": "extract"
+        },
+        {
+          "match": "广告价|价目|刊例|刊登费|折扣|收费标准|广告费",
+          "label": "价格与折扣",
+          "note": "须另查刊例、价目表或账册。影像不能证明实际收费，缺价不能填零。",
+          "status": "unresolved",
+          "warning": "版面能测量，价目和折扣还需其他记录。"
+        }
+      ],
+      "scope": "",
+      "contextAvoid": "",
+      "prefer": "大公报|民国日报|申报|中央日报|时报|新闻报|时事新报|盛京时报|神州日报|全国报刊索引",
+      "priority": 2,
+      "start": 0,
+      "end": 9999,
+      "recall": "history-pages"
+    },
+    {
+      "topics": [
+        "history-pages"
+      ],
+      "source": "13544532",
+      "table": "近代报纸数据库",
+      "join": "报刊名 + 出版日期 + 版次 + 版内序号",
+      "proof": "https://library.xmu.edu.cn/info/5231/13544532.htm",
+      "fields": [
+        {
+          "match": "报名|报刊名|报纸名称|刊名|期号|日期|刊期|年月日|出版时间|星期",
+          "label": "报刊与日期",
+          "note": "目录说明有出版日期、版次和篇目定位。先查目标报种，核实缺版与缺期。",
+          "status": "documented"
+        },
+        {
+          "match": "唯一编号|记录编号|重复组|版内序号|记录标识|篇目编号|广告编号",
+          "label": "逐条编号",
+          "note": "按版面顺序自建序号，跨期重刊保留原记录并另建关联号。",
+          "status": "extract"
+        },
+        {
+          "match": "版次|刊登位置|位置优势|版面位置|版位|栏位|头版|版面坐标|上半版|左栏|右栏",
+          "label": "版面位置",
+          "note": "从原版标页码和边界坐标，再按统一分区编码。检索定位不等于有现成位置评分。",
+          "status": "extract"
+        },
+        {
+          "match": "面积|版框|广告尺寸|栏高|行高|总栏数|广告条数|版面容量|占版率|版面占比|广告占比|图文比例|篇幅",
+          "label": "版面测量",
+          "note": "从同一张原版量取对象与版框，按统一单位计算占比。先抽查跨栏、裁边和缺页。",
+          "status": "extract"
+        },
+        {
+          "match": "广告文本|广告主|广告类|行业类别|内容类|图文类|广告频次|广告数量|广告标引|图文标识",
+          "label": "内容分类",
+          "note": "按原文定位条目，行业和图文类别需自行制定编码表并抽样复核。",
+          "status": "extract"
+        },
+        {
+          "match": "广告价|价目|刊例|刊登费|折扣|收费标准|广告费",
+          "label": "价格与折扣",
+          "note": "须另查刊例、价目表或账册。影像不能证明实际收费，缺价不能填零。",
+          "status": "unresolved"
+        }
+      ],
+      "scope": "",
+      "contextAvoid": "",
+      "prefer": "解放日报|新华日报|地方大报|福建日报|大刚报|汉口市民日报|青海民国日报",
+      "priority": 1,
+      "start": 0,
+      "end": 9999
+    },
+    {
+      "topics": [
+        "history-pages"
+      ],
+      "source": "14697245",
+      "table": "民国报纸专题库",
+      "join": "报刊名 + 出版日期 + 版次 + 版内序号",
+      "proof": "https://library.xmu.edu.cn/info/5231/14697245.htm",
+      "fields": [
+        {
+          "match": "报名|报刊名|报纸名称|刊名|期号|日期|刊期|年月日|出版时间|星期",
+          "label": "报刊与日期",
+          "note": "目录可按书名和出版日期检索，先核对报种及日期范围。",
+          "status": "documented"
+        }
+      ],
+      "scope": "",
+      "contextAvoid": "大公报|申报|新闻报|字林西报",
+      "prefer": "厦门日报|思明日报|厦门大报|厦门晶报|厦门青年日报|厦门民报|厦门时报|厦门如是小报|星光日报",
+      "priority": 0,
+      "start": 0,
+      "end": 9999
+    },
+    {
+      "topics": [
+        "history-pages"
+      ],
+      "source": "13544122",
+      "table": "申报（爱如生）",
+      "join": "报刊名 + 出版日期 + 版次 + 版内序号",
+      "proof": "https://library.xmu.edu.cn/info/5231/13544122.htm",
+      "fields": [
+        {
+          "match": "报名|报刊名|报纸名称|刊名|期号|日期|刊期|年月日|出版时间|星期",
+          "label": "报刊与日期",
+          "note": "核对上海版、异地版与增刊的出版日期和期号。",
+          "status": "documented"
+        },
+        {
+          "match": "唯一编号|记录编号|重复组|版内序号|记录标识|篇目编号|广告编号",
+          "label": "逐条编号",
+          "note": "按版面顺序自建序号，跨期重刊保留原记录并另建关联号。",
+          "status": "extract"
+        },
+        {
+          "match": "版次|刊登位置|位置优势|版面位置|版位|栏位|头版|版面坐标|上半版|左栏|右栏",
+          "label": "版面位置",
+          "note": "从原版标页码和边界坐标，再按统一分区编码。检索定位不等于有现成位置评分。",
+          "status": "extract"
+        },
+        {
+          "match": "面积|版框|广告尺寸|栏高|行高|总栏数|广告条数|版面容量|占版率|版面占比|广告占比|图文比例|篇幅",
+          "label": "版面测量",
+          "note": "从同一张原版量取对象与版框，按统一单位计算占比。先抽查跨栏、裁边和缺页。",
+          "status": "extract"
+        },
+        {
+          "match": "广告文本|广告主|广告类|行业类别|内容类|图文类|广告频次|广告数量|广告标引|图文标识",
+          "label": "内容分类",
+          "note": "按原文定位条目，行业和图文类别需自行制定编码表并抽样复核。",
+          "status": "extract"
+        },
+        {
+          "match": "广告价|价目|刊例|刊登费|折扣|收费标准|广告费",
+          "label": "价格与折扣",
+          "note": "须另查刊例、价目表或账册。影像不能证明实际收费，缺价不能填零。",
+          "status": "unresolved"
+        }
+      ],
+      "scope": "申报",
+      "contextAvoid": "大公报|新闻报|民国日报|厦门日报",
+      "prefer": "申报",
+      "priority": 3,
+      "start": 1872,
+      "end": 1949
+    },
+    {
+      "topics": [
+        "rd-judgment",
+        "case-elements"
+      ],
+      "source": "rd-wenshu",
+      "table": "中国裁判文书网 · 民事裁判文书",
+      "join": "法院 + 案号 + 文书类型",
+      "proof": "https://www.court.gov.cn/susongyangshi/xiangqing/471.html",
+      "fields": [
+        {
+          "match": "立案日期|立案时间|立案季度|立案年度|立案月|受理日期|开庭日期|开庭时间",
+          "label": "案件由来与审理经过",
+          "note": "从审理经过分别摘录立案、开庭等日期，再生成期间。不得用裁判或上网日期回填。",
+          "status": "extract"
+        },
+        {
+          "match": "结案日期|审限|中止|扣除|审理天数|审理周期|审理时长|结案日|审理期限",
+          "label": "结案与扣除期间",
+          "note": "公开文书不保证载明实际结案日和全部扣除期间。缺失时另查获准的流程记录，或明确改算立案至裁判的自然日。",
+          "status": "unresolved"
+        },
+        {
+          "match": "法院名称|审理法院|受理法院|法院代码|法院层级|裁判法院|法院标识|案号|法院编号",
+          "label": "文书首部",
+          "note": "从首部读取法院全称和案号，再做机构更名归并与匿名编码。机构代码需另找对照。",
+          "status": "extract"
+        },
+        {
+          "match": "案由|纠纷类型|案件类型|当事人|群体性|原告人数|被告人数|案件特征",
+          "label": "案件由来与当事人",
+          "note": "按文书记载提取案由，按诉讼地位去重计数。群体性需自定规则，隐去姓名。",
+          "status": "extract"
+        },
+        {
+          "match": "适用程序|简易程序|普通程序|审理程序|审判程序|小额诉讼|审理方式|开庭方式",
+          "label": "审理经过",
+          "note": "仅记录明确写出的程序及变更。未写明时记缺失，不用法官人数推断。",
+          "status": "extract"
+        },
+        {
+          "match": "请求金额|诉请|诉讼请求|标的额|请求数额|请求标的",
+          "label": "诉讼请求",
+          "note": "按请求项汇总最终明确金额，区分变更、撤回和非金钱请求。不得以判决金额填补诉请。",
+          "status": "extract",
+          "conflict": "(?:缺失|没有|未披露|缺少).{0,10}(?:用|按|以|取)(?:判决|判赔|支持额)|(?:判决金额|判赔额).{0,8}(?:代替|替代|填补)",
+          "warning": "诉请缺失时不能用判决金额代填。"
+        },
+        {
+          "match": "判决确定金额|判赔|判决金额|支持金额|判决主文|裁判主文|支持比例|赔偿金额|胜诉|诉讼费|案件受理费",
+          "label": "主文与费用",
+          "note": "按主文逐项核对支持额，诉讼费用分开记录。比例计算还要核对请求额与分母。",
+          "status": "extract"
+        },
+        {
+          "match": "裁判日期|裁判时间|裁判年份|裁判年度|判决日期",
+          "label": "落款日期",
+          "note": "核对落款与文书类型，区分判决日、公开日和生效日。",
+          "status": "extract"
+        }
+      ],
+      "scope": "民事|一审|劳动|合同纠纷|侵权|离婚|债权|借贷|买卖合同|诉讼请求|民商事",
+      "contextAvoid": "刑事|行政诉讼|仲裁裁决|二审终审|再审裁定|执行裁定|刑罚|量刑|二审判决|二审民事|民事二审|上诉审",
+      "avoid": "司法解释|司法统计公报",
+      "recall": "case-elements"
+    },
+    {
+      "topics": [
+        "geo-occ",
+        "bio-diversity"
+      ],
+      "source": "geo-gbif",
+      "table": "GBIF · 物种出现记录",
+      "join": "数据集 + occurrenceID",
+      "proof": "https://techdocs.gbif.org/en/data-use/download-formats",
+      "fields": [
+        {
+          "match": "出现点坐标|观测坐标|采集坐标|经纬度|地理坐标|坐标位置|点位坐标|纬度.{0,5}经度|经度.{0,5}纬度",
+          "label": "坐标",
+          "note": "WGS84 十进制度。先按坐标不确定性和质量标记筛选。",
+          "status": "schema",
+          "code": "decimalLatitude + decimalLongitude",
+          "components": [
+            {
+              "code": "decimalLatitude",
+              "min": -90,
+              "max": 90,
+              "numeric": true
+            },
+            {
+              "code": "decimalLongitude",
+              "min": -180,
+              "max": 180,
+              "numeric": true
+            }
+          ]
+        },
+        {
+          "match": "物种纬度|decimalLatitude|采集纬度",
+          "label": "纬度",
+          "note": "十进制度，核对坐标质量。",
+          "status": "schema",
+          "numeric": true,
+          "min": -90,
+          "max": 90,
+          "code": "decimalLatitude"
+        },
+        {
+          "match": "物种经度|decimalLongitude|采集经度",
+          "label": "经度",
+          "note": "十进制度，核对坐标质量。",
+          "status": "schema",
+          "numeric": true,
+          "min": -180,
+          "max": 180,
+          "code": "decimalLongitude"
+        },
+        {
+          "match": "采集日期|出现日期|采集时间|eventDate|记录日期",
+          "label": "事件日期",
+          "note": "可为日期或时间范围，区分发布日。",
+          "status": "schema",
+          "code": "eventDate"
+        },
+        {
+          "match": "坐标不确定性|coordinateUncertaintyInMeters",
+          "label": "坐标不确定半径",
+          "note": "单位为米。缺失不代表零误差。",
+          "status": "schema",
+          "numeric": true,
+          "min": 0,
+          "code": "coordinateUncertaintyInMeters"
+        },
+        {
+          "match": "物种学名|科学名称|scientificName",
+          "label": "学名",
+          "note": "核对同物异名和分类等级。",
+          "status": "schema",
+          "code": "scientificName"
+        },
+        {
+          "match": "物种编号|物种标识|speciesKey",
+          "label": "物种键",
+          "note": "GBIF 分类主干物种键。不能当作样本个体编号。",
+          "status": "schema",
+          "code": "speciesKey"
+        },
+        {
+          "match": "记录类型|记录依据|basisOfRecord",
+          "label": "记录依据",
+          "note": "分开保存标本、人工观测和设备观测。",
+          "status": "schema",
+          "code": "basisOfRecord"
+        },
+        {
+          "match": "出现记录编号|occurrenceID",
+          "label": "记录标识",
+          "note": "跨数据集使用复合键，核对重复记录。",
+          "status": "schema",
+          "code": "occurrenceID"
+        }
+      ],
+      "scope": "物种|标本|鸟类|动物|植物|生物|GBIF|occurrence|生态|水鸟|珊瑚|鱼类",
+      "avoid": "仅用OBIS|只用OBIS|环境DNA浓度|个体密度|保护等级",
+      "recall": "geo-occ"
+    },
+    {
+      "topics": [
+        "tech-cited",
+        "tech-doi",
+        "bibliography",
+        "bibliographic-metadata"
+      ],
+      "source": "tech-cr",
+      "table": "Crossref · Works",
+      "join": "规范化 DOI",
+      "proof": "https://api.crossref.org/works/10.1038/nature12373",
+      "fields": [
+        {
+          "match": "被引次数|被引用次数|被引量|citation count|is-referenced-by-count",
+          "label": "被引",
+          "note": "Crossref 收到的引用链接数，保留取数日。不同平台覆盖范围有差异。",
+          "status": "schema",
+          "numeric": true,
+          "min": 0,
+          "code": "is-referenced-by-count"
+        },
+        {
+          "match": "参考文献数|(?<![a-z-])reference-count",
+          "label": "参考文献数",
+          "note": "由出版商提交的参考文献数量，方向与被引次数相反。",
+          "status": "schema",
+          "numeric": true,
+          "min": 0,
+          "code": "reference-count"
+        },
+        {
+          "match": "出版商|出版机构|publisher",
+          "label": "出版机构",
+          "note": "采用登记的出版商，注意历史名称。",
+          "status": "schema",
+          "code": "publisher"
+        },
+        {
+          "match": "在线发表日期|电子出版日期|在线出版日期|published-online",
+          "label": "在线出版日期",
+          "note": "保留登记的日期精度，不用印刷日期补齐。",
+          "status": "schema",
+          "code": "published-online.date-parts"
+        },
+        {
+          "match": "印刷出版日期|published-print",
+          "label": "印刷出版日期",
+          "note": "只取印刷版日期，保留年月日精度。",
+          "status": "schema",
+          "code": "published-print.date-parts"
+        },
+        {
+          "match": "论文题名|文章标题|作品标题|论文标题",
+          "label": "题名",
+          "note": "区分题名、译名与副标题。",
+          "status": "schema",
+          "code": "title"
+        }
+      ],
+      "scope": "crossref|doi|论文|学术|期刊|文献|出版|被引|参考文献",
+      "avoid": "仅用OpenAlex|只用OpenAlex|只用知网|限定知网|专利|排除自引|剔除自引|引文网络|分年被引|年内被引|三年被引|两年被引|固定窗口|自引率|仅用WoS|Scopus|PubMed",
+      "prefer": "Crossref",
+      "recall": "bibliographic-metadata"
+    },
+    {
+      "topics": [
+        "weather-site",
+        "geo-temp",
+        "geo-rain"
+      ],
+      "source": "geo-ghcn",
+      "table": "NOAA · GHCN-Daily",
+      "join": "站号 + 日期",
+      "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
+      "fields": [
+        {
+          "match": "雪深|积雪深度|SNWD",
+          "label": "雪深",
+          "note": "原始 .dly 以毫米为单位，先剔除缺失码和质量不合格的记录。各站要素覆盖不同。",
+          "status": "schema",
+          "numeric": true,
+          "missing": [
+            "-9999"
+          ],
+          "code": "SNWD"
+        },
+        {
+          "match": "降雪量|日降雪|SNOW",
+          "label": "降雪",
+          "note": "原始 .dly 以毫米为单位，先剔除缺失码和质量不合格的记录。各站要素覆盖不同。",
+          "status": "schema",
+          "numeric": true,
+          "missing": [
+            "-9999"
+          ],
+          "code": "SNOW"
+        },
+        {
+          "match": "日平均风速|平均风速|AWND",
+          "label": "平均风速",
+          "note": "原始 .dly 以0.1 米/秒为单位，先剔除缺失码和质量不合格的记录。各站要素覆盖不同。",
+          "status": "schema",
+          "numeric": true,
+          "missing": [
+            "-9999"
+          ],
+          "code": "AWND"
+        }
+      ],
+      "avoid": "再分析|ERA5|累计月|逐小时|日最大风速|阵风|气旋|台风|月平均",
+      "recall": "weather-site",
+      "recallScope": "气象|站点|气候|逐日|气温|GHCN|降雪|积雪|风速"
+    },
+    {
+      "topics": [
+        "met-object"
+      ],
+      "source": "hum-met",
+      "table": "大都会艺术博物馆 · Objects",
+      "join": "objectID",
+      "proof": "https://metmuseum.github.io/",
+      "fields": [
+        {
+          "match": "藏品编号|objectID|藏品标识",
+          "label": "藏品 ID",
+          "note": "接口主键与馆内编目号分开。",
+          "status": "schema",
+          "code": "objectID"
+        },
+        {
+          "match": "馆藏号|accessionNumber|馆内编号",
+          "label": "馆内编号",
+          "note": "按文本保存完整编号。",
+          "status": "schema",
+          "code": "accessionNumber"
+        },
+        {
+          "match": "藏品名称|作品名称|馆藏名称",
+          "label": "作品名称",
+          "note": "同名作品按 objectID 去重。",
+          "status": "schema",
+          "code": "title"
+        },
+        {
+          "match": "艺术家姓名|artistDisplayName|作者显示名|创作者姓名",
+          "label": "作者显示名",
+          "note": "合作作品须查参与者记录。",
+          "status": "schema",
+          "code": "artistDisplayName"
+        },
+        {
+          "match": "艺术家国籍|artistNationality|作者国籍|创作者国籍",
+          "label": "作者国籍",
+          "note": "按原记录保留，不能用出生地回填。",
+          "status": "schema",
+          "code": "artistNationality"
+        }
+      ],
+      "scope": "大都会|Met Museum|The Met|Metropolitan Museum|Met Collection|objectID|accessionNumber|artistNationality",
+      "avoid": "MoMA|纽约现代艺术博物馆",
+      "recall": "met-object"
+    }
+  ],
+  "terms": {
+    "BMXBMI": {
+      "match": "体质指数|体重指数|身体质量指数|BMI",
+      "note": "体测表的 BMI（kg/m²）。 合并后再核对两列同时非缺失及抽样权重。",
+      "avoid": "多次平均|平均血压",
+      "topic": "nhanes-body"
+    },
+    "BPXOSY1": {
+      "match": "BPXOSY1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)收缩压|(?:首次|第一次)收缩压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)|(?:首次|第一次)收缩压.{0,16}(?:振荡|示波|电子|oscillometric|欧姆龙)|(?:振荡).{0,20}(?:首次|第一次)收缩压",
+      "note": "电子示波法第 1 次收缩压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
+      "avoid": "多次平均|平均血压|听诊法|均值|平均|第二次|第三次|第2次|第3次",
+      "topic": "nhanes-bp"
+    },
+    "BPXSY1": {
+      "match": "首次收缩压|第一次收缩压|BPXSY1",
+      "note": "听诊法。第 1 次收缩压（mmHg），不能当作多次读数的平均值。 合并后再核对两列同时非缺失及抽样权重。",
+      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙|均值|平均|第二次|第三次|第2次|第3次|振荡",
+      "topic": "nhanes-bp"
+    },
+    "BPXODI1": {
+      "match": "BPXODI1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)舒张压|(?:首次|第一次)舒张压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)|(?:首次|第一次)舒张压.{0,16}(?:振荡|示波|电子|oscillometric|欧姆龙)|(?:振荡).{0,20}(?:首次|第一次)舒张压",
+      "note": "电子示波法第 1 次舒张压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
+      "avoid": "多次平均|平均血压|听诊法|均值|平均|第二次|第三次|第2次|第3次",
+      "topic": "nhanes-bp"
+    },
+    "BPXDI1": {
+      "match": "首次舒张压|第一次舒张压|BPXDI1",
+      "note": "听诊法。第 1 次舒张压（mmHg）。 合并后再核对两列同时非缺失及抽样权重。",
+      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙|均值|平均|第二次|第三次|第2次|第3次|振荡",
+      "topic": "nhanes-bp"
+    },
+    "RIDAGEYR": {
+      "match": "RIDAGEYR|年龄|\\bage\\b",
+      "note": "筛查年龄（岁）。80 岁及以上合并编码，不能推断确切年龄。",
+      "topic": "nhanes-demo",
+      "avoid": "确诊年龄|初次.{0,4}年龄|首次.{0,4}年龄|年龄别|年龄调整|户主|配偶|父母"
+    },
+    "RIAGENDR": {
+      "match": "RIAGENDR|性别|gender|sex",
+      "note": "按本期人口表编码分类，核对缺失值。",
+      "topic": "nhanes-demo",
+      "avoid": "确诊年龄|初次.{0,4}年龄|首次.{0,4}年龄|年龄别|年龄调整|户主|配偶|父母"
+    },
+    "RIDRETH3": {
+      "match": "RIDRETH3|种族|族裔|race_eth",
+      "note": "按本期族裔分组编码，保留亚裔分组。",
+      "topic": "nhanes-demo",
+      "avoid": "确诊年龄|初次.{0,4}年龄|首次.{0,4}年龄|年龄别|年龄调整|户主|配偶|父母"
+    },
+    "INDFMPIR": {
+      "match": "INDFMPIR|收入贫困比|贫困收入比|家庭收入与贫困线|贫困收入率",
+      "note": "家庭收入相对贫困线之比。5 及以上合并编码。",
+      "topic": "nhanes-demo"
+    },
+    "WTMEC2YR": {
+      "match": "WTMEC2YR|体检权重|MEC权重",
+      "note": "两年期体检样本权重。使用特殊子样本时另核权重。",
+      "topic": "nhanes-demo"
+    },
+    "SDMVPSU": {
+      "match": "SDMVPSU|抽样单元|伪PSU",
+      "note": "公开文件中的抽样单元编码，需配合分层和权重。",
+      "topic": "nhanes-demo"
+    },
+    "SDMVSTRA": {
+      "match": "SDMVSTRA|抽样分层|分层编码",
+      "note": "公开文件中的抽样分层编码，需配合抽样单元和权重。",
+      "topic": "nhanes-demo"
+    },
+    "BPQ050A": {
+      "topic": "nhanes-questionnaire",
+      "match": "降压药|高血压用药|降压治疗|服药控制血压|高血压药|降压服药|降血压药物|blood pressure medication|antihypertensive",
+      "note": "当前服用处方降压药，1 是、2 否。本期先问是否获处方建议。未被提问者不能直接计为未服药。",
+      "avoid": "建议|遵医嘱程度|依从|剂量|种类|年轻时|频次|过去一年|曾经|服药天数"
+    },
+    "BPQ150": {
+      "topic": "nhanes-questionnaire",
+      "match": "降压药|高血压用药|降压治疗|服药控制血压|高血压药|降压服药|降血压药物|blood pressure medication|antihypertensive",
+      "note": "当前服用处方降压药，1 是、2 否。本期改用 BPQ150，问卷跳题路径有变。跨期需先统一适用人群。",
+      "avoid": "建议|遵医嘱程度|依从|剂量|种类|年轻时|频次|过去一年|曾经|服药天数"
+    },
+    "BPQ020": {
+      "topic": "nhanes-questionnaire",
+      "match": "高血压诊断|确诊高血压|被告知.{0,5}高血压",
+      "note": "曾被告知有高血压，按自报诊断史解释。",
+      "avoid": "测量|临床判定|确诊年龄"
+    },
+    "BPQ080": {
+      "topic": "nhanes-questionnaire",
+      "match": "高胆固醇诊断|被告知.{0,6}高胆固醇",
+      "note": "曾被告知胆固醇高。"
+    },
+    "DIQ010": {
+      "topic": "nhanes-questionnaire",
+      "match": "糖尿病诊断|确诊糖尿病|被告知.{0,5}糖尿病|医生.{0,5}诊断.{0,3}糖尿病",
+      "note": "自报诊断，单列临界状态，不与否合并。",
+      "avoid": "确诊年龄|诊断年龄|血糖浓度"
+    },
+    "DIQ050": {
+      "topic": "nhanes-questionnaire",
+      "match": "使用胰岛素|注射胰岛素",
+      "note": "当前使用胰岛素。",
+      "avoid": "剂量|开始使用|注射次数"
+    },
+    "DIQ070": {
+      "topic": "nhanes-questionnaire",
+      "match": "口服降糖药|服用降糖药",
+      "note": "当前服用降血糖药片。",
+      "avoid": "剂量|种类"
+    },
+    "SMQ020": {
+      "topic": "nhanes-questionnaire",
+      "match": "(?:一生|累计|曾).{0,10}(?:100|一百).{0,5}(?:支|根)",
+      "note": "一生中至少吸过 100 支卷烟。"
+    },
+    "SMQ040": {
+      "topic": "nhanes-questionnaire",
+      "match": "吸烟状况|吸烟状态|目前吸烟|当前吸烟|吸烟频率|smoking status",
+      "note": "当前吸烟频率。先核对终生吸烟量的跳题条件。",
+      "avoid": "电子烟|二手烟|过去|支数|每天几支"
+    },
+    "BMXHT": {
+      "topic": "nhanes-body",
+      "match": "身高",
+      "note": "站立身高，厘米。",
+      "avoid": "自报|出生|身高别|增量|体质指数|体重指数|BMI"
+    },
+    "BMXWT": {
+      "topic": "nhanes-body",
+      "match": "体重(?!指数)",
+      "note": "体重，千克。",
+      "avoid": "自报|出生|身高别|增量|体质指数|体重指数|BMI"
+    },
+    "BMXWAIST": {
+      "topic": "nhanes-body",
+      "match": "腰围",
+      "note": "腰围，厘米。",
+      "avoid": "自报|出生|身高别|增量|体质指数|体重指数|BMI"
+    },
+    "BMXHIP": {
+      "topic": "nhanes-body",
+      "match": "臀围",
+      "note": "臀围，厘米。",
+      "avoid": "自报|出生|身高别|增量|体质指数|体重指数|BMI"
+    },
+    "BMXARMC": {
+      "topic": "nhanes-body",
+      "match": "上臂围",
+      "note": "上臂围，厘米。",
+      "avoid": "自报|出生|身高别|增量|体质指数|体重指数|BMI"
+    },
+    "DMDEDUC2": {
+      "topic": "nhanes-demo",
+      "match": "受教育程度|最高学历|教育水平",
+      "note": "20 岁及以上受访者的教育程度。",
+      "avoid": "家庭户主|未成年|儿童|学生|受教育年数"
+    },
+    "DMDHHSIZ": {
+      "topic": "nhanes-demo",
+      "match": "家庭人数|家庭规模",
+      "note": "家庭人数，注意最高分组。",
+      "avoid": "家庭户主|未成年|儿童|学生|受教育年数"
+    },
+    "WTINT2YR": {
+      "topic": "nhanes-demo",
+      "match": "访谈权重|访谈抽样权重",
+      "note": "访谈权重。使用体检或子样本数据时按相应调查指南选权重。",
+      "avoid": "家庭户主|未成年|儿童|学生|受教育年数"
+    }
+  }
+}

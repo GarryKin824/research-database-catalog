@@ -38,9 +38,11 @@
 
 匹配时优先看每个变量怎么测、用什么原始列，再核对地区、时期、人群与访问要求。模型可以补充候选库名。目录外的建议只保留文字线索，来源和权限仍待核实。切换到其他库时，原库的列名不会跟着迁移。
 
-点开变量下面的字段名可以查看原表、匹配键、覆盖范围和依据。标为「已核字段」表示已在代码本中找到定义。「需计算」说明要用哪些列。「仅作代理」表示测量对象或时间粒度有差异。只有按原表统计过的列才显示覆盖数。样本数、每列有值的行数和各列共同有效的行数分别计算。尚未核对的库会保留待核实提示。
+点开变量下的依据，可以看到原表、原始列、匹配键和覆盖范围。「已核字段」表示列名或定义有依据。「已定位资料」与「需从原文提取」用于只有原始材料的情况。多个输入只找到一部分时，展开「仍缺依据」查看缺项。计量方式互斥时，先选定口径。切换数据库后，字段、样本和出处一起切换。
 
-在研究结果点「核对我的表」，选择本机 CSV 或 TSV 文件，核对列名和缺失数。可手动改选列，查看所选列同时非空的行数。表格、列名和匹配结果留在当前弹窗。特殊缺失码和单位需按来源的代码本复查。
+在研究结果点「核对我的表」，选择 CSV 或 TSV。已知列按该库的代码本排除特殊缺失码和异常值，其他列与手动改选的列只查非空。表格、列名和计数留在弹窗中。原生插件可在本机用 `study.py 方案.json --sample 样本.csv` 完成相同检查。
+
+已核对的调查表会分别显示单列有效数和按同一受访者合并后的共同有效数。[字段与样本说明](.agents/skills/research-database-catalog/references/field-checks.md)记录适用的调查期和计算口径。公开接口的抽查只描述当时返回的样本。用自己的研究条件重新取数后，再确定可分析人数或行数。
 
 ## 网页使用自己的模型
 
@@ -109,10 +111,10 @@ python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门�
 
 `python tests/field_evidence.py` 与 `node web/tests/evidence.cjs` 验证错误推荐、年份限制和表内核对。生成免安装版后在 `campus` 下运行 `go test ./...`。在项目根目录运行 `node web/tests/signaling.mjs` 检验一次性配对，`node web/tests/phone.cjs` 用两个浏览器会话验证直连。
 
-运行 `node web/tests/sourcing.cjs` 对照真实浏览器页面与 MCP 的候选顺序、字段依据、公开筛选、自采和跨端接续。`tests/sourcing.json` 使用独立构造的跨学科样例。运行 `python tests/field_evidence.py` 检查时空范围和已核字段。
+运行 `node web/tests/sourcing.cjs` 对照真实浏览器页面与 MCP 的候选顺序、字段依据、公开筛选、自采和跨端接续。`tests/sourcing.json` 使用独立构造的跨学科样例。运行 `python tests/availability.py` 和 `node web/tests/availability.cjs` 检查跨期错码、换库、联合样本数、异常值与移动端交互。两个浏览器对照脚本都接受打包后的 `mcp_server.py` 路径及可选的网页 URL。
 
 运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。运行 `node web/tests/models.cjs` 验证多模型管理、档位和旧版连接升级，运行 `node web/tests/conversation.cjs` 验证连续追问、版本切换及失败恢复。运行 `node web/tests/plan.cjs` 验证变量角色、选库、合并、导出和手机布局。模型测试使用模拟响应，无需真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 
-从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.6.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
+从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.7.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
 
 程序代码按 MIT 许可分发。数据及引用规则见[取数指南](.agents/skills/research-database-catalog/references/data-model.md)。

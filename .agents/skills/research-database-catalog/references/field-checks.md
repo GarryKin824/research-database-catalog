@@ -5,6 +5,10 @@
 | 状态 | 依据与操作 |
 |---|---|
 | schema | 字段定义可核对。实际样本中的缺失情况仍需检查 |
+| documented | 定位到相应资料或指标。原始列名、授权与目标时段需另核 |
+| extract | 按原文或影像提取并编码，记录页面与复核规则 |
+| choose | 存在多种定义或调查期。选定后再取数 |
+| incomplete | 已知资料无法证实全部输入。查看 `parts` 中的缺项，另找来源或调整设计 |
 | derived | 从原列计算或按设计生成。按给定方法处理单位和匹配键 |
 | observed | 所示范围内存在记录。确认分母、时间粒度和筛选条件 |
 | partial | 有缺失或时间范围不完整。按实际期间及缺失情况调整 |
@@ -14,6 +18,11 @@
 | unchecked | 只有候选来源，尚未取得足够的列级证据 |
 
 ## 读数
+
+- 第一来源的证据在 `routes[].field_check`。备选来源有独立证据时放在对应的 `candidates[].field_check`。`parts` 列出各输入、依据和提取方法。`unresolved` 表示该输入尚未核实。`warning` 指出应先处理的口径冲突。`probe` 只代表标明日期和范围的抽样结果。
+- 同一时期的 [NHANES 问卷与体检数据](https://wwwn.cdc.gov/nchs/nhanes/) 通过 SEQN 匹配。`joint_coverage` 汇总选中列都有效的人数，`total` 为人口表相应年龄范围的总人数。支持全体、满 18、20 或 65 岁。没有对应分组时按全体展示。只统计已编入共同覆盖表的组合，未加权，未套用其他入组条件。特殊缺失码按列处理，跳题不按“否”计。例如 [2017–2018 年 BPQ050A](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPQ_J.htm) 与 [2021–2023 年 BPQ150](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BPQ_L.htm) 需要分别核对提问路径。
+- 在提供 `sample` 时，只传有权共享的公开列。`columns` 是列名数组，可附 `rows`，最多 200 行、100 列，单元格用字符串表示。`sample_check` 报告匹配项、共同非空与共同通过检查的行数。列名比较忽略大小写和宽度。空值、已知缺失码、异常格式按此顺序互斥计数。未匹配变量不参与分母，只有表头时不推算可用行数。私有表在本机用 `--sample` 核对，限 8 MB、300 列、10 万行和 180 万个单元格。
+- [来源与字段](../assets/source_profiles.json)记录资料位置，例如[报纸影像](https://library.xmu.edu.cn/info/5231/13544462.htm)和[民事裁判文书样式](https://www.court.gov.cn/susongyangshi/xiangqing/471.html)。样式可提示摘录位置，不能证明每份资料都含所需项目。
 
 - 世界银行指标按经济体和年份统计非空值。`joint_years` 仅包含输入经济体和原始指标都有效的年份。计算年差要求连续两年有值，首年不补零。
 - [OECD PISA 2022 学生代码本](https://webfs.oecd.org/pisa2022/CY08MSP_CODEBOOK_27thJune24.xlsx) 的 `CY08MSP_STU_QQQ` 表列出字段与 CNT 频数。人数按代码本计，不等于回归有效样本。按当期代码本核对特殊缺失值和参与经济体编码。
@@ -59,4 +68,15 @@ FROM ps WHERE default_flag=1
 
 ```sh
 python scripts/prepare_coverage.py --ps ps.csv --composite pscomppars.csv --works Artworks.csv --artists Artists.csv --date YYYY-MM-DD --market .
+```
+
+## 重建样本摘要
+
+仓库根目录的 `scripts/prepare_survey.py` 用 pandas 和 lxml 从 CDC 同名 XPT 与 HTML 代码本计算汇总。准备 2017–2018 年的 DEMO、BMX、BPQ、BPXO、BPX、DIQ、SMQ（后缀 J）以及 2021–2023 年的 DEMO、BMX、BPQ、BPXO、DIQ、SMQ（后缀 L）。每列有效数须与代码本逐项相符。输出只有列定义与汇总计数。
+
+`scripts/prepare_probes.py` 读取公开样本，传入 `--fetch` 时按脚本中的固定地址刷新响应。用实际抽查日期替换 YYYY-MM-DD。抽查链接和计数见[公开样本](../assets/public_probes.json)。
+
+```sh
+python scripts/prepare_survey.py PATH_TO_CDC_FILES
+python scripts/prepare_probes.py PATH_TO_PUBLIC_SAMPLES --date YYYY-MM-DD --fetch
 ```

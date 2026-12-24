@@ -291,6 +291,16 @@
     "tech-cod": [
       "COD",
       "Crystallography Open Database"
+    ],
+    "13544462": [
+      "中国近代文献资源全库",
+      "中国近代报纸资源总库",
+      "中国近代文献资源全库（全国报刊索引）"
+    ],
+    "13544122": [
+      "申报数据库",
+      "爱如生申报",
+      "申报（爱如生）"
     ]
   },
   "extensions": {
@@ -502,7 +512,25 @@
       "晶体空间群",
       "space group",
       "晶胞体积",
-      "晶体对称性"
+      "晶体对称性",
+      "空间群号",
+      "空间群符号",
+      "晶体来源",
+      "结构来源",
+      "结构出处",
+      "结构条目",
+      "晶体结构来源",
+      "晶体所属晶系",
+      "crystal system",
+      "crystal_system",
+      "symmetry.number",
+      "symmetry.symbol",
+      "symmetry.crystal_system",
+      "_space_group_IT_number",
+      "_symmetry_Int_Tables_number",
+      "_space_group_name_H-M_alt",
+      "_space_group_crystal_system",
+      "database_IDs"
     ],
     "tech-gap": [
       "带隙能量",
@@ -565,7 +593,11 @@
       "被引用次数",
       "citation counts",
       "citation_count",
-      "citations"
+      "citations",
+      "is-referenced-by-count",
+      "参考文献数",
+      "文后参考文献数",
+      "reference-count"
     ],
     "tech-affil": [
       "机构数量",
@@ -634,7 +666,9 @@
       "日最高气温",
       "TMAX",
       "TMIN",
-      "air temperature"
+      "air temperature",
+      "日最低温度",
+      "日最高温度"
     ],
     "geo-rain": [
       "雨量站",
@@ -642,7 +676,8 @@
       "湿日数",
       "降水日数",
       "rain days",
-      "daily precipitation"
+      "daily precipitation",
+      "逐日降水量"
     ],
     "geo-sal": [
       "盐度剖面",
@@ -674,7 +709,34 @@
       "occurrenceID",
       "记录地点",
       "物种数量",
-      "分类群数量"
+      "分类群数量",
+      "科学名称",
+      "物种学名",
+      "出现点坐标",
+      "采集经纬度",
+      "标本经纬度",
+      "观测坐标",
+      "采集坐标",
+      "采集日期",
+      "出现日期",
+      "采集时间",
+      "记录类型",
+      "记录依据",
+      "坐标不确定性",
+      "坐标精度",
+      "物种编号",
+      "物种标识",
+      "scientificName",
+      "decimalLatitude",
+      "decimalLongitude",
+      "basisOfRecord",
+      "eventDate",
+      "coordinateUncertaintyInMeters",
+      "speciesKey",
+      "出现记录编号",
+      "地理坐标",
+      "物种纬度",
+      "物种经度"
     ],
     "geo-admin": [
       "行政边界",
@@ -737,7 +799,14 @@
         "隐含概率",
         "FedWatch",
         "fed funds futures",
-        "rate cut probability"
+        "rate cut probability",
+        "目标区间概率",
+        "会议概率",
+        "加息可能性",
+        "降息可能性",
+        "调息概率",
+        "rate hike probability",
+        "target rate probability"
       ],
       "sources": [
         "cme-fedwatch",
@@ -974,7 +1043,15 @@
         "申万三级",
         "申万分类",
         "行业标签",
-        "SW一级"
+        "SW一级",
+        "行业指数",
+        "行业指数收盘价",
+        "申万行业指数",
+        "行业指数代码",
+        "行业收盘点位",
+        "SW行业",
+        "分类生效日",
+        "行业变更"
       ],
       "sources": [
         "16043725",
@@ -1082,7 +1159,13 @@
         "USD/CNY",
         "USDCNY",
         "USD CNY",
-        "在岸人民币"
+        "在岸人民币",
+        "美元人民币收盘价",
+        "人民币即期",
+        "在岸汇率",
+        "美元兑人民币收盘价",
+        "人民币对美元",
+        "人民币中间价"
       ],
       "sources": [
         "cn-fx",
@@ -1201,7 +1284,17 @@
         "objectEndDate",
         "objectID",
         "medium",
-        "department"
+        "department",
+        "藏品名称",
+        "作品名称",
+        "创作日期",
+        "艺术家姓名",
+        "艺术家国籍",
+        "馆藏号",
+        "accessionNumber",
+        "artistDisplayName",
+        "artistNationality",
+        "objectDate"
       ],
       "sources": [
         "hum-met"
@@ -1220,14 +1313,22 @@
         "身体质量指数",
         "BMI",
         "BMXBMI",
-        "体质质量指数"
+        "体质质量指数",
+        "站立身高",
+        "身高",
+        "体重",
+        "腰围",
+        "臀围",
+        "上臂围",
+        "体测身高",
+        "体测体重"
       ],
       "sources": [
         "us-nhanes"
       ],
       "metric": "体重（kg）除以身高（m）的平方",
       "hint": "核对调查期与体测权重，按 SEQN 连接。",
-      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民"
+      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民|NHANES|美国健康与营养调查|美国国家健康与营养调查|(?:BMX|DEMO|BPXO?|BPQ|SMQ|DIQ)_[JL]"
     },
     {
       "id": "nhanes-bp",
@@ -1244,14 +1345,19 @@
         "diastolic",
         "BPXOSY1",
         "BPXODI1",
-        "BPXO_J"
+        "BPXO_J",
+        "收缩压均值",
+        "舒张压均值",
+        "收缩压平均值",
+        "袖带",
+        "静息脉搏"
       ],
       "sources": [
         "us-nhanes"
       ],
       "metric": "按测量次序取血压读数（mmHg）",
       "hint": "区分首次测量与多次读数均值，按调查期核查设备和方法。",
-      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民"
+      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民|NHANES|美国健康与营养调查|美国国家健康与营养调查|(?:BMX|DEMO|BPXO?|BPQ|SMQ|DIQ)_[JL]"
     },
     {
       "id": "ageing",
@@ -1339,17 +1445,36 @@
         "报纸日期",
         "广告版面",
         "版内序号",
-        "广告版位"
+        "广告版位",
+        "报刊名称",
+        "刊载日期",
+        "出版时间",
+        "报纸版号",
+        "原版影像",
+        "版面坐标",
+        "广告尺寸",
+        "图文比例",
+        "广告价目",
+        "版面容量",
+        "新闻版面",
+        "刊登日期",
+        "报纸影像",
+        "头版",
+        "报头",
+        "版框",
+        "原报",
+        "报刊图像"
       ],
       "sources": [
         "14697245",
+        "13544462",
         "13544532",
         "13544122",
         "13544112"
       ],
       "metric": "报纸名称、日期、版次和影像",
       "hint": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
-      "scope": "近代|民国|晚清|历史报刊|近现代|申报|报刊广告|报纸广告",
+      "scope": "近代|民国|晚清|历史报刊|近现代|申报|报刊广告|报纸广告|原报|老报纸|报刊影像|近代文献|大公报|历史报纸|报纸版面|报纸影像|旧报刊|报刊史",
       "supersedes": [
         "hum-papers"
       ],
@@ -1357,7 +1482,8 @@
         "14697245": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
         "13544532": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
         "13544122": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
-        "13544112": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。"
+        "13544112": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
+        "13544462": "按报纸和出版日期检索广告、图片或正文，逐期确认版面。"
       }
     },
     {
@@ -1382,7 +1508,30 @@
         "案件数量",
         "案由类别",
         "裁判结果",
-        "诉讼标的额"
+        "诉讼标的额",
+        "立案时间",
+        "结案日期",
+        "判决主文",
+        "裁判主文",
+        "案件受理费",
+        "审限",
+        "请求金额",
+        "审理法院",
+        "适用程序",
+        "审理程序",
+        "案由分类",
+        "当事人人数",
+        "审理周期",
+        "审理时长",
+        "原告人数",
+        "被告人数",
+        "诉请金额",
+        "受理日期",
+        "受理法院",
+        "裁判法院",
+        "诉请总额",
+        "执行标的额",
+        "判赔额"
       ],
       "sources": [
         "rd-wenshu",
@@ -1534,7 +1683,17 @@
         "观测台站",
         "气象站代码",
         "台站号",
-        "站点海拔"
+        "站点海拔",
+        "降雪量",
+        "雪深",
+        "积雪深度",
+        "日降雪量",
+        "平均风速",
+        "日平均风速",
+        "降雪深度",
+        "AWND",
+        "SNOW",
+        "SNWD"
       ],
       "sources": [
         "geo-ghcn",
@@ -1542,7 +1701,8 @@
       ],
       "metric": "气象站号、日期、位置",
       "hint": "核对迁站和观测时制。",
-      "scope": "气温|降水|风速|气象|GHCN"
+      "scope": "气象|天气|降雪|积雪|站点|气候|气温|GHCN|AWND|SNOW|SNWD|日平均风速",
+      "avoid": "海表|海面|轨道|再分析|ERA5|月平均|小时|台风|气旋"
     },
     {
       "id": "ocean-track",
@@ -1704,13 +1864,22 @@
         "SDMVSTRA",
         "抽样分层",
         "分层编码",
-        "DEMO_J"
+        "DEMO_J",
+        "受教育程度",
+        "最高学历",
+        "受访者年龄",
+        "家庭人数",
+        "家庭规模",
+        "教育水平",
+        "体检日期",
+        "访谈权重",
+        "访谈抽样权重"
       ],
       "sources": [
         "us-nhanes"
       ],
       "metric": "用受访者编号对齐同一周期的人口信息与测量数据",
-      "scope": "NHANES|美国国家健康与营养调查|DEMO_J",
+      "scope": "NHANES|美国国家健康与营养调查|DEMO_J|NHANES|美国健康与营养调查|美国国家健康与营养调查|(?:BMX|DEMO|BPXO?|BPQ|SMQ|DIQ)_[JL]",
       "hint": "按 SEQN 合并同一调查期，核对样本范围与权重。"
     },
     {
@@ -1773,7 +1942,22 @@
         "合作者数量",
         "primary_location",
         "primary_topic",
-        "authorships"
+        "authorships",
+        "刊名",
+        "出版商",
+        "出版机构",
+        "论文出版年",
+        "期刊篇名",
+        "电子出版日期",
+        "在线发表日期",
+        "在线出版日期",
+        "印刷出版日期",
+        "published-online",
+        "published-print",
+        "出版年份",
+        "论文出版年份",
+        "论文题名",
+        "作品标题"
       ],
       "sources": [
         "tech-oa",
@@ -1784,6 +1968,85 @@
       "scope": "学术|论文|文章|文献|题录|期刊|OpenAlex|Scopus|Crossref|DOI|WoS|科学出版|研究成果",
       "avoid": "学科专业排名|招生专业|作者性别|艺术家|小说作者",
       "hint": "按 DOI 或作品标识去重，再核对期刊、主题分类和署名人数。"
+    },
+    {
+      "id": "fx-parity",
+      "label": "人民币汇率中间价",
+      "subject": "经济金融",
+      "words": [
+        "美元中间价",
+        "汇率中间价",
+        "人民币中间价",
+        "美元兑人民币中间价",
+        "美元对人民币中间价",
+        "人民币对美元中间价",
+        "中间价"
+      ],
+      "sources": [
+        "cn-fx",
+        "16044525",
+        "16043725"
+      ],
+      "metric": "每美元折合人民币的中间价",
+      "hint": "核对报价方向和公布时点。",
+      "scope": "CNY|人民币|美元兑人民币|美元中间价|CFETS|中国外汇交易中心",
+      "avoid": "离岸|纽约午间|欧元|日元|CNH|不使用中间价|不要中间价|排除中间价"
+    },
+    {
+      "id": "nhanes-questionnaire",
+      "label": "健康问卷",
+      "subject": "健康与人口",
+      "words": [
+        "降压药",
+        "高血压用药",
+        "降压治疗",
+        "服药控制血压",
+        "高血压药",
+        "降压服药",
+        "降血压药物",
+        "高血压诊断",
+        "确诊高血压",
+        "高胆固醇诊断",
+        "糖尿病诊断",
+        "确诊糖尿病",
+        "降糖药",
+        "使用胰岛素",
+        "注射胰岛素",
+        "吸烟状况",
+        "吸烟状态",
+        "目前吸烟",
+        "当前吸烟",
+        "吸烟频率",
+        "曾吸烟",
+        "吸烟史",
+        "吸烟天数",
+        "吸烟量",
+        "降脂药",
+        "cholesterol medication",
+        "blood pressure medication",
+        "antihypertensive",
+        "smoking status"
+      ],
+      "sources": [
+        "us-nhanes"
+      ],
+      "metric": "分清诊断史、处方建议与正在使用的药物",
+      "hint": "按调查期和受访者编号关联问卷与体检表。核对跳题、拒答和适用年龄。",
+      "scope": "NHANES|美国国家健康与营养调查|美国健康与营养调查|(?:BPQ|DIQ|SMQ)_[JL]"
+    },
+    {
+      "id": "nhanes-column",
+      "label": "调查原始列",
+      "subject": "健康与人口",
+      "words": [
+        "NHANES原始列"
+      ],
+      "sources": [
+        "us-nhanes"
+      ],
+      "metric": "以指定调查期为准",
+      "hint": "按调查期和受访者编号关联问卷与体检表。核对跳题、拒答和适用年龄。",
+      "scope": "NHANES|美国国家健康与营养调查|美国健康与营养调查|(?:BPQ|DIQ|SMQ)_[JL]"
     }
   ],
   "schemas": [
@@ -1797,7 +2060,8 @@
       "code": "Idxtrd05",
       "join": "Indexcd + Idxtrd01",
       "note": "收盘点位。按代码和交易日排序，价格收益由相邻收盘值计算。核对缺市日、复权及分红口径。",
-      "avoid": "总回报|含红利|全收益|股息再投资|分钟|开盘|日内|周收盘|月收盘"
+      "avoid": "总回报|含红利|全收益|股息再投资|分钟|开盘|日内|周收盘|月收盘|申万|行业指数|板块指数|加权指数编制|行业分组",
+      "numeric": true
     },
     {
       "topics": [
@@ -1810,8 +2074,9 @@
       "join": "观察日期",
       "note": "10 年期固定期限名义收益率（%），变动 1 个百分点为 100 个基点。若要求指定时点的收盘报价，只能用作代理。",
       "proof": "https://fred.stlouisfed.org/series/DGS10",
-      "avoid": "逐笔|日内|分钟|实时|指定收盘",
-      "proxy": "收盘|闭市"
+      "avoid": "逐笔|日内|分钟|实时|指定收盘|实际利率|通胀保值|利差",
+      "proxy": "收盘|闭市",
+      "numeric": true
     },
     {
       "topics": [
@@ -1823,87 +2088,8 @@
       "code": "DEXCHUS",
       "join": "观察日期",
       "note": "纽约午间人民币买入价，单位为元/美元。",
-      "proof": "https://fred.stlouisfed.org/series/DEXCHUS"
-    },
-    {
-      "topics": [
-        "nhanes-body"
-      ],
-      "source": "us-nhanes",
-      "match": "体质指数|体重指数|身体质量指数|BMI",
-      "table": "NHANES 2017–2018 · BMX_J",
-      "code": "BMXBMI",
-      "join": "SEQN",
-      "note": "体测表的 BMI（kg/m²）。 合并后再核对两列同时非缺失及抽样权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BMX_J.htm",
-      "scope": "2017|2018|BMX_J",
-      "start": 2017,
-      "end": 2018,
-      "avoid": "多次平均|平均血压"
-    },
-    {
-      "topics": [
-        "nhanes-bp"
-      ],
-      "source": "us-nhanes",
-      "match": "BPXOSY1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)收缩压|(?:首次|第一次)收缩压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)",
-      "table": "NHANES 2017–2018 · BPXO_J",
-      "code": "BPXOSY1",
-      "join": "SEQN",
-      "note": "电子示波法第 1 次收缩压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPXO_J.htm",
-      "scope": "2017|2018|BPXO_J",
-      "start": 2017,
-      "end": 2018,
-      "avoid": "多次平均|平均血压|听诊法"
-    },
-    {
-      "topics": [
-        "nhanes-bp"
-      ],
-      "source": "us-nhanes",
-      "match": "首次收缩压|第一次收缩压|BPXSY1",
-      "table": "NHANES 2017–2018 · BPX_J",
-      "code": "BPXSY1",
-      "join": "SEQN",
-      "note": "听诊法。第 1 次收缩压（mmHg），不能当作多次读数的平均值。 合并后再核对两列同时非缺失及抽样权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm",
-      "scope": "2017|2018|BPX_J",
-      "start": 2017,
-      "end": 2018,
-      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙"
-    },
-    {
-      "topics": [
-        "nhanes-bp"
-      ],
-      "source": "us-nhanes",
-      "match": "BPXODI1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)舒张压|(?:首次|第一次)舒张压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)",
-      "table": "NHANES 2017–2018 · BPXO_J",
-      "code": "BPXODI1",
-      "join": "SEQN",
-      "note": "电子示波法第 1 次舒张压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPXO_J.htm",
-      "scope": "2017|2018|BPXO_J",
-      "start": 2017,
-      "end": 2018,
-      "avoid": "多次平均|平均血压|听诊法"
-    },
-    {
-      "topics": [
-        "nhanes-bp"
-      ],
-      "source": "us-nhanes",
-      "match": "首次舒张压|第一次舒张压|BPXDI1",
-      "table": "NHANES 2017–2018 · BPX_J",
-      "code": "BPXDI1",
-      "join": "SEQN",
-      "note": "听诊法。第 1 次舒张压（mmHg）。 合并后再核对两列同时非缺失及抽样权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm",
-      "scope": "2017|2018|BPX_J",
-      "start": 2017,
-      "end": 2018,
-      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙"
+      "proof": "https://fred.stlouisfed.org/series/DEXCHUS",
+      "numeric": true
     },
     {
       "topics": [
@@ -1916,7 +2102,8 @@
       "join": "material_id",
       "note": "计算带隙（eV）。结构不同的同分子式记录不要合并，核对计算方法。",
       "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/examples",
-      "avoid": "光学|实验|实测|光致|吸收边|测量值"
+      "avoid": "光学|实验|实测|光致|吸收边|测量值",
+      "numeric": true
     },
     {
       "topics": [
@@ -1966,7 +2153,8 @@
       "note": "累计被引次数随快照变化。记录查询日，固定窗口另算。",
       "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
       "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
-      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science|参考文献数|reference-count|is-referenced-by-count",
+      "numeric": true
     },
     {
       "topics": [
@@ -1995,7 +2183,8 @@
       "note": "采用记录中的出版年份。",
       "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
       "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
-      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science",
+      "numeric": true
     },
     {
       "topics": [
@@ -2023,7 +2212,11 @@
       "note": "日降水量以 0.1 mm 编码，核对质量与累计标志。 原始文件 -9999 为缺测。",
       "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
       "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
-      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品",
+      "numeric": true,
+      "missing": [
+        "-9999"
+      ]
     },
     {
       "topics": [
@@ -2037,7 +2230,11 @@
       "note": "日最高气温以 0.1 °C 编码。 原始文件 -9999 为缺测。",
       "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
       "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
-      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品",
+      "numeric": true,
+      "missing": [
+        "-9999"
+      ]
     },
     {
       "topics": [
@@ -2051,7 +2248,11 @@
       "note": "日最低气温以 0.1 °C 编码。 原始文件 -9999 为缺测。",
       "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
       "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
-      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品",
+      "numeric": true,
+      "missing": [
+        "-9999"
+      ]
     },
     {
       "topics": [
@@ -2079,112 +2280,8 @@
       "join": "SID + ISO_TIME",
       "note": "报告机构的最大持续风速，原单位为节。先核对机构和平均时长，转米/秒时乘 0.514444，不混合不同测风标准。",
       "proof": "https://www.ncei.noaa.gov/sites/default/files/2025-09/IBTrACS_v04r01_column_documentation.pdf",
-      "avoid": "日本气象厅|JMA|CMA|USA_WIND"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "RIDAGEYR|年龄|age",
-      "code": "RIDAGEYR",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "筛查年龄（岁）。80 岁及以上合并编码，不能推断确切年龄。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "RIAGENDR|性别|gender|sex",
-      "code": "RIAGENDR",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "按本期人口表编码分类，核对缺失值。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "RIDRETH3|种族|族裔|race_eth",
-      "code": "RIDRETH3",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "按本期族裔分组编码，保留亚裔分组。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "INDFMPIR|收入贫困比|贫困收入比|家庭收入与贫困线|贫困收入率",
-      "code": "INDFMPIR",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "家庭收入相对贫困线之比。5 及以上合并编码。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "WTMEC2YR|体检权重|MEC权重",
-      "code": "WTMEC2YR",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "两年期体检样本权重。使用特殊子样本时另核权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "SDMVPSU|抽样单元|伪PSU",
-      "code": "SDMVPSU",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "公开文件中的抽样单元编码，需配合分层和权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
-    },
-    {
-      "topics": [
-        "nhanes-demo"
-      ],
-      "source": "us-nhanes",
-      "match": "SDMVSTRA|抽样分层|分层编码",
-      "code": "SDMVSTRA",
-      "table": "NHANES 2017–2018 · DEMO_J",
-      "join": "SEQN",
-      "scope": "2017|2018|DEMO_J",
-      "start": 2017,
-      "end": 2018,
-      "note": "公开文件中的抽样分层编码，需配合抽样单元和权重。",
-      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+      "avoid": "日本气象厅|JMA|CMA|USA_WIND",
+      "numeric": true
     },
     {
       "topics": [
@@ -2197,33 +2294,8 @@
       "code": "sst",
       "join": "time + lat + lon",
       "note": "日尺度分析的海表温度（°C），网格 0.25°。检查陆地掩膜，按文件元数据解码。距平与前后差另算。",
-      "proof": "https://www.ncei.noaa.gov/thredds/ncss/grid/OisstBase/NetCDF/V2.1/AVHRR/202202/oisst-avhrr-v02r01.20220224.nc/dataset.html"
-    },
-    {
-      "topics": [
-        "material-structure"
-      ],
-      "source": "tech-mp",
-      "match": "材料(?:唯一)?标识|材料编号|材料ID|material_id|material_key|MP编号|mp-id",
-      "table": "Materials Project · Summary",
-      "code": "material_id",
-      "join": "material_id",
-      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
-      "note": "在同一版数据中按材料标识关联结构和属性。计算任务另按 task_id 区分。",
-      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
-    },
-    {
-      "topics": [
-        "material-structure"
-      ],
-      "source": "tech-mp",
-      "match": "化学式|组成|组分|原子分数|formula_pretty",
-      "table": "Materials Project · Summary",
-      "code": "formula_pretty",
-      "join": "material_id",
-      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
-      "note": "显示化学式用于核对组成。不同晶型可能同式，原子分数需按元素计量另算。",
-      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
+      "proof": "https://www.ncei.noaa.gov/thredds/ncss/grid/OisstBase/NetCDF/V2.1/AVHRR/202202/oisst-avhrr-v02r01.20220224.nc/dataset.html",
+      "numeric": true
     },
     {
       "topics": [
@@ -2234,7 +2306,7 @@
       "table": "Materials Project · Summary",
       "code": "origins",
       "join": "material_id",
-      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
+      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量|实验结构来源|结构出处",
       "note": "由具体属性的 origins 追溯 task_id，再查对应计算条目的 run_type。不能根据材料名称推断泛函。",
       "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
     },
@@ -2248,7 +2320,7 @@
       "code": "primary_location.source.issn_l",
       "join": "id 或 DOI",
       "note": "先检查来源类型为期刊，再取 ISSN-L。缺失值保留，用来源 ID 交叉核实。",
-      "avoid": "仅用WOS|知网|PubMed|Scopus|Crossref|Web of Science|中科院分区|JCR分区|仅按期刊学科",
+      "avoid": "仅用WOS|知网|PubMed|Scopus|Crossref|Web of Science|中科院分区|JCR分区|仅按期刊学科|ISSN-L以外",
       "proof": "https://help.openalex.org/data/works/attributes/"
     },
     {
@@ -2289,7 +2361,7 @@
   ],
   "guards": {
     "rd-policy": {
-      "avoid": "降息|加息|美联储|FOMC|政策方向|利率政策|货币政策|隐含概率"
+      "avoid": "降息|加息|美联储|FOMC|政策方向|利率政策|货币政策|隐含概率|控制季节|季节和政策|政策变化|政策控制|控制政策|诉讼请求"
     },
     "tech-corpus": {
       "avoid": "词频|词性|每百万词|总词数|搭配词"
@@ -2385,7 +2457,7 @@
       "avoid": "逐年|年度面板|省级|地级市|各省|各市|县级"
     },
     "tech-oa": {
-      "avoid": "自编问卷|个人睡眠时长|受访者自报"
+      "avoid": "自编问卷|个人睡眠时长|受访者自报|(?:仅|只)(?:用|使用|查|选择|采集自)\\s*(?:Crossref|知网|Web of Science|WoS|Scopus)"
     },
     "rd-cfps": {
       "avoid": "本校学生|本校大学生|厦大学生|我校学生|厦大本科生"
@@ -2400,7 +2472,7 @@
       "avoid": "GICS|申万|沪深|A股"
     },
     "us-nhanes": {
-      "avoid": "中国居民|我国居民|中国成人|中国人群|中国学生|中国老年"
+      "avoid": "中国居民|我国居民|中国成人|中国人群|中国学生|中国老年|非NHANES|不用NHANES|排除NHANES|不使用NHANES|仅用CHARLS|只用CHARLS"
     },
     "cn-csi": {
       "avoid": "个股日收益|个股收盘|股票代码|单只股票|个股回报"
@@ -2416,6 +2488,30 @@
     },
     "rd-case": {
       "avoid": "美国法院|外国法院|日本法院|德国法院|法国法院|英国法院|美国判决|欧盟法院"
+    },
+    "13543162": {
+      "avoid": "美国法院|外国法院|日本法院|德国法院|法国法院|英国法院|美国判决|欧盟法院"
+    },
+    "13544462": {
+      "avoid": "(?:英国|德国|法国|意大利|俄国|美国|日本|海外|外国|欧美)(?:历史|本土|近代|现代|近现代|旧|地方|当地|民间|国内|的)?(?:报刊|报纸|报业|报社|新闻纸|晨报|晚报|日报|旧报)"
+    },
+    "13544532": {
+      "avoid": "(?:英国|德国|法国|意大利|俄国|美国|日本|海外|外国|欧美)(?:历史|本土|近代|现代|近现代|旧|地方|当地|民间|国内|的)?(?:报刊|报纸|报业|报社|新闻纸|晨报|晚报|日报|旧报)"
+    },
+    "13544122": {
+      "avoid": "(?:英国|德国|法国|意大利|俄国|美国|日本|海外|外国|欧美)(?:历史|本土|近代|现代|近现代|旧|地方|当地|民间|国内|的)?(?:报刊|报纸|报业|报社|新闻纸|晨报|晚报|日报|旧报)|大公报|新闻报|厦门日报|民国日报"
+    },
+    "14697245": {
+      "avoid": "(?:英国|德国|法国|意大利|俄国|美国|日本|海外|外国|欧美)(?:历史|本土|近代|现代|近现代|旧|地方|当地|民间|国内|的)?(?:报刊|报纸|报业|报社|新闻纸|晨报|晚报|日报|旧报)|大公报|新闻报|申报|字林西报"
+    },
+    "13544112": {
+      "avoid": "(?:英国|德国|法国|意大利|俄国|美国|日本|海外|外国|欧美)(?:历史|本土|近代|现代|近现代|旧|地方|当地|民间|国内|的)?(?:报刊|报纸|报业|报社|新闻纸|晨报|晚报|日报|旧报)"
+    },
+    "tech-cr": {
+      "avoid": "(?:仅|只)(?:用|使用|查|选择|采集自)\\s*(?:OpenAlex|知网|Web of Science|WoS|Scopus)"
+    },
+    "geo-gbif": {
+      "avoid": "只用OBIS|仅用OBIS"
     }
   },
   "contextual": {
@@ -2476,7 +2572,9 @@
     "geo-sst",
     "geo-lst",
     "nhanes-demo",
-    "history-pages"
+    "history-pages",
+    "nhanes-questionnaire",
+    "nhanes-column"
   ],
   "derived": [
     {

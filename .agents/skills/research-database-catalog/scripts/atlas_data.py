@@ -52,6 +52,75 @@ def compact_source(r):
     return obj
 
 
+def add_profiles(routing, topics):
+    """Compile reviewed definitions once for the CLI, MCP and static browser build."""
+    book = json.loads(read(ASSETS/"source_profiles.json"))
+    routing["profiles"] = book["profiles"]
+    for profile in book["profiles"]:
+        if not profile["fields"] or not all(profile["source"] in topics[t]["sources"] for t in profile["topics"]):
+            raise ValueError("Invalid source profile "+profile["source"])
+        for row in [profile, *profile["fields"]]:
+            for name in ("proof", "url"):
+                if row.get(name):
+                    public_url(row[name])
+            for name in ("match", "requires", "scope", "avoid", "contextAvoid", "prefer", "proxy","conflict","recallScope"):
+                if row.get(name):
+                    re.compile(row[name])
+        if profile.get("recall"):
+            target=topics[profile["recall"]]
+            scope=profile.get("recallScope") or profile.get("scope") or target.get("scope")
+            if not scope or profile["recall"] not in profile["topics"]:
+                raise ValueError("Field retrieval needs a domain scope")
+            target.setdefault("signals",[]).append({"scope":scope, "avoid":profile.get("avoid",""),
+                "match":"|".join("(?:"+row["match"]+")" for row in profile["fields"] if row["status"]!="unresolved")})
+    # A survey wave owns its definitions and counts. Only indexed public columns
+    # may be looked up by ID. An unknown ID never becomes a URL or a header.
+    survey = json.loads(read(ASSETS/"survey_fields.json"))
+    codes = {code for wave in survey for table in wave["tables"] for code in table["fields"]}
+    if not set(book["terms"]).issubset(codes):
+        raise ValueError("Unrecognized survey column")
+    for rule in book["terms"].values():
+        for k in ("match", "avoid"):
+            if rule.get(k):
+                re.compile(rule[k])
+        topics[rule["topic"]].setdefault("signals",[]).append({"match":rule["match"],"avoid":rule.get("avoid","")})
+    for code in sorted(codes):
+        tid = book["terms"].get(code,{}).get("topic","nhanes-column")
+        topic = topics[tid]
+        if code not in topic["words"]:
+            topic["words"].append(code)
+    for topic in topics.values():
+        if topic["id"].startswith("nhanes-"):
+            topic["scope"] += r"|(?:^|[^a-z0-9_])(?:"+"|".join(sorted(codes))+r")(?![a-z0-9_])"
+            # SEQN is a join key, not evidence for a specific measurement.
+            if "SEQN" in topic["words"]:
+                topic["words"].remove("SEQN")
+    for wave in survey:
+        joint=wave["joint"]
+        if len(joint["codes"])>30 or len(joint["codes"])!=len(set(joint["codes"])):
+            raise ValueError("Invalid availability mask")
+        for table in wave["tables"]:
+            version = table["table"]
+            table["proof"] = public_url(f'https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{wave["start"]}/DataFiles/{version}.htm')
+            for code, column in table["fields"].items():
+                if not re.fullmatch("[A-Z][A-Z0-9_]+",code) or not 0 <= column["valid"] <= table["rows"]:
+                    raise ValueError("Invalid column count")
+                if code in joint["codes"]:
+                    mask=1<<joint["codes"].index(code)
+                    if sum(n for bits,n in joint["groups"]["0"] if mask & bits)!=column["valid"]:
+                        raise ValueError("Joint and single column counts differ for "+code)
+    routing["survey"] = {"terms":book["terms"], "cycles":survey}
+    probes=json.loads(read(ASSETS/"public_probes.json"))
+    for sid,p in probes.items():
+        if not any(sid in t["sources"] for t in topics.values()) or not p["rows"]:
+            raise ValueError("Unexpected sample source")
+        if not all(0<=n<=p["rows"] for n in p["counts"].values()):
+            raise ValueError("Invalid sample counts")
+        for url in p["urls"]:
+            public_url(url)
+    routing["probes"]=probes
+
+
 @lru_cache(maxsize=1)
 def dataset():
     snapshot=json.loads(read(ASSETS/"snapshot.json"))
@@ -74,6 +143,7 @@ def dataset():
     if len({t["id"] for t in subjects+paths})!=len(subjects+paths):
         raise ValueError("Ambiguous routing rule")
     topics={t["id"]:t for t in subjects+paths}
+    add_profiles(routing, topics)
     for t in paths:
         if set(t.get("supersedes",[]))-topics.keys() or t["id"] in t.get("supersedes",[]):
             raise ValueError("Invalid superseded subject "+t["id"])

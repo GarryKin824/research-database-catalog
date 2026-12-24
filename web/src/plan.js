@@ -24,7 +24,7 @@ function variableRole(raw,name,question,measure='',topic=null){
 }
 function planFields(guide=null){
  const rows=guide?guide.routes.map(({t,choices,active,role,evidence})=>({
-  evidence:S.selection[t.id]==='own'?null:evidence,
+  evidence:S.selection[t.id]==='own'?null:selectProof(evidence,active),proofs:sourceRecords(evidence),
   key:t.id,name:t.label,mode:t.mode,measure:t.metric||'',choices,role,path:t,selected:active,
   picked:!!active&&S.selection[t.id]===active.id,own:S.selection[t.id]==='own',local:true
  })):S.study.plan.variables.map((v,i)=>{
@@ -34,7 +34,8 @@ function planFields(guide=null){
   const derived=!own&&computedMeasure(v,S.report);
   const path=fieldPath(v,[plan.question,plan.unit,S.q].join(' '));
   const leads=own||derived||S.only||S.study.checks?.[i]?[]:sourcing.leads(v);
-  return {...v,leads,key:String(i),selected,own,derived,path,choices:routes[i],evidence:own?null:S.study.checks?.[i],
+  const proof=S.study.checks?.[i];
+  return {...v,leads,key:String(i),selected,own,derived,path,choices:routes[i],proofs:sourceRecords(proof),evidence:own?null:selectProof(proof,selected),
    picked:!!selected,local:false};
  });
  // Preserve the protocol order and original indices for reviews, version history and Agent handoff.
@@ -49,7 +50,7 @@ function shownSources(row){
 }
 function seriesInfo(row,s){
  const p=proofFor(row,s);
- if(p?.alternatives)return {name:p.table,url:s.id==='ext-fred'?p.proof:s.direct||s.url,note:''};
+ if(p?.alternatives)return {name:p.table||s.name,url:p.url||(s.id==='ext-fred'?p.proof:s.direct||s.url),note:''};
  if(p?.url)return {name:p.table,url:p.url,note:''};
  if(p)return {name:p.source==='ext-world-bank-wdi'?'世界银行 WDI':s.name,url:p.source==='ext-world-bank-wdi'&&p.code!=='date'?p.proof:s.direct||s.url,note:''};
  const access=fieldAccess(row.path,s);
@@ -71,11 +72,21 @@ function evidenceLine(row){
  const p=row.evidence,chosen=row.selected;
  if(!p||chosen&&!proofFor(row,chosen))return chosen?'<small class="fieldNote">字段与样本范围待核实</small>':'';
  if(!p.source&&p.status==='derived')return '<small class="fieldNote">'+esc(proofLabels.derived+' · '+p.note)+'</small>';
- const summary=p.sample||proofLabels[p.status];
- const warn=['gap','partial','proxy'].includes(p.status);
- return `<details class="fieldProof${warn?' caution':''}"><summary><span>${esc(summary)}</span> ${esc(p.code||'')}${icon('down',14)}</summary>
-  ${p.table?'<strong>'+esc(p.table)+'</strong> · ':''}${esc(p.note)}
-  ${p.join?'<br>匹配用 '+esc(p.join):''} ${p.proof?out(p.proof,'字段依据','small'):''}</details>`;
+ const parts=p.parts||[],hasCounts=parts.some(i=>i.rows!=null);
+ const summary=hasCounts?(parts.length===1?'原表有效 '+parts[0].valid+'/'+parts[0].rows+' 行':proofLabels[p.status]):p.sample||proofLabels[p.status];
+ const warn=p.warning||['gap','partial','proxy','incomplete','choose','unresolved','filtered'].includes(p.status);
+ const focus=p.status==='incomplete'?parts.filter(i=>['unresolved','incomplete'].includes(i.status)):parts;
+ const caption=p.warning||p.code||focus.map(i=>i.label).join('、');
+ const detail=parts.length>1?parts.map(i=>{
+  const label=i.code||i.label,flag=i.valid!=null?'有效 '+i.valid+'/'+i.rows+' 行':i.status==='unresolved'?'待补':proofLabels[i.status];
+  return '<div class="proofItem"><strong>'+esc(label)+'</strong> · '+esc(flag)+' '+out(i.proof,'依据','small')+
+   '<br>'+esc(i.note)+(i.example?'<br>'+esc(i.example):'')+'</div>';
+ }).join('')+(hasCounts?'各列分开计数，合并后需重新检查。':''):
+  esc(p.note)+(parts[0]?.fields?'<br>可查标签 '+esc(parts[0].fields.join('、')):'')+(parts[0]?.example?'<br>'+esc(parts[0].example):'');
+ return `<details class="fieldProof${warn?' caution':''}"><summary><span>${esc(summary)}</span> ${esc(caption)}${icon('down',14)}</summary>
+  ${p.table?'<strong>'+esc(p.table)+'</strong>':''}${parts.length>1&&p.status==='choose'?' · 先确定一种口径。':''}${parts.length===1&&p.warning&&p.code?' · '+esc(p.code):''}${parts.length<=1&&p.table?' · ':''}${detail}
+  ${p.probe?'<div class="probe">'+esc(probeText(p.probe))+' '+p.probe.urls.map((url,i)=>out(url,p.probe.urls.length>1?'样本 '+(i+1):'查看样本','small')).join(' ')+'</div>':''}
+  ${p.join?'<br>匹配用 '+esc(p.join):''} ${p.proof&&parts.length<2?out(p.proof,'字段依据','small'):''}</details>`;
 }
 function fieldRow(row){
  const list=shownSources(row);
@@ -118,18 +129,39 @@ function groupedSources(fields){
   const entries=rows.map(r=>{
    const a=seriesInfo(r,s);
    return `<li>${roleMark(r.role)}<strong>${esc(r.name)}</strong>${r.picked?'':'<span class="choiceKind">候选</span>'}
-    ${a.url!==(s.direct||s.url)?out(a.url,a.name,'seriesLink'):''}${measureText(r.measure)}${evidenceLine(r)}${a.note?'<span class="fieldNote">'+esc(a.note)+'</span>':''}</li>`;
+    ${a.url!==(s.direct||s.url)?out(a.url,a.name,'seriesLink'):''}${measureText(r.measure)}${evidenceLine({...r,selected:s,evidence:proofFor(r,s)})}${a.note?'<span class="fieldNote">'+esc(a.note)+'</span>':''}</li>`;
   }).join('');
   return `<section class="dbGroup"><div class="groupHeader">
    ${btn('source',esc(s.name),s.id,'text-source')}<small>${esc(statusOf(s))}</small>
    <span>${toolButton(s,true)}${sLink(s,true)}</span></div><ul>${entries}</ul></section>`;
  }).join('')+(left.length?`<section class="dbGroup"><h4>其他变量</h4>${left.map(fieldRow).join('')}</section>`:'');
 }
+function commonSample(rows){
+ const plan=S.study?.plan;
+ return plan?sourcing.overlap(rows.map(r=>r.evidence),plan.question+' '+plan.unit):null;
+}
+// Keep an opened field and its evidence above the sticky follow-up form.
+document.addEventListener('toggle',event=>{
+ const box=event.target;
+ if(!box.open||!box.matches('details.fieldProof,details.longMeasure'))return;
+ requestAnimationFrame(()=>{
+  if(!box.open||!box.isConnected)return;
+  const bottom=document.querySelector('#follow.chatComposer')?.getBoundingClientRect().top||innerHeight;
+  const rect=box.getBoundingClientRect(),delta=rect.bottom+16-Math.min(bottom,innerHeight);
+  if(delta>0&&rect.top>16)window.scrollBy({top:Math.min(delta,rect.top-16),behavior:'instant'});
+ });
+},true);
+function overlapText(p){
+ const scope=p.min_age?p.min_age+' 岁及以上':'全体';
+ return 'NHANES '+p.cycle+'–'+p.end+' 年，'+scope+'，'+p.codes.length+' 列同时有效 '+p.valid+'/'+p.total+' 人';
+}
 function fieldPanel(rows,only=''){
+ const p=commonSample(rows);
  const group=rows.length>1&&rows.some(row=>shownSources(row).length);
  return `<section class="fieldPanel" aria-labelledby="fieldHeading">
   <div class="fieldBar"><h3 id="fieldHeading">变量与数据库</h3>${only}
   ${group?'<button type="button" data-act="groupFields" aria-pressed="false" aria-controls="bySource" class="groupFields">'+icon('stack',15)+'按库合并</button>':''}</div>
+  ${p?'<details class="fieldProof jointCoverage"><summary><span>'+esc(overlapText(p))+'</span>'+icon('down',14)+'</summary>'+esc(p.codes.join('、')+'。'+p.note)+'</details>':''}
   <div class="measures" id="byField">${rows.map(fieldRow).join('')}</div>
   ${group?'<div id="bySource" hidden>'+groupedSources(rows)+'</div>':''}</section>`;
 }

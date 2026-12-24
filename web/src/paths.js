@@ -9,7 +9,7 @@ function fieldContains(text,word){
 }
 function pathsFor(text,context=text){
  const q=norm(text);
- return fieldPaths.filter(t=>sourcing.eligible(t,q,context)&&[t.label,...t.words].some(w=>fieldContains(q,norm(w))));
+ return fieldPaths.filter(t=>sourcing.eligible(t,q,context)&&([t.label,...t.words].some(w=>fieldContains(q,norm(w)))||sourcing.signal(t,q,context)));
 }
 function forField(t,text){
  if(t.id==='stock'){

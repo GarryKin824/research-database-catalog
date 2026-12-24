@@ -195,8 +195,6 @@ function sourceProof(v,c,world,topics){
   }
   return proof;
  }
- const proof=sourcing.schema(v,topics||sourcing.topics(v,c.subject),c.subject,c.time);
- if(proof)return proof;
  const m=metricCode(v,c);
  if(m){
   const diff=fieldMatch(fieldLedger.limits.annualChange,v.name);
@@ -209,10 +207,15 @@ function sourceProof(v,c,world,topics){
   source:'ext-world-bank-wdi',code:'date',table:'WDI',join:'经济体 + 年份',
   proof:'https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries',
   note:'取年度记录中的年份，分段按研究设计生成。',status:/段|分组/.test(v.name)?'derived':'schema'};
- return null;
+ return sourcing.schema(v,topics||sourcing.topics(v,c.subject),c.subject,c.time);
 }
-const proofLabels={schema:'已核字段',derived:'需计算',observed:'有数据',partial:'部分缺失',gap:'范围不符',proxy:'仅作代理'};
-const proofText=p=>p?[p.table,p.code,p.sample,p.note,p.join?'匹配用 '+p.join:''].filter(Boolean).join(' · '):'';
+const proofLabels={schema:'已核字段',derived:'需计算',observed:'有数据',partial:'部分缺失',gap:'范围不符',proxy:'仅作代理',
+ documented:'已定位资料',extract:'需从原文提取',choose:'需确定口径',incomplete:'仍缺依据',unresolved:'待补',unchecked:'待核实',filtered:'筛选已排除'};
+function probeText(p){
+ if(!p)return '';
+ return '抽查 '+p.label+'，'+Object.entries(p.counts).map(([k,v])=>k+' 非空 '+v+'/'+p.rows).join('、')+'（'+p.date+'）。仅限该样本。';
+}
+const proofText=p=>p?[p.table,p.code,p.sample,p.warning,p.note,probeText(p.probe),p.join?'匹配用 '+p.join:''].filter(Boolean).join(' · '):'';
 function studyChecks(plan,q,world){
  const context=evidenceContext(q,plan);
  const checks=plan.variables.map(v=>{
@@ -228,8 +231,15 @@ function studyChecks(plan,q,world){
  }
  return {context,checks};
 }
+function sourceRecords(proof){
+ return proof?.bySource||(proof?.source?[proof]:[]);
+}
 function proofFor(row,s){
- return row.evidence?.source===s.id?row.evidence:null;
+ return (row.proofs||sourceRecords(row.evidence)).find(p=>p.source===s.id)||null;
+}
+function selectProof(proof,selected){
+ if(!selected||!proof)return proof;
+ return sourceRecords(proof).find(p=>p.source===selected.id)||null;
 }
 function checkNote(row){
  const p=row.evidence;

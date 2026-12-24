@@ -152,16 +152,19 @@ function guide(a,ids=[],include=true){
   }
   const title=t.id==='rd-pisa-score'?(q.match(/数学成绩|阅读成绩|科学素养|数学素养|PV\d+MATH/i)?.[0]||t.label):t.label;
   let evidence=t.mode==='collect'?null:sourceProof({name:title,measure:q},ctx,null,[t]);
+  // Generated topic labels are not evidence for a raw column.
+  if(evidence?.alternatives)evidence=sourcing.schema({name:'',measure:q},[t],ctx.subject,ctx.time);
   if(evidence){
    const correct=sourceMap.get(evidence.source);
    if(evidence.alternatives){
-    if(available(correct))choices=[correct,...choices.filter(s=>s!==correct)];
-    else evidence=null;
+    const bySource=sourceRecords(evidence).filter(p=>available(sourceMap.get(p.source))&&t.sources.includes(p.source));
+    choices=[...new Set([...bySource.map(p=>sourceMap.get(p.source)),...choices])];
+    evidence=bySource.length?{...bySource[0],bySource}:null;
    }else choices=evidence.status!=='gap'&&available(correct)?[correct]:[];
   }
   const picked=sourceMap.get(S.selection[t.id]);
   if(available(picked)&&!choices.includes(picked))choices.push(picked);
-  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||(evidence?.status==='proxy'?null:choices[0]);
+  const active=S.selection[t.id]==='own'?null:choices.find(s=>s.id===S.selection[t.id])||(['proxy','choose','incomplete'].includes(evidence?.status)?null:choices[0]);
   return {t,choices,active,evidence,role:variableRole('',t.label,q,'',t)};
  });
  const selected=routes.map(x=>x.active).filter(Boolean);

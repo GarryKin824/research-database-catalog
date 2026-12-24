@@ -677,6 +677,11 @@ th{position:sticky;top:0;background:var(--tint);font-weight:500;z-index:1}
 .fieldProof.caution summary span{color:#955304}
 .fieldProof[open] summary svg{transform:rotate(180deg)}
 .fieldProof[open]{padding-bottom:6px}
+.proofItem{padding:6px 0;border-bottom:1px solid var(--line)}
+.proofItem:last-of-type{border:0;padding-bottom:0}
+.jointCoverage summary{flex-wrap:nowrap;justify-content:space-between}
+.jointCoverage summary svg{flex:none}
+.fieldProof .probe{margin:5px 0 0}
 .fieldProof summary::-webkit-details-marker{display:none}
 
 

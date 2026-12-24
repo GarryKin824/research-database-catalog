@@ -1,7 +1,8 @@
 // Isolate imported headers, selections and cell values from S, exports and follow-up context.
 function sampleCodes(row){
  const proof=row.evidence;
- if(!proof||!proof.source||proof.status==='gap'||row.selected&&!proofFor(row,row.selected))return [];
+ if(!proof?.code||!proof.source||['gap','choose'].includes(proof.status)||row.selected&&!proofFor(row,row.selected))return [];
+ if(proof.columns)return proof.columns.map(c=>c.code);
  const codes=proof.code.replace(/^Artists\.csv · /,'').replace(/ = \d+$/,'').split(' + ');
  return codes.flatMap(code=>{
   const pv=code.match(/^PV1(MATH|READ|SCIE)–PV10\1$/);
@@ -33,50 +34,87 @@ function checkSample(){
   }catch(e){if(token===generation)status.textContent=e.message||'请检查表格。'}
  };
 }
-function renderSample({cols,rows},fields,node,status){
- const lower=cols.map(s=>s.toLowerCase());
- function find(code){
-  const exact=cols.indexOf(code);
-  if(exact!==-1)return exact;
-  const k=code.toLowerCase();
-  return lower.indexOf(k)===lower.lastIndexOf(k)?lower.indexOf(k):-1;
+function sampleCell(value,rule){
+ let v=value.trim();
+ if(missingValue(v))return 0;
+ let n;
+ if(rule.numeric){
+  if(!/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(v)||!Number.isFinite(n=Number(v)))return 2;
+  if(Number.isInteger(n)&&Math.abs(n)<1e16)v=String(n);
  }
+ if(rule.missing?.includes(v))return 1;
+ if(rule.values&&!rule.values.includes(v)||rule.numeric&&(n<rule.min||n>rule.max))return 2;
+ return 3;
+}
+function sampleRules(row){
+ const cols=row.evidence?.columns;
+ return sampleCodes(row).map(k=>cols?.find(c=>c.code===k)||{code:k});
+}
+function sampleMatcher(cols){
+ const canon=v=>v.normalize('NFKC').trim().toLowerCase();
+ const names=cols.map(canon);
+ if(new Set(names).size!==names.length)throw new Error('忽略大小写和全角符号后出现重复列名。');
+ return ({code,aliases=[]})=>{
+  const at=names.indexOf(canon(code));
+  if(at>=0)return at;
+  const alternatives=aliases.map(h=>names.indexOf(canon(h))).filter(i=>i>=0);
+  return alternatives.length===1?alternatives[0]:-1;
+ };
+}
+function sampleStats(rows,items){
+ const joint=new Uint8Array(rows.length).fill(3);
+ const fields=items.map(({ids,rules})=>{
+  const counts=[0,0,0,0];
+  rows.forEach((r,j)=>{
+   let level=3;
+   for(let k=0;k<ids.length&&level;k++)level=Math.min(level,sampleCell(r[ids[k]],rules[k]));
+   counts[level]++;
+   joint[j]=Math.min(joint[j],level);
+  });
+  const [empty,sentinel,invalid,valid]=counts;
+  return {empty,sentinel,invalid,valid};
+ });
+ return {fields,nonempty:joint.reduce((n,x)=>n+Number(x>0),0),valid:joint.reduce((n,x)=>n+Number(x===3),0)};
+}
+function renderSample({cols,rows},fields,node,status){
+ const find=sampleMatcher(cols);
  const marks=fields.map(row=>{
-  const expect=sampleCodes(row);
-  const byName=find(row.name);
-  const raw=expect.map(find),unseen=expect.filter((_,i)=>raw[i]===-1);
+  const rules=sampleRules(row),expect=rules.map(c=>c.code);
+  const byName=expect.length?-1:find({code:row.name});
+  const raw=rules.map(find),unseen=expect.filter((_,i)=>raw[i]===-1);
   const full=raw.length>0&&!unseen.length;
   const options=[['','选择列'],...(full?[['all',expect.join(' + ')]]:[]),
    ...cols.flatMap((h,k)=>full&&raw.length===1&&raw[0]===k?[]:[[String(k),h]])];
   const current=full?'all':byName>=0?String(byName):'';
   const label=document.createElement('label');
-  const absent=unseen.length&&raw.length>1?'缺 '+unseen.slice(0,3).join('、')+(unseen.length>3?' 等 '+unseen.length+' 列':''):'';
+  const absent=unseen.length?'缺 '+unseen.slice(0,3).join('、')+(unseen.length>3?' 等 '+unseen.length+' 列':''):'';
   label.innerHTML=`<span>${esc(row.name)}</span><select aria-label="${esc(row.name)}对应列"></select><small></small>`;
   const picker=label.querySelector('select');
   for(const [v,h] of options)picker.add(new Option(h,v));
   picker.value=current;
   picker.onchange=count;
   node.append(label);
-  return {picker,info:label.querySelector('small'),raw,absent};
+  return {picker,info:label.querySelector('small'),raw,rules,absent};
  });
  const hint=document.createElement('small');
- hint.textContent='按所选列统计非空行。特殊缺失码、单位和样本范围请另核。';
+ hint.textContent='已知原始列按代码本检查。手动指定或没有规则的列只查非空。';
  node.append(hint);
  function count(){
-  const used=new Set();
-  let matched=0;
-  const present=(r,ids)=>ids.every(i=>!missingValue(r[i]));
-  for(const {picker,info,raw,absent} of marks){
+  const items=[];
+  for(const {picker,info,raw,rules,absent} of marks){
    const v=picker.value;
    if(v===''){info.textContent=absent||'未匹配';continue}
-   const ids=v==='all'?raw:[Number(v)];
-   ids.forEach(i=>used.add(i));matched++;
-   const valid=rows.reduce((n,r)=>n+Number(present(r,ids)),0);
-   info.textContent=rows.length?valid+'/'+rows.length+' 行非空':'已匹配表头';
+   items.push(v==='all'?{info,ids:raw,rules}:{info,ids:[Number(v)],rules:[{}]});
   }
-  const columns=[...used];
-  const n=rows.length&&matched?rows.reduce((sum,r)=>sum+Number(present(r,columns)),0):0;
-  status.textContent='已选 '+matched+'/'+marks.length+' 项'+(!rows.length?' · 只有表头':matched?' · 所选列同时非空 '+n+'/'+rows.length+' 行':'');
+  const stats=sampleStats(rows,items);
+  stats.fields.forEach(({valid,empty,sentinel,invalid},i)=>{
+   const {info,rules}=items[i],checked=rules.some(r=>r.numeric||r.values||r.missing);
+   info.textContent=rows.length?[valid+'/'+rows.length+(checked?' 行通过':' 行非空'),empty?'空值 '+empty:'',
+    sentinel?'缺失码 '+sentinel:'',invalid?'异常 '+invalid:''].filter(Boolean).join(' · '):'已匹配表头';
+  });
+  const matched=items.length;
+  status.textContent='已选 '+matched+'/'+marks.length+' 项'+(!rows.length?' · 只有表头':matched?' · 所选列同时非空 '+stats.nonempty+'/'+rows.length+' 行'+
+   (stats.nonempty!==stats.valid?' · 通过检查 '+stats.valid+' 行':''):'');
  }
  count();
 }

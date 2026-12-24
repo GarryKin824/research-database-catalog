@@ -1,0 +1,102 @@
+{
+  "geo-gbif": {
+    "label": "荷兰 2022 年有坐标的物种记录，前 20 条",
+    "urls": [
+      "https://api.gbif.org/v1/occurrence/search?country=NL&year=2022&hasCoordinate=true&limit=20"
+    ],
+    "rows": 20,
+    "date": "2026-12-24",
+    "counts": {
+      "decimalLatitude": 20,
+      "decimalLongitude": 20,
+      "scientificName": 20,
+      "speciesKey": 20,
+      "eventDate": 20,
+      "coordinateUncertaintyInMeters": 14,
+      "occurrenceID": 20,
+      "basisOfRecord": 20
+    }
+  },
+  "tech-cr": {
+    "label": "DOI 10.1038/nature12373",
+    "urls": [
+      "https://api.crossref.org/works/10.1038/nature12373"
+    ],
+    "rows": 1,
+    "date": "2026-12-24",
+    "counts": {
+      "is-referenced-by-count": 1,
+      "reference-count": 1,
+      "title": 1,
+      "publisher": 1,
+      "published-online.date-parts": 1,
+      "published-print.date-parts": 1
+    }
+  },
+  "tech-oa": {
+    "label": "DOI 10.1038/nature12373",
+    "urls": [
+      "https://api.openalex.org/works/https://doi.org/10.1038/nature12373"
+    ],
+    "rows": 1,
+    "date": "2026-12-24",
+    "counts": {
+      "cited_by_count": 1,
+      "open_access.is_oa": 1,
+      "publication_year": 1,
+      "primary_location.source.issn_l": 1,
+      "primary_topic.field.id": 1,
+      "authorships": 1
+    }
+  },
+  "geo-ghcn": {
+    "label": "USW00094728 站 2022 年逐日记录，排除质量标记和缺测码",
+    "urls": [
+      "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00094728.dly"
+    ],
+    "rows": 365,
+    "date": "2026-12-24",
+    "counts": {
+      "TMAX": 365,
+      "TMIN": 365,
+      "PRCP": 365,
+      "SNOW": 365,
+      "SNWD": 365,
+      "AWND": 365
+    }
+  },
+  "hum-met": {
+    "label": "大都会艺术博物馆 5 件藏品",
+    "urls": [
+      "https://collectionapi.metmuseum.org/public/collection/v1/objects/436535",
+      "https://collectionapi.metmuseum.org/public/collection/v1/objects/436524",
+      "https://collectionapi.metmuseum.org/public/collection/v1/objects/437133",
+      "https://collectionapi.metmuseum.org/public/collection/v1/objects/45434",
+      "https://collectionapi.metmuseum.org/public/collection/v1/objects/247008"
+    ],
+    "rows": 5,
+    "date": "2026-12-24",
+    "counts": {
+      "objectID": 5,
+      "accessionNumber": 5,
+      "title": 5,
+      "artistDisplayName": 4,
+      "artistNationality": 4,
+      "medium": 5,
+      "department": 5,
+      "objectBeginDate": 5,
+      "objectEndDate": 5
+    }
+  },
+  "us-treasury": {
+    "label": "美国财政部 2024 年 9 月日表",
+    "urls": [
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202409"
+    ],
+    "rows": 20,
+    "date": "2026-12-24",
+    "counts": {
+      "BC_10YEAR": 20
+    }
+  }
+}

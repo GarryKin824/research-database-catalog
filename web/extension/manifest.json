@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "鹭问 · 研究助手",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "选中一段论文或问题，用公开数据和厦大馆藏查资料、画图和批量取数。接入南强智枢或个人模型，设计方案、连续追问、切换版本。",
   "permissions": ["contextMenus", "storage"],
   "host_permissions": ["https://token.xmu.edu.cn/*"],
