@@ -68,6 +68,8 @@ const pageUrl=pathToFileURL(path.resolve(__dirname,'../../docs/index.html')).hre
   assert.match(await p.innerText('#sampleStatus'),/4\/6/);
   assert(await p.evaluate(()=>document.querySelector('#detailBody').scrollWidth<=document.querySelector('#detailBody').clientWidth+1));
   assert(!await p.evaluate(x=>JSON.stringify(priorContext()).includes(x)||studyMarkdown().includes(x)||JSON.stringify(studyPacket()).includes(x),privateText));
+  await fill('ESCS,ST004D01T\n1,1\n,\n\n2,2\n"",\n');
+  await p.waitForFunction(()=>document.querySelector('#sampleStatus')?.innerText.includes('同时非空 2/4'));
   await fill('a,a\nx,y');
   await p.waitForFunction(()=>document.querySelector('#sampleStatus')?.innerText.includes('重复'));
   await click('dismiss');await p.selectOption('#followMode','discuss');await p.fill('#followQ','如何加权？');await p.click('#follow [type=submit]');

@@ -30,10 +30,11 @@ function planFields(guide=null){
  })):S.study.plan.variables.map((v,i)=>{
   const {routes,plan}=S.study;
   const selected=routes[i].find(s=>s.id===v.source);
-  const own=v.mode==='collect'&&!selected;
+  const own=(v.mode==='collect'||v.mode==='manual')&&!selected;
   const derived=!own&&computedMeasure(v,S.report);
   const path=fieldPath(v,[plan.question,plan.unit,S.q].join(' '));
-  return {...v,key:String(i),selected,own,derived,path,choices:routes[i],evidence:own?null:S.study.checks?.[i],
+  const leads=own||derived||S.only||S.study.checks?.[i]?[]:sourcing.leads(v);
+  return {...v,leads,key:String(i),selected,own,derived,path,choices:routes[i],evidence:own?null:S.study.checks?.[i],
    picked:!!selected,local:false};
  });
  // Preserve the protocol order and original indices for reviews, version history and Agent handoff.
@@ -43,11 +44,12 @@ function planFields(guide=null){
 }
 function shownSources(row){
  if(row.own||row.derived&&!row.selected)return [];
- if(row.selected&&!row.local&&!row.path)return [row.selected];
+ if(row.selected&&!row.local&&row.evidence&&!row.evidence.alternatives)return [row.selected];
  return [...new Set([row.selected,...row.choices].filter(Boolean))].slice(0,2);
 }
 function seriesInfo(row,s){
  const p=proofFor(row,s);
+ if(p?.alternatives)return {name:p.table,url:s.id==='ext-fred'?p.proof:s.direct||s.url,note:''};
  if(p?.url)return {name:p.table,url:p.url,note:''};
  if(p)return {name:p.source==='ext-world-bank-wdi'?'世界银行 WDI':s.name,url:p.source==='ext-world-bank-wdi'&&p.code!=='date'?p.proof:s.direct||s.url,note:''};
  const access=fieldAccess(row.path,s);
@@ -68,6 +70,7 @@ function evidenceLine(row){
  if(row.local&&!row.evidence||row.own||row.derived)return '';
  const p=row.evidence,chosen=row.selected;
  if(!p||chosen&&!proofFor(row,chosen))return chosen?'<small class="fieldNote">字段与样本范围待核实</small>':'';
+ if(!p.source&&p.status==='derived')return '<small class="fieldNote">'+esc(proofLabels.derived+' · '+p.note)+'</small>';
  const summary=p.sample||proofLabels[p.status];
  const warn=['gap','partial','proxy'].includes(p.status);
  return `<details class="fieldProof${warn?' caution':''}"><summary><span>${esc(summary)}</span> ${esc(p.code||'')}${icon('down',14)}</summary>
@@ -78,7 +81,7 @@ function fieldRow(row){
  const list=shownSources(row);
  const act=row.local?'alt':'chooseStudySource';
  const label=!list.length?'查找数据库':row.picked?'换库':row.choices.length>2?row.choices.length+' 个库':'选库';
- const change=btn(act,label+icon('down',13),row.key,'chooseDB',row.name+'，'+label);
+ const change=row.evidence?.status==='derived'&&!row.evidence.source?'':btn(act,label+icon('down',13),row.key,'chooseDB',row.name+'，'+label);
  let links='';
  if(list.length){
   links=list.map((s,i)=>{
@@ -94,11 +97,11 @@ function fieldRow(row){
  }
  const input=row.evidence&&!row.evidence.source&&row.evidence.status==='derived'?'':row.derived?btn('studyTab','由原表计算'+icon('right',14),'evidence','originalData'):
   row.own||row.local&&!list.length&&row.mode==='collect'?'<span class="recordData">自行采集</span>':
-  !list.length?'<span class="recordData">'+(row.evidence?.status==='gap'?'未找到适用数据':row.evidence?'当前筛选未包含此库':'暂无匹配的数据库')+'</span>':'';
+  !list.length&&!row.leads?.length?'<span class="recordData">'+(row.evidence?.status==='gap'?'未找到适用数据':row.evidence?'当前筛选未包含此库':'来源待查证')+'</span>':'';
  return `<div class="measureRow${row.local?' route':''}" data-field="${esc(row.key)}">
   <div class="fieldTitle">${roleMark(row.role)}<h4>${esc(row.name)}</h4>${row.mode==='calculate'&&!row.derived&&row.evidence?.status!=='derived'?'<span class="formulaTag">需计算</span>':''}</div>
   <div class="fieldMeasure">${measureText(row.measure)}</div>
-  <div class="fieldLinks">${links}${input}${evidenceLine(row)}</div>${change}</div>`;
+  <div class="fieldLinks">${links}${input}${evidenceLine(row)}${row.leads?.length?'<span class="fieldNote">目录外线索（未核实） '+esc(row.leads.join('、'))+'</span>':''}</div>${change}</div>`;
 }
 function groupedSources(fields){
  const byId=new Map(),left=[];
@@ -217,7 +220,8 @@ function updateField(choice,local){
    if(!list.includes(s))list.push(s);
    v.source=s.id;
    if(v.mode==='collect')v.mode='lookup';
-  }else{delete v.source;v.mode='collect'}
+   delete v.manual;
+  }else{delete v.source;v.mode='collect';v.manual=true}
  }
  const details=document.querySelector('.walk'),grouped=$('byField')?.hidden;
  const open=details?.open;

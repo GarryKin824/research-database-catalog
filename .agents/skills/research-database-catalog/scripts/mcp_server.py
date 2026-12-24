@@ -50,7 +50,10 @@ def definitions(online=False):
         return {"type":"array","items":item,"minItems":minimum,"maxItems":maximum}
     def obj(fields,required):
         return {"type":"object","properties":fields,"required":required,"additionalProperties":False}
-    variable=obj({"name":string(80),"measure":string(500),"terms":array(string(80),4),"source":string(100)},["name","measure"])
+    variable=obj({"name":string(80),"measure":string(500),"terms":array(string(80),4),"source":string(100),
+                  "role":{"type":"string","enum":["x","y","control","group","mediator","moderator","instrument","id","indicator"]},
+                  "mode":{"type":"string","enum":["lookup","calculate","collect","manual"]},
+                  "databases":array(string(64),3)},["name","measure"])
     request=obj({k:v for k,v in values.items() if k not in ("limit","offset","live")},["dataset"])
     request["type"]=["object","null"]
     plan=obj({"question":string(500),"unit":string(500),"method":string(1000),
@@ -58,7 +61,7 @@ def definitions(online=False):
               "limitation":string(800),"fallback":string(800),"request":request},
              ["question","unit","method","variables","steps","limitation","fallback"])
     return [
-        tool("luwen_study","Test your tailored research design or a web-exported plan. Match each variable to catalog candidates and available host tool names, trial one optional offline public data query, compute complete cases and differences, flag scope gaps and suggest a next action. Pass only tool names, never secrets. No external connectors are invoked by this tool.",
+        tool("luwen_study","Test your tailored research design or a web-exported plan. Supply raw fields in measure, optional short terms, and independent database names in databases. Set mode=manual only for explicitly required self-collection. Match each variable to catalog candidates and available host tool names, trial one optional offline public data query, compute complete cases and differences, flag scope gaps and suggest a next action. Pass only tool names, never secrets. No external connectors are invoked by this tool.",
             {"plan":plan,"public_only":{"type":"boolean"},"connected_tools":array(string(140),50),"exclude":EXCLUDE},["plan"]),
         tool("luwen_wish","Interpret a research question. Return evidence candidates, sample limitations and available public observations. Do not infer causality or treat access as verified.",{"query":QUERY,"start":YEAR,"end":YEAR,**opts},["query"]),
         tool("luwen_sources","Find sources, compare alternatives or locate a variable or paper excerpt. Use a short query.",{"query":QUERY,"field":ENTRY,**opts},["query"]),
@@ -154,7 +157,7 @@ class Server:
                 return error(-32602,"Missing protocolVersion")
             self.initialized=True
             result={"protocolVersion":version if version in SUPPORTED else SUPPORTED[0],
-                    "serverInfo":{"name":"luwen","version":"2.5.0"},
+                    "serverInfo":{"name":"luwen","version":"2.6.0"},
                     "capabilities":{"tools":{"listChanged":False}}}
         elif method=="ping":
             result={}

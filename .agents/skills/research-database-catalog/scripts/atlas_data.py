@@ -57,7 +57,54 @@ def dataset():
     snapshot=json.loads(read(ASSETS/"snapshot.json"))
     sources=[compact_source(r) for name in ("catalog","external_sources") for r in records(name)]
     subjects=json.loads(read(ASSETS/"subjects.json"))
+    routing=json.loads(read(ASSETS/"routing.json"))
     ids={r["id"] for r in sources}
+    topic_ids={s["id"] for s in subjects}
+    for k in ("extensions","guards"):
+        if set(routing[k])-topic_ids:
+            raise ValueError("Unknown subject in "+k)
+    for k in ("aliases","sourceGuards","contextual"):
+        if set(routing[k])-ids:
+            raise ValueError("Unknown source in "+k)
+    for t in subjects:
+        t["words"]=list(dict.fromkeys(t["words"]+routing["extensions"].get(t["id"],[])))
+        t.update(routing["guards"].get(t["id"],{}))
+    del routing["extensions"],routing["guards"]
+    paths=routing["paths"]
+    if len({t["id"] for t in subjects+paths})!=len(subjects+paths):
+        raise ValueError("Ambiguous routing rule")
+    topics={t["id"]:t for t in subjects+paths}
+    for t in paths:
+        if set(t.get("supersedes",[]))-topics.keys() or t["id"] in t.get("supersedes",[]):
+            raise ValueError("Invalid superseded subject "+t["id"])
+        if not t["sources"] or set(t["sources"])-ids or set(t.get("notes",{}))-set(t["sources"]):
+            raise ValueError("Invalid path "+t["id"])
+    for f in routing["schemas"]:
+        if not all(f["source"] in topics[k]["sources"] for k in f["topics"]):
+            raise ValueError("Invalid field reference: "+f["code"])
+        if f.get("proof"):
+            public_url(f["proof"])
+        # An explicit column remains searchable even without a topic synonym.
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.]{3,}", f["code"]) and (
+                "_" in f["code"] or any(c.isdigit() for c in f["code"]) or f["code"].isupper()):
+            for tid in f["topics"]:
+                if f["code"] not in topics[tid]["words"]:
+                    topics[tid]["words"].append(f["code"])
+    # Compile source-centric lookup once. Embedded product names and model
+    # suggestions are distinct from topical keywords (e.g. Wind vs wind speed).
+    from unicodedata import normalize
+    by_name={}
+    for s in sources:
+        names=[s["name"],s.get("full",""),*routing["aliases"].get(s["id"],[])]
+        for name in names:
+            word=" ".join(normalize("NFKC",name).lower().split())
+            if len(word)>=3 and word not in routing["ambiguous"]:
+                by_name.setdefault(word,set()).add(s["id"])
+    routing["anchors"]={w:next(iter(ids)) for w,ids in by_name.items() if len(ids)==1}
+    routing["areas"]={s["id"]:sorted({t["subject"] for t in topics.values() if s["id"] in t["sources"]})
+                      for s in sources}
+    for s in sources:
+        s["tags"]=list(dict.fromkeys(s["tags"]+routing["aliases"].get(s["id"],[])))
     if len(ids)!=len(sources) or len(subjects)!=len({t["id"] for t in subjects}):
         raise ValueError("Duplicate records")
     for x in sources+subjects:
@@ -73,7 +120,7 @@ def dataset():
     evidence["samples"]=json.loads(read(ASSETS/"sample_counts.json"))
     if set(g["source"] for g in evidence["groups"].values())-ids:
         raise ValueError("Unknown source in field checks")
-    return dict(fieldEvidence=evidence,research=json.loads(read(ASSETS/"research.json")),local=local_data(),terms=json.loads(read(ASSETS/"domains.json")),tools=public_tools(),sources=sources,concepts=subjects,measures=measures,
+    return dict(routing=routing,fieldEvidence=evidence,research=json.loads(read(ASSETS/"research.json")),local=local_data(),terms=json.loads(read(ASSETS/"domains.json")),tools=public_tools(),sources=sources,concepts=subjects,measures=measures,
                 countries=world["names"],english=world["english"],date=snapshot["checked_on"])
 
 

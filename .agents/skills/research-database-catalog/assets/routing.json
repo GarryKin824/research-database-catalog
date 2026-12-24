@@ -1,0 +1,2499 @@
+{
+  "aliases": {
+    "16044525": [
+      "Choice",
+      "Choice金融终端",
+      "Choice数据库",
+      "东方财富Choice",
+      "东方财富Choice金融终端",
+      "Choice终端",
+      "东方财富"
+    ],
+    "16043725": [
+      "iFinD",
+      "同花顺",
+      "同花顺iFinD",
+      "iFinD终端",
+      "同花顺金融终端"
+    ],
+    "13542762": [
+      "CSMAR",
+      "国泰安",
+      "国泰安数据库",
+      "CSMAR数据库"
+    ],
+    "13543222": [
+      "RESSET",
+      "锐思",
+      "锐思数据库"
+    ],
+    "13543142": [
+      "Wind",
+      "万得",
+      "Wind资讯",
+      "Wind金融终端"
+    ],
+    "13544722": [
+      "CNRDS",
+      "中国研究数据服务平台"
+    ],
+    "13542722": [
+      "CEIC中国"
+    ],
+    "13542752": [
+      "CRSP"
+    ],
+    "13543862": [
+      "Compustat"
+    ],
+    "13544442": [
+      "智慧芽",
+      "Patsnap"
+    ],
+    "13543612": [
+      "CNKI",
+      "知网",
+      "中国知网"
+    ],
+    "13543632": [
+      "WoS",
+      "Web of Science",
+      "Web of Science 核心合集",
+      "WoS 核心合集"
+    ],
+    "13543162": [
+      "北大法宝",
+      "PKULaw"
+    ],
+    "14688595": [
+      "IEEE Xplore"
+    ],
+    "14697245": [
+      "民国报纸专题库"
+    ],
+    "ext-world-bank-wdi": [
+      "WDI",
+      "世界银行",
+      "World Bank",
+      "世界发展指标"
+    ],
+    "ext-fred": [
+      "FRED",
+      "ALFRED",
+      "圣路易斯联储"
+    ],
+    "ext-nbs-data": [
+      "国家统计局",
+      "国家数据"
+    ],
+    "ext-cninfo": [
+      "巨潮资讯网",
+      "巨潮资讯"
+    ],
+    "rd-pisa": [
+      "PISA",
+      "PISA 2022",
+      "OECD PISA"
+    ],
+    "rd-cfps": [
+      "CFPS",
+      "中国家庭追踪调查"
+    ],
+    "rd-cgss": [
+      "CGSS",
+      "中国综合社会调查"
+    ],
+    "rd-charls": [
+      "CHARLS",
+      "中国健康与养老追踪调查"
+    ],
+    "rd-chfs": [
+      "CHFS",
+      "中国家庭金融调查"
+    ],
+    "rd-wenshu": [
+      "裁判文书网",
+      "中国裁判文书网"
+    ],
+    "rd-proc": [
+      "中国政府采购网"
+    ],
+    "rd-pubmed": [
+      "PubMed"
+    ],
+    "rd-ilo": [
+      "ILOSTAT"
+    ],
+    "rd-comtrade": [
+      "UN Comtrade"
+    ],
+    "hum-ccl": [
+      "CCL",
+      "北大CCL"
+    ],
+    "hum-bcc": [
+      "BCC",
+      "北语BCC"
+    ],
+    "hum-gdelt": [
+      "GDELT"
+    ],
+    "hum-cbdb": [
+      "CBDB"
+    ],
+    "hum-met": [
+      "The Met",
+      "Met Collection",
+      "大都会艺术博物馆"
+    ],
+    "tech-oa": [
+      "OpenAlex"
+    ],
+    "tech-cr": [
+      "Crossref"
+    ],
+    "tech-zen": [
+      "Zenodo"
+    ],
+    "tech-dc": [
+      "DataCite"
+    ],
+    "tech-mp": [
+      "Materials Project"
+    ],
+    "tech-wipo": [
+      "PATENTSCOPE"
+    ],
+    "tech-espace": [
+      "Espacenet"
+    ],
+    "tech-nist": [
+      "NIST 流体热物性"
+    ],
+    "tech-nasa": [
+      "NASA Exoplanet Archive",
+      "NASA系外行星档案"
+    ],
+    "tech-hf": [
+      "Hugging Face",
+      "Hugging Face Datasets"
+    ],
+    "tech-openml": [
+      "OpenML"
+    ],
+    "tech-uci": [
+      "UCI",
+      "UCI Machine Learning Repository"
+    ],
+    "tech-sparse": [
+      "SuiteSparse",
+      "SuiteSparse Matrix Collection"
+    ],
+    "archive-art": [
+      "MoMA",
+      "MoMA Open Data"
+    ],
+    "geo-ghcn": [
+      "GHCN",
+      "GHCN-Daily",
+      "GHCN-D",
+      "NOAA GHCN Daily"
+    ],
+    "geo-era": [
+      "ERA5"
+    ],
+    "geo-mod13": [
+      "MOD13Q1"
+    ],
+    "geo-mod11": [
+      "MOD11A1"
+    ],
+    "geo-mod11a2": [
+      "MOD11A2"
+    ],
+    "geo-s2": [
+      "Sentinel-2"
+    ],
+    "geo-noaaty": [
+      "IBTrACS",
+      "NOAA IBTrACS"
+    ],
+    "geo-oisst": [
+      "OISST",
+      "NOAA OISST"
+    ],
+    "geo-argo": [
+      "Argo"
+    ],
+    "geo-gbif": [
+      "GBIF"
+    ],
+    "geo-obis": [
+      "OBIS"
+    ],
+    "geo-worms": [
+      "WoRMS"
+    ],
+    "sf-usmpd": [
+      "USMPD",
+      "旧金山联储 USMPD Statements",
+      "旧金山联储 USMPD"
+    ],
+    "cboe-vix": [
+      "Cboe VIX"
+    ],
+    "french-ind": [
+      "Kenneth French Data Library",
+      "Kenneth French"
+    ],
+    "cme-fedwatch": [
+      "FedWatch",
+      "CME FedWatch Tool",
+      "美联储观察",
+      "CME Group FedWatch",
+      "CME FedWatch Tool",
+      "CME Group FedWatch Tool"
+    ],
+    "cn-csi": [
+      "CSI 300",
+      "沪深300",
+      "中证指数有限公司"
+    ],
+    "cn-swi": [
+      "申万宏源研究",
+      "申万行业分类标准"
+    ],
+    "cn-fx": [
+      "CFETS",
+      "中国货币网",
+      "中国外汇交易中心"
+    ],
+    "us-treasury": [
+      "US Treasury",
+      "Treasury par yield curve"
+    ],
+    "us-nhanes": [
+      "NHANES",
+      "美国国家健康与营养调查",
+      "美国国家健康与营养检查调查",
+      "美国健康与营养调查"
+    ],
+    "13543212": [
+      "全国报刊索引",
+      "全国报刊索引（上海图书馆）",
+      "上海图书馆全国报刊索引"
+    ],
+    "13543682": [
+      "ICSD",
+      "ICSD - Inorganic Crystal Structure Database",
+      "Inorganic Crystal Structure Database"
+    ],
+    "tech-cod": [
+      "COD",
+      "Crystallography Open Database"
+    ]
+  },
+  "extensions": {
+    "rd-citygdp": [
+      "地区增加值",
+      "地市生产总值",
+      "人均地区生产总值",
+      "regional GDP"
+    ],
+    "rd-wealth": [
+      "家庭负债率",
+      "住房贷款余额",
+      "家庭资产负债",
+      "household wealth"
+    ],
+    "rd-income": [
+      "家庭可支配收入",
+      "家庭人均收入",
+      "家庭年收入",
+      "household income",
+      "家庭消费支出"
+    ],
+    "rd-work": [
+      "工作时长",
+      "周工时",
+      "劳动合同",
+      "个人工资",
+      "employment status",
+      "hours worked"
+    ],
+    "rd-education": [
+      "最高学历",
+      "最高教育水平",
+      "受教育年数",
+      "完成学年",
+      "years of schooling"
+    ],
+    "rd-judgment": [
+      "审理时长",
+      "裁判日期",
+      "立案日期",
+      "判决日期",
+      "裁判要旨",
+      "审判程序",
+      "诉讼请求",
+      "裁判理由",
+      "判赔金额",
+      "胜诉率",
+      "判决结果",
+      "审级",
+      "开庭时间",
+      "终审日期"
+    ],
+    "rd-law": [
+      "施行日期",
+      "生效法条",
+      "修订条文",
+      "条款变动",
+      "法律文本",
+      "法律修订"
+    ],
+    "rd-procure": [
+      "中标金额",
+      "中标供应商",
+      "采购预算",
+      "采购方式",
+      "成交金额",
+      "采购公告",
+      "中标公告"
+    ],
+    "rd-policy": [
+      "发文机关",
+      "政策出台时间",
+      "政策发布日期",
+      "政策实施时间",
+      "政策生效日期",
+      "文件文号"
+    ],
+    "rd-trade": [
+      "进口金额",
+      "出口金额",
+      "出口额",
+      "双边贸易额",
+      "HS编码",
+      "海关编码",
+      "HS code",
+      "trade value"
+    ],
+    "rd-school": [
+      "教师人数",
+      "专任教师数",
+      "班额",
+      "师生比例",
+      "生师比例",
+      "教育资源配置"
+    ],
+    "social-sleep": [
+      "入睡时间",
+      "睡眠时长",
+      "平均睡眠时间",
+      "睡眠质量",
+      "夜间睡眠",
+      "sleep duration",
+      "睡眠小时数"
+    ],
+    "social-mood": [
+      "抑郁症状",
+      "抑郁得分",
+      "心理健康量表",
+      "CES-D",
+      "CESD",
+      "心理健康状况"
+    ],
+    "rd-care": [
+      "慢性病史",
+      "自评健康状况",
+      "日常生活活动能力",
+      "ADL",
+      "生活自理能力"
+    ],
+    "rd-beds": [
+      "病床数",
+      "每千人床位",
+      "每千人口医疗卫生机构床位数",
+      "hospital beds"
+    ],
+    "hum-customs": [
+      "进出口货值",
+      "贸易报告",
+      "海关年报",
+      "通商口岸",
+      "洋关",
+      "口岸贸易"
+    ],
+    "hum-jinshi": [
+      "中式年份",
+      "登科年",
+      "科举名录",
+      "登第年份",
+      "进士籍贯"
+    ],
+    "hum-papers": [
+      "报刊版次",
+      "近代报刊",
+      "报刊日期",
+      "报刊原文",
+      "报纸版面",
+      "刊载日期",
+      "近代报纸",
+      "民国报刊"
+    ],
+    "hum-corpus": [
+      "语料词次",
+      "每百万词",
+      "标准化词频",
+      "搭配强度",
+      "语境窗口",
+      "词项频次",
+      "搭配频率",
+      "共现频次",
+      "词项频率",
+      "检索命中次数",
+      "语域",
+      "每万字出现次数"
+    ],
+    "hum-media": [
+      "报道数量",
+      "报道篇数",
+      "报道频率",
+      "新闻数量",
+      "媒体曝光量",
+      "报道量",
+      "报道情感",
+      "新闻情绪",
+      "GDELT"
+    ],
+    "hum-genealogy": [
+      "族谱",
+      "始迁祖",
+      "迁入时间",
+      "祖籍地"
+    ],
+    "hum-toponym": [
+      "历史地名",
+      "地名沿革",
+      "府县归属",
+      "古今地名"
+    ],
+    "hum-ads": [
+      "广告版面",
+      "广告图像",
+      "广告刊登",
+      "报纸广告"
+    ],
+    "hum-textiles": [
+      "刺绣工艺",
+      "织物纹样",
+      "织物材质"
+    ],
+    "hum-inscriptions": [
+      "鉴藏印",
+      "题跋",
+      "钤印"
+    ],
+    "tech-xtal": [
+      "晶格常数",
+      "晶系",
+      "晶格参数",
+      "晶体空间群",
+      "space group",
+      "晶胞体积",
+      "晶体对称性"
+    ],
+    "tech-gap": [
+      "带隙能量",
+      "band gap",
+      "电子能隙",
+      "band-gap"
+    ],
+    "tech-fluid": [
+      "动力黏度",
+      "动力粘度",
+      "viscosity",
+      "流体粘度",
+      "饱和液体密度"
+    ],
+    "tech-patent": [
+      "IPC分类",
+      "主分类号",
+      "专利申请量",
+      "公开专利",
+      "申请人名称",
+      "发明专利",
+      "专利申请日",
+      "专利公开号"
+    ],
+    "tech-family": [
+      "同族规模",
+      "最早优先权日",
+      "优先权号"
+    ],
+    "tech-nnz": [
+      "非零元素数",
+      "矩阵维度",
+      "行列规模",
+      "非零元素比例",
+      "非零元个数",
+      "矩阵稀疏度"
+    ],
+    "tech-mlset": [
+      "训练数据集",
+      "分类任务数据集",
+      "数据集版本",
+      "数据集规模",
+      "特征数量",
+      "训练样本数量",
+      "样本特征数"
+    ],
+    "tech-benchmark": [
+      "准确率",
+      "测试集得分",
+      "测试集表现",
+      "F1分数",
+      "F1 score",
+      "推理延迟",
+      "基准测试",
+      "任务编号",
+      "基准成绩"
+    ],
+    "tech-cited": [
+      "累计被引次数",
+      "被引用次数",
+      "citation counts",
+      "citation_count",
+      "citations"
+    ],
+    "tech-affil": [
+      "机构数量",
+      "作者单位",
+      "国际合作",
+      "合著机构",
+      "合作国家",
+      "作者机构",
+      "authorships"
+    ],
+    "tech-doi": [
+      "发表年份",
+      "出版年",
+      "论文发表时间",
+      "论文数量",
+      "publication_year",
+      "发表篇数",
+      "发表日期",
+      "发文量"
+    ],
+    "tech-access": [
+      "开放状态",
+      "OA状态",
+      "开放获取状态",
+      "是否开源",
+      "is_oa",
+      "open_access"
+    ],
+    "tech-data": [
+      "关联数据集",
+      "数据可用性",
+      "数据集DOI"
+    ],
+    "geo-typhoon": [
+      "热带风暴路径",
+      "风暴中心",
+      "台风中心",
+      "风暴编号",
+      "气旋强度",
+      "最大风速",
+      "最大风力",
+      "WMO_WIND",
+      "USA_WIND"
+    ],
+    "geo-sst": [
+      "海表水温",
+      "海面温度",
+      "海表温度异常",
+      "海温距平",
+      "sea surface temperature",
+      "OISST"
+    ],
+    "geo-wind": [
+      "地面风速",
+      "10米风速",
+      "10 m wind",
+      "平均风向",
+      "阵风"
+    ],
+    "geo-temp": [
+      "日最高温",
+      "日最低温",
+      "日均温",
+      "2米气温",
+      "近地气温",
+      "日最高气温",
+      "TMAX",
+      "TMIN",
+      "air temperature"
+    ],
+    "geo-rain": [
+      "雨量站",
+      "累计雨量",
+      "湿日数",
+      "降水日数",
+      "rain days",
+      "daily precipitation"
+    ],
+    "geo-sal": [
+      "盐度剖面",
+      "海洋温盐",
+      "实用盐度",
+      "salinity",
+      "PSAL"
+    ],
+    "geo-chla": [
+      "Chl-a",
+      "chlorophyll a",
+      "chlorophyll-a",
+      "CHL"
+    ],
+    "geo-night": [
+      "灯光强度",
+      "夜间灯光",
+      "夜光辐亮度",
+      "夜间亮度",
+      "VIIRS DNB"
+    ],
+    "geo-occ": [
+      "物种丰富度",
+      "观察记录",
+      "出现坐标",
+      "出现地点",
+      "物种观测",
+      "物种多样性",
+      "occurrenceID",
+      "记录地点",
+      "物种数量",
+      "分类群数量"
+    ],
+    "geo-admin": [
+      "行政边界",
+      "城市边界",
+      "县界",
+      "省界",
+      "行政区划代码"
+    ],
+    "geo-green": [
+      "归一化植被指数",
+      "树冠覆盖率",
+      "植被覆盖度",
+      "绿度指数"
+    ],
+    "geo-land": [
+      "建筑覆盖率",
+      "建设用地占比",
+      "建筑密度",
+      "不透水面比例"
+    ],
+    "geo-level": [
+      "验潮站水位",
+      "海平面高度",
+      "相对水位"
+    ],
+    "geo-oxygen": [
+      "dissolved oxygen",
+      "溶解氧浓度"
+    ],
+    "geo-depth": [
+      "海床高程",
+      "海底深度",
+      "bathymetry"
+    ],
+    "rd-medlit": [
+      "PubMed",
+      "MEDLINE",
+      "PMID"
+    ]
+  },
+  "paths": [
+    {
+      "id": "expect",
+      "label": "联邦基金利率预期",
+      "subject": "经济金融",
+      "words": [
+        "加息预期",
+        "降息预期",
+        "降息概率",
+        "加息概率",
+        "预期降息",
+        "预期加息",
+        "利率预期",
+        "预期利率",
+        "政策预期",
+        "隐含目标利率",
+        "联邦基金期货",
+        "联邦基金利率期货",
+        "期货隐含",
+        "隐含概率",
+        "FedWatch",
+        "fed funds futures",
+        "rate cut probability"
+      ],
+      "sources": [
+        "cme-fedwatch",
+        "16043725",
+        "16044525"
+      ],
+      "metric": "同一目标会议、同一档位的隐含概率变化",
+      "hint": "固定目标会议和观测时点，概率变化用百分点。历史快照与期货行情权限须另核。",
+      "notes": {
+        "cme-fedwatch": "按会议核对 30 天联邦基金期货隐含概率。历史快照范围需确认，不能用目标利率上限替代。",
+        "16043725": "查联邦基金期货合约结算价，先确认海外期货权限。",
+        "16044525": "查联邦基金期货合约和到期月份，确认历史行情权限。"
+      },
+      "scope": "美联储|美国|联邦基金|fomc|fedwatch|federal funds|\\bfed\\b|usmpd|dfedtaru",
+      "avoid": "仅用OIS|只用OIS|不使用期货"
+    },
+    {
+      "id": "ois",
+      "label": "隔夜指数掉期利率",
+      "subject": "经济金融",
+      "words": [
+        "OIS",
+        "隔夜指数掉期",
+        "隔夜指数互换",
+        "overnight index swap"
+      ],
+      "sources": [
+        "16043725",
+        "16044525",
+        "13543142"
+      ],
+      "metric": "同期限隔夜指数掉期利率变化",
+      "hint": "核对币种、期限、计息规则和收盘时点。需确认利率互换模块授权。"
+    },
+    {
+      "id": "shock",
+      "label": "货币政策意外",
+      "subject": "经济金融",
+      "words": [
+        "政策意外",
+        "意外冲击",
+        "意外成分",
+        "政策惊喜",
+        "超预期调息",
+        "货币政策冲击",
+        "monetary policy surprise",
+        "usmpd"
+      ],
+      "sources": [
+        "sf-surprise",
+        "sf-usmpd"
+      ],
+      "metric": "公告窗口内的意外利率变动",
+      "hint": "按公告日期下载意外指标，核对时间窗和单位。",
+      "scope": "美联储|美国|联邦基金|fomc|fedwatch|federal funds|\\bfed\\b|usmpd|dfedtaru"
+    },
+    {
+      "id": "rate",
+      "label": "联邦基金目标利率",
+      "subject": "经济金融",
+      "words": [
+        "加息",
+        "降息",
+        "利率决议",
+        "调息",
+        "政策方向",
+        "政策利率",
+        "目标利率",
+        "目标区间",
+        "利率调整",
+        "联邦基金利率目标",
+        "DFEDTARU",
+        "federal funds target"
+      ],
+      "sources": [
+        "ext-fred",
+        "fed-calendar"
+      ],
+      "metric": "目标区间上限的变化（基点）",
+      "hint": "对照声明记录调整前后的利率，分开记录公告日和生效日。",
+      "scope": "美联储|美国|联邦基金|fomc|fedwatch|federal funds|\\bfed\\b|usmpd|dfedtaru",
+      "avoid": "(?:(?:加息|降息|利率|调息|政策|降准).{0,5}(?:预期|概率)|预期.{0,6}(?:调息|加息|降息|利率)|隐含(?:目标|政策)?利率|fedwatch|fed funds futures|联邦基金(?:利率)?期货|利率期货|期货隐含|rate cut probability|\\bois\\b)|有效利率|EFFR|目标下限|目标中点"
+    },
+    {
+      "id": "meeting",
+      "label": "FOMC 会议日期",
+      "subject": "经济金融",
+      "words": [
+        "议息会议",
+        "会议日期",
+        "会议日",
+        "公告日期",
+        "决议日",
+        "事件日",
+        "FOMC",
+        "货币政策声明"
+      ],
+      "sources": [
+        "fed-calendar",
+        "sf-usmpd"
+      ],
+      "metric": "声明发布日期与时刻",
+      "hint": "逐次核对声明发布日期，单独标明临时会议。",
+      "scope": "美联储|美国|联邦基金|fomc|fedwatch|federal funds|\\bfed\\b|usmpd|dfedtaru"
+    },
+    {
+      "id": "vol",
+      "label": "VIX 指数",
+      "subject": "经济金融",
+      "words": [
+        "vix",
+        "vixcls",
+        "恐慌指数"
+      ],
+      "sources": [
+        "cboe-vix",
+        "ext-fred"
+      ],
+      "metric": "VIX 每日收盘值",
+      "hint": "取每日收盘值，核对时区和缺失日期。"
+    },
+    {
+      "id": "sp",
+      "label": "标普 500 指数",
+      "subject": "经济金融",
+      "words": [
+        "标普500",
+        "标普 500",
+        "标普指数",
+        "s&p 500",
+        "sp500",
+        "s&p500"
+      ],
+      "sources": [
+        "ext-fred",
+        "13542752"
+      ],
+      "metric": "指数收盘值，收益率另算",
+      "hint": "先确认是价格指数还是含分红的总回报指数。"
+    },
+    {
+      "id": "cn-index",
+      "label": "A 股指数行情",
+      "subject": "经济金融",
+      "words": [
+        "沪深300",
+        "沪深 300",
+        "上证综指",
+        "中证500",
+        "中证1000",
+        "深证成指",
+        "创业板指",
+        "A股指数",
+        "A股日收益",
+        "A股市场",
+        "A股收益",
+        "A股回报",
+        "大盘收益",
+        "市场收益率",
+        "指数回报率",
+        "指数收益",
+        "指数日收盘价",
+        "指数收盘价",
+        "收盘点位",
+        "CSI 300",
+        "CSI300",
+        "000300",
+        "IDX_Idxtrd",
+        "Idxtrd05"
+      ],
+      "sources": [
+        "13542762",
+        "16044525",
+        "16043725",
+        "cn-csi",
+        "13543222"
+      ],
+      "metric": "按指数代码取交易日和收盘点位，计算相邻交易日收益",
+      "hint": "先确定指数代码和收益口径。跨市场事件按时区对齐到下一个可交易日。",
+      "notes": {
+        "16044525": "指数行情 → 历史收盘价。按交易日对齐，核对指数代码。",
+        "16043725": "指数行情 → 日收盘价。核对价格指数与全收益指数。",
+        "cn-csi": "按指数代码核对指数说明和行情范围，历史导出权限另查。"
+      },
+      "scope": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300|idxtrd",
+      "avoid": "个股|单只股票|股票代码|成分股权重|行业归属|申万一级|换手率"
+    },
+    {
+      "id": "cn-equity",
+      "label": "A 股个股行情",
+      "subject": "经济金融",
+      "words": [
+        "个股收益",
+        "股票收益率",
+        "日收益率",
+        "股票回报",
+        "股票价格",
+        "股价涨跌",
+        "个股日回报",
+        "股票日回报",
+        "换手率",
+        "成交额",
+        "股票收盘价",
+        "复权收盘价",
+        "个股日收益率",
+        "复权价"
+      ],
+      "sources": [
+        "13542762",
+        "16043725",
+        "16044525",
+        "13543222"
+      ],
+      "metric": "证券代码、交易日及个股收盘价或日收益",
+      "hint": "核对交易状态、复权方式和分红口径。",
+      "scope": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300",
+      "avoid": "美股|港股|指数收盘|指数日收盘|指数收益|指数回报"
+    },
+    {
+      "id": "cn-industry",
+      "label": "申万行业分类",
+      "subject": "经济金融",
+      "words": [
+        "申万一级",
+        "申万行业",
+        "行业归属",
+        "行业代码",
+        "行业分类",
+        "行业分组",
+        "行业类别",
+        "所属行业",
+        "一级行业",
+        "申万二级",
+        "申万三级",
+        "申万分类",
+        "行业标签",
+        "SW一级"
+      ],
+      "sources": [
+        "16043725",
+        "16044525",
+        "cn-swi",
+        "13542762"
+      ],
+      "metric": "证券代码、行业代码及分类生效区间",
+      "hint": "按交易日匹配当时生效的分类版本。成长和价值标签另查风格分类。",
+      "scope": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300",
+      "avoid": "仅按风格|证监会行业|GICS|国民经济行业|SIC分类"
+    },
+    {
+      "id": "stock",
+      "label": "美股行业收益",
+      "subject": "经济金融",
+      "words": [
+        "行业收益",
+        "板块收益",
+        "行业指数",
+        "板块指数",
+        "各板块",
+        "板块波动",
+        "行业波动",
+        "板块回报",
+        "行业回报",
+        "行业组合",
+        "美股收益",
+        "股票收益率",
+        "股票回报",
+        "日收益率",
+        "行业股票",
+        "sector returns",
+        "industry portfolios"
+      ],
+      "sources": [
+        "13542752",
+        "french-ind"
+      ],
+      "metric": "行业组合日收益，可按窗口计算波动率",
+      "hint": "统一行业分类和权重，按日整理收益率，再按研究窗口计算。",
+      "scope": "美股|标普|道琼斯|纳斯达克|s&p|crsp|us stocks|industry portfolios|美国股市|美国股票",
+      "avoid": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300"
+    },
+    {
+      "id": "ust10",
+      "label": "美国十年期国债收益率",
+      "subject": "经济金融",
+      "words": [
+        "10年期美债",
+        "10年期美国国债",
+        "美国10年期",
+        "美国十年期",
+        "十年期美债",
+        "美国国债10年",
+        "十年美债",
+        "10年美债",
+        "美债10年",
+        "美债十年",
+        "10年期国债收益率",
+        "10-year treasury",
+        "10 year treasury",
+        "DGS10",
+        "美债十年期",
+        "10 年期美债",
+        "美债 10 年",
+        "10 年期美国国债",
+        "美国 10 年期",
+        "10年美国国债",
+        "美国10年国债",
+        "美国十年国债",
+        "10Y美债",
+        "美债10Y",
+        "美国10Y国债",
+        "10Y Treasury"
+      ],
+      "sources": [
+        "ext-fred",
+        "us-treasury",
+        "16043725",
+        "16044525"
+      ],
+      "metric": "美国十年期国债日收益率（%）",
+      "hint": "固定期限收益率按交易日对齐。收益率差乘 100 转为基点。",
+      "notes": {
+        "ext-fred": "10 年期固定期限国债日收益率，非逐笔收盘报价。",
+        "us-treasury": "选 Daily Treasury Par Yield Curve Rates 的 10 Yr 列。"
+      },
+      "scope": "美国|美债|US Treasury|DGS10|10.year treasury",
+      "avoid": "中国国债|中国10年|中国十年|实际收益率|通胀保值|2年期|两年期|30年期|5年期|3个月|利差|期限结构",
+      "supersedes": [
+        "bond-us"
+      ]
+    },
+    {
+      "id": "cny",
+      "label": "在岸人民币即期汇率",
+      "subject": "经济金融",
+      "words": [
+        "美元兑人民币",
+        "美元对人民币",
+        "人民币汇率",
+        "人民币兑美元",
+        "美元人民币",
+        "USD/CNY",
+        "USDCNY",
+        "USD CNY",
+        "在岸人民币"
+      ],
+      "sources": [
+        "cn-fx",
+        "16043725",
+        "16044525"
+      ],
+      "metric": "每美元折合人民币的在岸即期汇率",
+      "hint": "选择 16:30 收盘价。固定报价方向，区分中间价和离岸人民币。",
+      "avoid": "离岸|CNH|纽约午间|DEXCHUS|实际有效汇率|名义有效汇率|日元兑|欧元兑|远期汇率|仅用中间价|只用中间价",
+      "notes": {
+        "cn-fx": "按 16:30 收盘价取数，统一报价方向。中间价是另一种口径，不能混用。"
+      }
+    },
+    {
+      "id": "cnh",
+      "label": "离岸人民币汇率",
+      "subject": "经济金融",
+      "words": [
+        "离岸人民币",
+        "USD/CNH",
+        "USDCNH"
+      ],
+      "sources": [
+        "16043725",
+        "16044525"
+      ],
+      "metric": "美元兑离岸人民币汇率",
+      "hint": "明确报价时区及截点，用 CNH 口径。"
+    },
+    {
+      "id": "cny-ny",
+      "label": "纽约午间人民币汇率",
+      "subject": "经济金融",
+      "words": [
+        "DEXCHUS",
+        "纽约午间人民币",
+        "纽约午间买入价"
+      ],
+      "sources": [
+        "ext-fred"
+      ],
+      "metric": "纽约午间美元兑人民币买入价",
+      "hint": "仅适用于纽约午间口径，不能当作在岸收盘。",
+      "avoid": "16:30|收盘价"
+    },
+    {
+      "id": "cn-fundamentals",
+      "label": "上市公司财务指标",
+      "subject": "经济金融",
+      "words": [
+        "资产负债率",
+        "总资产",
+        "净利润",
+        "净资产收益率",
+        "营业收入",
+        "研发费用",
+        "研发投入",
+        "盈利能力",
+        "固定资产",
+        "经营现金流",
+        "ROA",
+        "ROE",
+        "市净率",
+        "市盈率"
+      ],
+      "sources": [
+        "13542762",
+        "16044525",
+        "16043725",
+        "ext-cninfo"
+      ],
+      "metric": "公司代码、报告期与公告日",
+      "hint": "按合并报表口径核对，区分报告期和首次披露日。",
+      "scope": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300|上市公司|境内公司",
+      "avoid": "美股|美国公司|港股"
+    },
+    {
+      "id": "cn-reports",
+      "label": "上市公司公告",
+      "subject": "经济金融",
+      "words": [
+        "上市公司公告",
+        "信息披露日期",
+        "公告原文",
+        "公司年报",
+        "年报全文",
+        "年度报告文本",
+        "年度报告原文"
+      ],
+      "sources": [
+        "ext-cninfo",
+        "ext-sse-disclosures",
+        "13542762"
+      ],
+      "metric": "公告标题、披露时间与原始文件",
+      "hint": "核对交易所、证券代码、公告版本及更正记录。",
+      "scope": "a\\s*股|沪深|中证|深圳成指|深证|上证|创业板|申万|国内上市|中国上市|中国股市|CSI\\s*300|000300|上市公司|境内公司",
+      "avoid": "美国公司|港股"
+    },
+    {
+      "id": "met-object",
+      "label": "大都会艺术博物馆藏品",
+      "subject": "艺术与设计",
+      "words": [
+        "材质",
+        "媒材",
+        "馆藏部门",
+        "藏品年代",
+        "制作年代",
+        "创作年代",
+        "藏品编号",
+        "创作年份",
+        "作品年代",
+        "馆藏门类",
+        "objectBeginDate",
+        "objectEndDate",
+        "objectID",
+        "medium",
+        "department"
+      ],
+      "sources": [
+        "hum-met"
+      ],
+      "metric": "藏品编号、门类、材质和年代区间",
+      "hint": "以藏品编号去重，保留不确定年代的上下界。",
+      "scope": "大都会艺术博物馆|大都会博物馆|metropolitan museum|the met\\b|metmuseum"
+    },
+    {
+      "id": "nhanes-body",
+      "label": "身体测量",
+      "subject": "健康与人口",
+      "words": [
+        "体重指数",
+        "体质指数",
+        "身体质量指数",
+        "BMI",
+        "BMXBMI",
+        "体质质量指数"
+      ],
+      "sources": [
+        "us-nhanes"
+      ],
+      "metric": "体重（kg）除以身高（m）的平方",
+      "hint": "核对调查期与体测权重，按 SEQN 连接。",
+      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民"
+    },
+    {
+      "id": "nhanes-bp",
+      "label": "血压测量",
+      "subject": "健康与人口",
+      "words": [
+        "收缩压",
+        "舒张压",
+        "血压测量",
+        "血压读数",
+        "BPXSY1",
+        "BPXDI1",
+        "systolic",
+        "diastolic",
+        "BPXOSY1",
+        "BPXODI1",
+        "BPXO_J"
+      ],
+      "sources": [
+        "us-nhanes"
+      ],
+      "metric": "按测量次序取血压读数（mmHg）",
+      "hint": "区分首次测量与多次读数均值，按调查期核查设备和方法。",
+      "scope": "NHANES|美国.*调查|美国人|美国成人|美国成年人|美国居民"
+    },
+    {
+      "id": "ageing",
+      "label": "中老年健康",
+      "subject": "健康与人口",
+      "words": [
+        "日常活动能力",
+        "失能状况",
+        "养老保险",
+        "照料时长",
+        "生活自理能力",
+        "ADL",
+        "认知能力",
+        "认知得分",
+        "握力",
+        "收缩压",
+        "舒张压",
+        "体质指数",
+        "BMI",
+        "慢性病数量",
+        "住院次数",
+        "就诊次数"
+      ],
+      "sources": [
+        "rd-charls",
+        "rd-cfps"
+      ],
+      "metric": "受访者、访问轮次及问卷或体测项目",
+      "hint": "核对年龄门槛、问卷版本及追踪样本，分清自报和体测。",
+      "scope": "老年|中老年|养老|CHARLS|中国居民|中国家庭|我国居民",
+      "avoid": "NHANES"
+    },
+    {
+      "id": "bibliography",
+      "label": "论文学术影响",
+      "subject": "学术文献",
+      "words": [
+        "发表年",
+        "文献量",
+        "发表量",
+        "刊载年份",
+        "论文发表",
+        "文献数",
+        "发表时间",
+        "论文数",
+        "publication_year",
+        "publication_date",
+        "论文标题",
+        "出版年份"
+      ],
+      "sources": [
+        "tech-oa",
+        "tech-cr",
+        "13543632",
+        "rd-pubmed"
+      ],
+      "metric": "作品标识、出版时间和题录",
+      "hint": "先按 DOI 或作品标识去重，核对在线发表与正式出版日期。",
+      "scope": "论文|文献|期刊|发表|OpenAlex|Crossref|科研|DOI|学术"
+    },
+    {
+      "id": "history-pages",
+      "label": "近代报刊版面",
+      "subject": "历史与地方",
+      "words": [
+        "版次",
+        "版面",
+        "刊期",
+        "出版日期",
+        "报刊名",
+        "版位",
+        "刊登位置",
+        "报纸名称",
+        "广告面积",
+        "广告数量",
+        "期号",
+        "广告占比",
+        "版面位置",
+        "广告频次",
+        "每期广告",
+        "广告文本",
+        "广告主",
+        "广告类别",
+        "刊登版位",
+        "报纸日期",
+        "广告版面",
+        "版内序号",
+        "广告版位"
+      ],
+      "sources": [
+        "14697245",
+        "13544532",
+        "13544122",
+        "13544112"
+      ],
+      "metric": "报纸名称、日期、版次和影像",
+      "hint": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
+      "scope": "近代|民国|晚清|历史报刊|近现代|申报|报刊广告|报纸广告",
+      "supersedes": [
+        "hum-papers"
+      ],
+      "notes": {
+        "14697245": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
+        "13544532": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
+        "13544122": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。",
+        "13544112": "查原版影像，按报名、日期和版次定位。位置、面积和类别需要自行编码。"
+      }
+    },
+    {
+      "id": "case-elements",
+      "label": "裁判文书要素",
+      "subject": "法律与政策",
+      "words": [
+        "法院层级",
+        "案件类型",
+        "裁判年份",
+        "审理期限",
+        "支持比例",
+        "原告胜诉",
+        "判决金额",
+        "赔偿金额",
+        "纠纷类型",
+        "支持金额",
+        "裁判时间",
+        "裁判年度",
+        "审理天数",
+        "判决支持",
+        "案件数量",
+        "案由类别",
+        "裁判结果",
+        "诉讼标的额"
+      ],
+      "sources": [
+        "rd-wenshu",
+        "rd-case",
+        "13543162"
+      ],
+      "metric": "案号、审级、法院、日期与裁判主文",
+      "hint": "按案号和审级去重，区分典型案例和文书样本。",
+      "scope": "判决|诉讼|裁判|法院|纠纷|仲裁|案件",
+      "avoid": "美国法院|国际仲裁|英美法"
+    },
+    {
+      "id": "climate-grid",
+      "label": "再分析气象网格",
+      "subject": "地球与环境",
+      "words": [
+        "网格降水",
+        "格点气温",
+        "2米气温",
+        "2m temperature",
+        "10米风速",
+        "2m_temperature",
+        "逐小时降水",
+        "逐小时气温",
+        "再分析气温",
+        "格点降水",
+        "再分析降水",
+        "气温场"
+      ],
+      "sources": [
+        "geo-era"
+      ],
+      "metric": "格点、时刻与要素值",
+      "hint": "核对 UTC、空间分辨率、累计量起止时刻和单位。",
+      "avoid": "地面站|站点实测"
+    },
+    {
+      "id": "material-energy",
+      "label": "材料稳定性",
+      "subject": "工程与材料",
+      "words": [
+        "形成能",
+        "凸包能",
+        "稳定性判据",
+        "距凸包能",
+        "能量高于凸包",
+        "每原子能量",
+        "formation_energy_per_atom",
+        "energy_above_hull",
+        "formation energy",
+        "分解能"
+      ],
+      "sources": [
+        "tech-mp"
+      ],
+      "metric": "按结构标识取每原子能量",
+      "hint": "先对齐计算方法和材料版本，区分计算值与实验值。"
+    },
+    {
+      "id": "nutrition",
+      "label": "家庭调查中的个人信息",
+      "subject": "社会与教育",
+      "words": [
+        "性别",
+        "受访者年龄",
+        "出生年份",
+        "户口性质",
+        "婚姻状态",
+        "个体编号",
+        "家庭编号",
+        "调查轮次",
+        "访问年份"
+      ],
+      "sources": [
+        "rd-cfps",
+        "rd-cgss",
+        "rd-charls"
+      ],
+      "metric": "问卷编号与调查年份",
+      "hint": "同一期内核对受访者或家庭编号，跨期使用追踪键。",
+      "scope": "CFPS|CGSS|CHARLS|中国家庭|中国居民调查|中国综合社会调查|家庭追踪|中国中老年"
+    },
+    {
+      "id": "corpus-context",
+      "label": "语料上下文",
+      "subject": "文学与传播",
+      "words": [
+        "语料年代",
+        "语料年份",
+        "词性标注",
+        "上下文",
+        "共现窗口",
+        "体裁分布",
+        "语料规模",
+        "语料总词数",
+        "语料来源",
+        "总词数",
+        "文本体裁",
+        "词例",
+        "语体",
+        "篇章长度"
+      ],
+      "sources": [
+        "hum-bcc",
+        "hum-ccl"
+      ],
+      "metric": "语料子库、词例和可比较的总词数",
+      "hint": "统一分词、检索式和分母，核查子库是否提供全文或仅检索例句。",
+      "scope": "词频|词义|词汇|词性|语料|搭配词|汉语|语义",
+      "avoid": "仅英文|英语语料"
+    },
+    {
+      "id": "algorithm-eval",
+      "label": "算法评测",
+      "subject": "计算与数学",
+      "words": [
+        "分类精度",
+        "训练时间",
+        "推理时间",
+        "运行时间",
+        "内存占用",
+        "分类准确率",
+        "误差率",
+        "AUC",
+        "召回率",
+        "F1值",
+        "F1-score",
+        "F1得分",
+        "macro-F1",
+        "宏平均F1"
+      ],
+      "sources": [
+        "tech-openml",
+        "tech-arxiv"
+      ],
+      "metric": "数据集版本、任务标识、划分与评测值",
+      "hint": "统一数据版本、硬件和评测协议。性能记录不足时自行运行。",
+      "scope": "算法|分类器|训练集|机器学习|神经网络|模型性能|OpenML|预测模型"
+    },
+    {
+      "id": "weather-site",
+      "label": "地面气象站观测",
+      "subject": "地球与环境",
+      "words": [
+        "站号",
+        "气象站编号",
+        "观测站点",
+        "站点坐标",
+        "观测台站",
+        "气象站代码",
+        "台站号",
+        "站点海拔"
+      ],
+      "sources": [
+        "geo-ghcn",
+        "geo-cma"
+      ],
+      "metric": "气象站号、日期、位置",
+      "hint": "核对迁站和观测时制。",
+      "scope": "气温|降水|风速|气象|GHCN"
+    },
+    {
+      "id": "ocean-track",
+      "label": "热带气旋轨迹",
+      "subject": "海洋与生态",
+      "words": [
+        "路径点",
+        "轨迹点",
+        "风暴路径",
+        "路径经纬度",
+        "中心气压",
+        "风暴强度",
+        "气旋编号",
+        "风暴风速",
+        "台风编号",
+        "中心经纬度",
+        "中心位置",
+        "移动速度",
+        "路径坐标",
+        "登陆时刻",
+        "路径纬度",
+        "路径经度",
+        "风暴中心经纬度",
+        "ISO_TIME"
+      ],
+      "sources": [
+        "geo-noaaty",
+        "geo-jmaty"
+      ],
+      "metric": "风暴编号、UTC 时刻和中心经纬度",
+      "hint": "按风暴编号和 UTC 时次对齐，保留资料机构和风速平均时长。",
+      "scope": "台风|热带气旋|风暴|IBTrACS|飓风|typhoon",
+      "supersedes": [
+        "geo-typhoon"
+      ]
+    },
+    {
+      "id": "budget",
+      "label": "地方财政收支",
+      "subject": "经济金融",
+      "words": [
+        "一般公共预算",
+        "地方财政收入",
+        "财政支出",
+        "公共财政收入",
+        "地方政府支出",
+        "地方财政支出",
+        "财政自给率",
+        "预算决算",
+        "政府性基金收入"
+      ],
+      "sources": [
+        "rd-local",
+        "13543502",
+        "13543892",
+        "ext-nbs-data"
+      ],
+      "metric": "分地区、年度取同一预算口径的收支额",
+      "hint": "区分本级和全口径、预算数和决算数。",
+      "avoid": "美国政府|美国财政|美国联邦|日本政府|德国政府"
+    },
+    {
+      "id": "bond-us",
+      "label": "美国国债期限结构",
+      "subject": "经济金融",
+      "words": [
+        "美债收益率",
+        "美债利率",
+        "美国国债收益率",
+        "年期美债",
+        "美国国债期限利差",
+        "美国国债利率",
+        "美债期限利差",
+        "美债利差",
+        "treasury yields"
+      ],
+      "sources": [
+        "us-treasury",
+        "ext-fred",
+        "16043725",
+        "16044525"
+      ],
+      "metric": "逐日记录各期限国债收益率",
+      "hint": "按具体期限选列，先统一日期和期限，再计算利差。",
+      "avoid": "实际收益率|通胀保值|实际利率"
+    },
+    {
+      "id": "bond-cn",
+      "label": "中国国债收益率",
+      "subject": "经济金融",
+      "words": [
+        "中国国债收益率",
+        "中债收益率",
+        "中债国债",
+        "年期国债收益率",
+        "中债曲线"
+      ],
+      "sources": [
+        "16043725",
+        "16044525",
+        "13543142",
+        "13542762"
+      ],
+      "metric": "按期限记录国债到期收益率",
+      "scope": "中国国债|中债|中国.*国债|国内国债|人民币国债",
+      "avoid": "美债|美国国债|DGS10",
+      "hint": "查国债收益率曲线，区分到期收益率、即期收益率和交易净价。"
+    },
+    {
+      "id": "fx-cross",
+      "label": "外汇行情",
+      "subject": "经济金融",
+      "words": [
+        "欧元兑人民币",
+        "日元兑人民币",
+        "人民币兑日元",
+        "人民币兑欧元",
+        "英镑兑人民币",
+        "美元兑日元",
+        "欧元兑美元",
+        "日元汇率",
+        "欧元汇率"
+      ],
+      "sources": [
+        "16043725",
+        "16044525",
+        "13543142"
+      ],
+      "metric": "按货币对与报价时点取汇率",
+      "hint": "核对基准货币、报价单位及当地收盘时点。"
+    },
+    {
+      "id": "nhanes-demo",
+      "label": "人口学信息与抽样设计",
+      "subject": "健康与人口",
+      "words": [
+        "RIDAGEYR",
+        "年龄",
+        "age",
+        "RIAGENDR",
+        "性别",
+        "gender",
+        "sex",
+        "RIDRETH3",
+        "种族",
+        "族裔",
+        "race_eth",
+        "INDFMPIR",
+        "收入贫困比",
+        "贫困收入比",
+        "家庭收入与贫困线",
+        "贫困收入率",
+        "WTMEC2YR",
+        "体检权重",
+        "MEC权重",
+        "SDMVPSU",
+        "抽样单元",
+        "伪PSU",
+        "SDMVSTRA",
+        "抽样分层",
+        "分层编码",
+        "DEMO_J"
+      ],
+      "sources": [
+        "us-nhanes"
+      ],
+      "metric": "用受访者编号对齐同一周期的人口信息与测量数据",
+      "scope": "NHANES|美国国家健康与营养调查|DEMO_J",
+      "hint": "按 SEQN 合并同一调查期，核对样本范围与权重。"
+    },
+    {
+      "id": "material-structure",
+      "label": "材料组成与计算记录",
+      "subject": "工程与材料",
+      "words": [
+        "材料标识",
+        "材料编号",
+        "材料ID",
+        "化学组成",
+        "化学式",
+        "材料组成",
+        "原子分数",
+        "组分比例",
+        "计算泛函",
+        "交换关联泛函",
+        "约化化学式",
+        "晶体组成",
+        "元素组成",
+        "多晶型",
+        "material_id",
+        "formula_pretty",
+        "MP编号",
+        "原子配比",
+        "材料唯一标识",
+        "材料标识符",
+        "material_key",
+        "mp-id"
+      ],
+      "scope": "材料|带隙|晶系|晶体|晶胞|半导体|Materials Project|material_id|formula_pretty",
+      "sources": [
+        "tech-mp",
+        "tech-cod",
+        "13543682"
+      ],
+      "metric": "材料标识、化学式、结构和计算记录",
+      "hint": "用材料标识关联结构和计算属性，按任务记录核对计算方法。"
+    },
+    {
+      "id": "bibliographic-metadata",
+      "label": "期刊、学科与署名",
+      "subject": "学术文献",
+      "words": [
+        "期刊名称",
+        "期刊名",
+        "期刊标识",
+        "来源期刊",
+        "期刊固定效应",
+        "期刊ISSN",
+        "ISSN",
+        "学科分类",
+        "学科领域",
+        "学科类别",
+        "署名人数",
+        "作者列表",
+        "作者数量",
+        "作者人数",
+        "合著人数",
+        "合作者数量",
+        "primary_location",
+        "primary_topic",
+        "authorships"
+      ],
+      "sources": [
+        "tech-oa",
+        "tech-cr",
+        "13543632"
+      ],
+      "metric": "按作品标识核对来源期刊、主题和署名",
+      "scope": "学术|论文|文章|文献|题录|期刊|OpenAlex|Scopus|Crossref|DOI|WoS|科学出版|研究成果",
+      "avoid": "学科专业排名|招生专业|作者性别|艺术家|小说作者",
+      "hint": "按 DOI 或作品标识去重，再核对期刊、主题分类和署名人数。"
+    }
+  ],
+  "schemas": [
+    {
+      "topics": [
+        "cn-index"
+      ],
+      "source": "13542762",
+      "match": "沪深\\s*300|中证\\d+|上证综指|指数(?:日)?收盘|CSI\\s*300|000300|Idxtrd05",
+      "table": "CSMAR · IDX_Idxtrd",
+      "code": "Idxtrd05",
+      "join": "Indexcd + Idxtrd01",
+      "note": "收盘点位。按代码和交易日排序，价格收益由相邻收盘值计算。核对缺市日、复权及分红口径。",
+      "avoid": "总回报|含红利|全收益|股息再投资|分钟|开盘|日内|周收盘|月收盘"
+    },
+    {
+      "topics": [
+        "ust10"
+      ],
+      "source": "ext-fred",
+      "match": "10\\s*年|十年|10.year|DGS10|10y",
+      "table": "FRED · DGS10",
+      "code": "DGS10",
+      "join": "观察日期",
+      "note": "10 年期固定期限名义收益率（%），变动 1 个百分点为 100 个基点。若要求指定时点的收盘报价，只能用作代理。",
+      "proof": "https://fred.stlouisfed.org/series/DGS10",
+      "avoid": "逐笔|日内|分钟|实时|指定收盘",
+      "proxy": "收盘|闭市"
+    },
+    {
+      "topics": [
+        "cny-ny"
+      ],
+      "source": "ext-fred",
+      "match": "DEXCHUS|纽约午间",
+      "table": "FRED · DEXCHUS",
+      "code": "DEXCHUS",
+      "join": "观察日期",
+      "note": "纽约午间人民币买入价，单位为元/美元。",
+      "proof": "https://fred.stlouisfed.org/series/DEXCHUS"
+    },
+    {
+      "topics": [
+        "nhanes-body"
+      ],
+      "source": "us-nhanes",
+      "match": "体质指数|体重指数|身体质量指数|BMI",
+      "table": "NHANES 2017–2018 · BMX_J",
+      "code": "BMXBMI",
+      "join": "SEQN",
+      "note": "体测表的 BMI（kg/m²）。 合并后再核对两列同时非缺失及抽样权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BMX_J.htm",
+      "scope": "2017|2018|BMX_J",
+      "start": 2017,
+      "end": 2018,
+      "avoid": "多次平均|平均血压"
+    },
+    {
+      "topics": [
+        "nhanes-bp"
+      ],
+      "source": "us-nhanes",
+      "match": "BPXOSY1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)收缩压|(?:首次|第一次)收缩压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)",
+      "table": "NHANES 2017–2018 · BPXO_J",
+      "code": "BPXOSY1",
+      "join": "SEQN",
+      "note": "电子示波法第 1 次收缩压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPXO_J.htm",
+      "scope": "2017|2018|BPXO_J",
+      "start": 2017,
+      "end": 2018,
+      "avoid": "多次平均|平均血压|听诊法"
+    },
+    {
+      "topics": [
+        "nhanes-bp"
+      ],
+      "source": "us-nhanes",
+      "match": "首次收缩压|第一次收缩压|BPXSY1",
+      "table": "NHANES 2017–2018 · BPX_J",
+      "code": "BPXSY1",
+      "join": "SEQN",
+      "note": "听诊法。第 1 次收缩压（mmHg），不能当作多次读数的平均值。 合并后再核对两列同时非缺失及抽样权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm",
+      "scope": "2017|2018|BPX_J",
+      "start": 2017,
+      "end": 2018,
+      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙"
+    },
+    {
+      "topics": [
+        "nhanes-bp"
+      ],
+      "source": "us-nhanes",
+      "match": "BPXODI1|(?:示波|电子血压|oscillometric|欧姆龙).{0,20}(?:首次|第一次)舒张压|(?:首次|第一次)舒张压.{0,20}(?:示波|电子血压|oscillometric|欧姆龙)",
+      "table": "NHANES 2017–2018 · BPXO_J",
+      "code": "BPXODI1",
+      "join": "SEQN",
+      "note": "电子示波法第 1 次舒张压（mmHg）。与 BPX_J 听诊法区分，按体检样本设计分析。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPXO_J.htm",
+      "scope": "2017|2018|BPXO_J",
+      "start": 2017,
+      "end": 2018,
+      "avoid": "多次平均|平均血压|听诊法"
+    },
+    {
+      "topics": [
+        "nhanes-bp"
+      ],
+      "source": "us-nhanes",
+      "match": "首次舒张压|第一次舒张压|BPXDI1",
+      "table": "NHANES 2017–2018 · BPX_J",
+      "code": "BPXDI1",
+      "join": "SEQN",
+      "note": "听诊法。第 1 次舒张压（mmHg）。 合并后再核对两列同时非缺失及抽样权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm",
+      "scope": "2017|2018|BPX_J",
+      "start": 2017,
+      "end": 2018,
+      "avoid": "多次平均|平均血压|BPXO|电子血压|示波|oscillometric|欧姆龙"
+    },
+    {
+      "topics": [
+        "tech-gap"
+      ],
+      "source": "tech-mp",
+      "match": "带隙|能隙|band[ _-]?gap",
+      "table": "Materials Project · Summary",
+      "code": "band_gap",
+      "join": "material_id",
+      "note": "计算带隙（eV）。结构不同的同分子式记录不要合并，核对计算方法。",
+      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/examples",
+      "avoid": "光学|实验|实测|光致|吸收边|测量值"
+    },
+    {
+      "topics": [
+        "met-object"
+      ],
+      "source": "hum-met",
+      "match": "创作年代|制作年代|藏品年代|作品年代|创作年份|objectBeginDate|objectEndDate",
+      "table": "The Met · Objects",
+      "code": "objectBeginDate + objectEndDate",
+      "join": "objectID",
+      "note": "起止年份是区间，不能都折成一个确切创作年。",
+      "proof": "https://metmuseum.github.io/"
+    },
+    {
+      "topics": [
+        "met-object"
+      ],
+      "source": "hum-met",
+      "match": "媒材|材质|medium",
+      "table": "The Met · Objects",
+      "code": "medium",
+      "join": "objectID",
+      "note": "原始媒材文本需另行编码，保留复合材料。",
+      "proof": "https://metmuseum.github.io/"
+    },
+    {
+      "topics": [
+        "met-object"
+      ],
+      "source": "hum-met",
+      "match": "馆藏部门|department",
+      "table": "The Met · Objects",
+      "code": "department",
+      "join": "objectID",
+      "note": "馆藏部门不同于材料类别。",
+      "proof": "https://metmuseum.github.io/"
+    },
+    {
+      "topics": [
+        "tech-cited"
+      ],
+      "source": "tech-oa",
+      "match": "被引|引用次数|citation count|cited_by_count|引用量",
+      "table": "OpenAlex · Works",
+      "code": "cited_by_count",
+      "join": "作品 ID / DOI",
+      "note": "累计被引次数随快照变化。记录查询日，固定窗口另算。",
+      "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
+      "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+    },
+    {
+      "topics": [
+        "tech-access"
+      ],
+      "source": "tech-oa",
+      "match": "开放获取|OA状态|is_oa",
+      "table": "OpenAlex · Works",
+      "code": "open_access.is_oa",
+      "join": "作品 ID / DOI",
+      "note": "布尔值，用于区分开放与未开放。",
+      "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
+      "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+    },
+    {
+      "topics": [
+        "bibliography",
+        "tech-doi"
+      ],
+      "source": "tech-oa",
+      "match": "发表年|出版年|publication_year",
+      "table": "OpenAlex · Works",
+      "code": "publication_year",
+      "join": "作品 ID / DOI",
+      "note": "采用记录中的出版年份。",
+      "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
+      "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+    },
+    {
+      "topics": [
+        "tech-affil"
+      ],
+      "source": "tech-oa",
+      "match": "合著机构|作者单位|作者机构|authorships|机构数量",
+      "table": "OpenAlex · Works",
+      "code": "authorships[].institutions",
+      "join": "作品 ID / DOI",
+      "note": "按机构标识去重，缺省机构不能直接编码为无合作。",
+      "proof": "https://api.openalex.org/works/https://doi.org/10.1038/nature12373",
+      "scope": "OpenAlex|开放获取|论文|学术|期刊|学刊|文献|科研|doi",
+      "avoid": "知网|仅用WOS|仅用Web of Science|专利|排除自引|去除自引|去自引|分年被引|年内被引|三年被引|两年被引|固定窗口|引文网络|自引率|PubMed|PMID|Scopus|Crossref|WoS|Web of Science"
+    },
+    {
+      "topics": [
+        "geo-rain"
+      ],
+      "source": "geo-ghcn",
+      "match": "降雨量|降水量|日降水|雨量|PRCP",
+      "table": "NOAA · GHCN-Daily 原始 .dly",
+      "code": "PRCP",
+      "join": "站号 + 日期",
+      "note": "日降水量以 0.1 mm 编码，核对质量与累计标志。 原始文件 -9999 为缺测。",
+      "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
+      "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+    },
+    {
+      "topics": [
+        "geo-temp"
+      ],
+      "source": "geo-ghcn",
+      "match": "最高气温|日最高温|TMAX",
+      "table": "NOAA · GHCN-Daily 原始 .dly",
+      "code": "TMAX",
+      "join": "站号 + 日期",
+      "note": "日最高气温以 0.1 °C 编码。 原始文件 -9999 为缺测。",
+      "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
+      "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+    },
+    {
+      "topics": [
+        "geo-temp"
+      ],
+      "source": "geo-ghcn",
+      "match": "最低气温|日最低温|TMIN",
+      "table": "NOAA · GHCN-Daily 原始 .dly",
+      "code": "TMIN",
+      "join": "站号 + 日期",
+      "note": "日最低气温以 0.1 °C 编码。 原始文件 -9999 为缺测。",
+      "proof": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt",
+      "scope": "GHCN|地面站|气象站|站点|台站|日降水|日最高|日最低|逐日",
+      "avoid": "网格|格点|逐小时|再分析|卫星|ERA5|小时降水|预报|月度产品"
+    },
+    {
+      "topics": [
+        "ocean-track",
+        "geo-typhoon"
+      ],
+      "source": "geo-noaaty",
+      "match": "路径|轨迹|经纬度|中心位置|风暴编号|气旋编号|台风编号|ISO_TIME",
+      "table": "NOAA · IBTrACS v4r01",
+      "code": "SID + ISO_TIME + LAT + LON",
+      "join": "SID + ISO_TIME",
+      "note": "ISO_TIME 为 UTC，核对换日与经度跨界。",
+      "proof": "https://www.ncei.noaa.gov/sites/default/files/2025-09/IBTrACS_v04r01_column_documentation.pdf",
+      "avoid": "日本气象厅|JMA|CMA|USA_WIND"
+    },
+    {
+      "topics": [
+        "ocean-track",
+        "geo-typhoon"
+      ],
+      "source": "geo-noaaty",
+      "match": "WMO_WIND|最大持续风速|中心附近最大风速|台风最大风速",
+      "table": "NOAA · IBTrACS v4r01",
+      "code": "WMO_WIND",
+      "join": "SID + ISO_TIME",
+      "note": "报告机构的最大持续风速，原单位为节。先核对机构和平均时长，转米/秒时乘 0.514444，不混合不同测风标准。",
+      "proof": "https://www.ncei.noaa.gov/sites/default/files/2025-09/IBTrACS_v04r01_column_documentation.pdf",
+      "avoid": "日本气象厅|JMA|CMA|USA_WIND"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "RIDAGEYR|年龄|age",
+      "code": "RIDAGEYR",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "筛查年龄（岁）。80 岁及以上合并编码，不能推断确切年龄。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "RIAGENDR|性别|gender|sex",
+      "code": "RIAGENDR",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "按本期人口表编码分类，核对缺失值。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "RIDRETH3|种族|族裔|race_eth",
+      "code": "RIDRETH3",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "按本期族裔分组编码，保留亚裔分组。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "INDFMPIR|收入贫困比|贫困收入比|家庭收入与贫困线|贫困收入率",
+      "code": "INDFMPIR",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "家庭收入相对贫困线之比。5 及以上合并编码。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "WTMEC2YR|体检权重|MEC权重",
+      "code": "WTMEC2YR",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "两年期体检样本权重。使用特殊子样本时另核权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "SDMVPSU|抽样单元|伪PSU",
+      "code": "SDMVPSU",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "公开文件中的抽样单元编码，需配合分层和权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "nhanes-demo"
+      ],
+      "source": "us-nhanes",
+      "match": "SDMVSTRA|抽样分层|分层编码",
+      "code": "SDMVSTRA",
+      "table": "NHANES 2017–2018 · DEMO_J",
+      "join": "SEQN",
+      "scope": "2017|2018|DEMO_J",
+      "start": 2017,
+      "end": 2018,
+      "note": "公开文件中的抽样分层编码，需配合抽样单元和权重。",
+      "proof": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm"
+    },
+    {
+      "topics": [
+        "geo-sst"
+      ],
+      "source": "geo-oisst",
+      "match": "OISST|逐日海表温度|逐日海温|日均海表温度|海温日值|日海温",
+      "avoid": "逐时|小时海温|原位|浮标|船测|实测站点|再分析|ERA5|GHRSST|MODIS|珊瑚礁站",
+      "table": "NOAA OISST v2.1",
+      "code": "sst",
+      "join": "time + lat + lon",
+      "note": "日尺度分析的海表温度（°C），网格 0.25°。检查陆地掩膜，按文件元数据解码。距平与前后差另算。",
+      "proof": "https://www.ncei.noaa.gov/thredds/ncss/grid/OisstBase/NetCDF/V2.1/AVHRR/202202/oisst-avhrr-v02r01.20220224.nc/dataset.html"
+    },
+    {
+      "topics": [
+        "material-structure"
+      ],
+      "source": "tech-mp",
+      "match": "材料(?:唯一)?标识|材料编号|材料ID|material_id|material_key|MP编号|mp-id",
+      "table": "Materials Project · Summary",
+      "code": "material_id",
+      "join": "material_id",
+      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
+      "note": "在同一版数据中按材料标识关联结构和属性。计算任务另按 task_id 区分。",
+      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
+    },
+    {
+      "topics": [
+        "material-structure"
+      ],
+      "source": "tech-mp",
+      "match": "化学式|组成|组分|原子分数|formula_pretty",
+      "table": "Materials Project · Summary",
+      "code": "formula_pretty",
+      "join": "material_id",
+      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
+      "note": "显示化学式用于核对组成。不同晶型可能同式，原子分数需按元素计量另算。",
+      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
+    },
+    {
+      "topics": [
+        "material-structure"
+      ],
+      "source": "tech-mp",
+      "match": "计算泛函|交换关联泛函|origins",
+      "table": "Materials Project · Summary",
+      "code": "origins",
+      "join": "material_id",
+      "avoid": "实测|仅用晶体学|仅用ICSD|仅用COD|实验测量",
+      "note": "由具体属性的 origins 追溯 task_id，再查对应计算条目的 run_type。不能根据材料名称推断泛函。",
+      "proof": "https://docs.materialsproject.org/downloading-data/using-the-api/querying-data"
+    },
+    {
+      "topics": [
+        "bibliographic-metadata"
+      ],
+      "source": "tech-oa",
+      "match": "期刊名|期刊标识|来源期刊|期刊固定效应|ISSN|primary_location",
+      "table": "OpenAlex · Works",
+      "code": "primary_location.source.issn_l",
+      "join": "id 或 DOI",
+      "note": "先检查来源类型为期刊，再取 ISSN-L。缺失值保留，用来源 ID 交叉核实。",
+      "avoid": "仅用WOS|知网|PubMed|Scopus|Crossref|Web of Science|中科院分区|JCR分区|仅按期刊学科",
+      "proof": "https://help.openalex.org/data/works/attributes/"
+    },
+    {
+      "topics": [
+        "bibliographic-metadata"
+      ],
+      "source": "tech-oa",
+      "match": "学科分类|学科领域|学科类别|primary_topic",
+      "table": "OpenAlex · Works",
+      "code": "primary_topic.field.id",
+      "join": "id 或 DOI",
+      "note": "采用作品主主题所属领域。与期刊学科分类不同，不能混用。",
+      "avoid": "仅用WOS|知网|PubMed|Scopus|Crossref|Web of Science|中科院分区|JCR分区|仅按期刊学科",
+      "proof": "https://help.openalex.org/data/works/attributes/"
+    },
+    {
+      "topics": [
+        "bibliographic-metadata"
+      ],
+      "source": "tech-oa",
+      "match": "署名人数|作者列表|作者数量|作者人数|合著人数|合作者数量|authorships",
+      "table": "OpenAlex · Works",
+      "code": "authorships",
+      "join": "id 或 DOI",
+      "note": "按作品统计署名记录，检查作者 ID 和列表是否截断。署名数不等于去重后的自然人数。",
+      "avoid": "仅用WOS|知网|PubMed|Scopus|Crossref|Web of Science|中科院分区|JCR分区|仅按期刊学科",
+      "proof": "https://help.openalex.org/data/works/attributes/"
+    }
+  ],
+  "primary": "自行设计问卷|自编问卷|本次问卷|自行发放|实地访谈|现场访谈|半结构式访谈|现场记录|现场拍摄|自行拍摄|问卷新采|现场测量|现场观察|实地观察|自建实验|自行招募|自采样本|本次实验|本次访谈|自行施测|受试者招募|自填日记|自主采集|亲自测量|本次调查|实验组随机|随机分组|参与者自报|自行调查|自设量表|受访者自述|fieldwork|own survey",
+  "noAutomatic": [
+    "sci-paper",
+    "ai-use",
+    "learn-eval",
+    "campus-fauna",
+    "social-pets",
+    "social-students"
+  ],
+  "guards": {
+    "rd-policy": {
+      "avoid": "降息|加息|美联储|FOMC|政策方向|利率政策|货币政策|隐含概率"
+    },
+    "tech-corpus": {
+      "avoid": "词频|词性|每百万词|总词数|搭配词"
+    },
+    "geo-temp": {
+      "avoid": "海温|海表|OISST|水温|体感|地表温度|地温|室温|炉温|烧结|热处理|材料温度|加工温度|温度系数"
+    },
+    "geo-lst": {
+      "avoid": "室温|海水温度|海表温度"
+    },
+    "tech-cited": {
+      "avoid": "法条引用|引用法条|法律引用|专利引[用证]|古籍引用|文书引用|诗词引用"
+    },
+    "tech-mlset": {
+      "avoid": "行业分类|分类标准|植物分类|物种分类"
+    },
+    "rd-judgment": {
+      "avoid": "病例|个案访谈|美国法院|国际仲裁|案例教学|营销案例"
+    },
+    "rd-work": {
+      "avoid": "就业人数预测|劳动岗位需求|版税|稿费"
+    },
+    "rd-macro": {
+      "avoid": "地级市|市辖区|各区县|各省|省级|城市GDP|地区生产总值"
+    },
+    "social-home": {
+      "avoid": "材料|动物栖息"
+    },
+    "geo-typhoon": {
+      "scope": "台风|热带气旋|风暴|IBTrACS|飓风|typhoon|best track|WMO_WIND|USA_WIND|热带低压"
+    },
+    "tech-doi": {
+      "scope": "学术|论文|期刊|题录|文献|会议|科研|doi|论文库|openalex|crossref|publication_year"
+    },
+    "geo-occ": {
+      "scope": "物种|植物|动物|水鸟|鸟类|鱼类|生物多样性|GBIF|OBIS|occurrence|生态|海洋|珊瑚|鸟种|鱼种|海鸟"
+    },
+    "hum-papers": {
+      "avoid": "学术期刊论文"
+    },
+    "tech-access": {
+      "avoid": "源代码|软件|代码仓库|代码开源"
+    },
+    "geo-green": {
+      "avoid": "绿色金融|绿色信贷"
+    },
+    "geo-wind": {
+      "avoid": "风格|股票|风电企业|风向标|中心附近最大风速|台风中心|最佳路径|热带气旋|台风风速"
+    },
+    "tech-gap": {
+      "avoid": "性别差距|研究空白|工资差距"
+    },
+    "rd-income": {
+      "avoid": "小说收入|稿费|版税|营业收入|财政收入|旅游收入|企业收入|公司收入|出口收入|门票收入|电影收入|广告收入|营业总收入"
+    },
+    "tech-ai": {
+      "avoid": "模型估计|回归模型|模型参数|模型选择|金融模型|计量模型"
+    },
+    "geo-sst": {
+      "avoid": "大气温度|室温|陆地表面温度"
+    },
+    "arts-book": {
+      "avoid": "作者版税|图书版税|版税收入|稿酬|稿费"
+    },
+    "rd-pisa-score": {
+      "scope": "学生|学业|学习|考试|测验|教育|学校|PISA|数学|阅读|科学素养|考得|PV[0-9]+(?:MATH|READ|SCIE)|plausible value",
+      "avoid": "原子分数|质量分数|摩尔分数|体积分数|风险分数|置信分数|评分函数|预测分数|模型分数|匹配分数|分数阶|分数形式"
+    },
+    "br-isbn": {
+      "avoid": "报刊|报纸|广告|报名|版位|第几版|版内|头版|末版|原报|期刊论文|学术论文"
+    }
+  },
+  "sourceGuards": {
+    "student-study": {
+      "avoid": "我国|中国|国内|小学|日本|韩国|美国|高校|大学|研究生|本科|幼儿|PISA"
+    },
+    "rd-pisa": {
+      "avoid": "高校|大学生|本科生|研究生|幼儿园|小学生|大学校园"
+    },
+    "geo-psmsl": {
+      "scope": "厦门|Xiamen|PSMSL"
+    },
+    "geo-fjair": {
+      "scope": "福建|厦门|漳州|泉州|福州|南平|莆田|三明|龙岩|宁德"
+    },
+    "geo-xmo": {
+      "scope": "厦门|Xiamen|厦大|福建"
+    },
+    "geo-coast": {
+      "scope": "福建|厦门|漳州|泉州|福州|莆田|宁德"
+    },
+    "rd-nhc": {
+      "avoid": "逐年|年度面板|省级|地级市|各省|各市|县级"
+    },
+    "tech-oa": {
+      "avoid": "自编问卷|个人睡眠时长|受访者自报"
+    },
+    "rd-cfps": {
+      "avoid": "本校学生|本校大学生|厦大学生|我校学生|厦大本科生"
+    },
+    "rd-charls": {
+      "avoid": "幼儿|小学生|青少年|未成年人|大学生"
+    },
+    "13542752": {
+      "avoid": "沪深|申万|A股个股|A股日收益|股票A股"
+    },
+    "french-ind": {
+      "avoid": "GICS|申万|沪深|A股"
+    },
+    "us-nhanes": {
+      "avoid": "中国居民|我国居民|中国成人|中国人群|中国学生|中国老年"
+    },
+    "cn-csi": {
+      "avoid": "个股日收益|个股收盘|股票代码|单只股票|个股回报"
+    },
+    "cme-fedwatch": {
+      "avoid": "仅用OIS|只用OIS|仅用隔夜指数掉期|仅用实际利率"
+    },
+    "ext-fred": {
+      "avoid": "仅用在岸|仅在岸"
+    },
+    "rd-wenshu": {
+      "avoid": "美国法院|外国法院|日本法院|德国法院|法国法院|英国法院|美国判决|欧盟法院"
+    },
+    "rd-case": {
+      "avoid": "美国法院|外国法院|日本法院|德国法院|法国法院|英国法院|美国判决|欧盟法院"
+    }
+  },
+  "contextual": {
+    "rd-charls": "中老年|老年人|65岁|60岁|养老|退休|CHARLS",
+    "rd-cfps": "家庭追踪|家庭面板|CFPS",
+    "rd-cgss": "中国综合社会调查|CGSS",
+    "rd-chfs": "家庭金融|CHFS",
+    "rd-pisa": "PISA|15岁|15 岁",
+    "geo-obis": "海洋|近海|海域|海岸|海水",
+    "tech-oa": "OpenAlex",
+    "geo-era": "ERA5|网格|格点|逐小时",
+    "geo-ghcn": "站点|气象站|GHCN",
+    "13544522": "人民日报",
+    "14697245": "民国报纸|民国报刊",
+    "16044525": "Choice金融|Choice终端",
+    "16043725": "iFinD"
+  },
+  "ambiguous": [
+    "choice",
+    "wind",
+    "who",
+    "bcc",
+    "ccl",
+    "the met",
+    "东方财富",
+    "沪深300",
+    "csi 300",
+    "申万行业分类",
+    "申万行业分类标准",
+    "世界银行",
+    "公开",
+    "全国",
+    "cpi",
+    "gdp",
+    "pisa",
+    "us treasury",
+    "中国货币网"
+  ],
+  "tight": [
+    "expect",
+    "shock",
+    "rate",
+    "meeting",
+    "cn-index",
+    "cn-industry",
+    "cn-equity",
+    "cny",
+    "cnh",
+    "cny-ny",
+    "ust10",
+    "stock",
+    "vol",
+    "sp",
+    "ois",
+    "nhanes-body",
+    "nhanes-bp",
+    "met-object",
+    "geo-sst",
+    "geo-lst",
+    "nhanes-demo",
+    "history-pages"
+  ],
+  "derived": [
+    {
+      "title": "^(?:跨市场)?(?:交易日|交易时间|事件日|日期|时区)(?:对齐|映射|匹配|对应)(?:表|关系|键|规则|变量)?$",
+      "code": "日期匹配",
+      "note": "先统一时区，按观测时点匹配当时已公布的记录。保留两侧原日期，跨市场不能直接按同名日期合并。"
+    },
+    {
+      "title": "^(?:空间|时空|样本|观测|数据|记录|跨表)?(?:匹配键|合并键|连接键|联合主键|复合主键|关联键|对齐键)$",
+      "code": "合并键",
+      "note": "从原表提取对象标识与时间，统一单位和粒度。合并前检查键是否唯一，保留未匹配记录。"
+    },
+    {
+      "title": "^(?:网格编号|网格标识|网格编码|网格ID|格网编号|grid[_ ]?id)$",
+      "scope": "网格|格网",
+      "code": "网格编号",
+      "note": "用同一投影、固定原点和行列号生成，各图层复用同一网格。"
+    }
+  ]
+}

@@ -30,6 +30,29 @@ class FieldEvidence(unittest.TestCase):
             self.assertFalse(v["candidates"])
             self.assertEqual(v["field_check"]["status"], "gap")
 
+    def test_measurement_precedence(self):
+        q = "NHANES 2017–2018 体格检查"
+        a,b,c = route(q, [("首次收缩压","BPXOSY1 读数"), ("首次收缩压","听诊法"),
+                          ("收入水平","家庭收入贫困比")])
+        self.assertEqual([r["field_check"]["code"] for r in (a,b,c)],["BPXOSY1","BPXSY1","INDFMPIR"])
+        later, = route("2019 至 2020 年 NHANES", [("首次收缩压","首次收缩压")])
+        self.assertNotIn("code",later["field_check"])
+        calc,measured = route("晶体材料比较", [("组成","化学式与原子分数"),("光学带隙","光致发光实验测量值")])
+        self.assertNotIn("rd-pisa",{s["id"] for s in calc["candidates"]})
+        self.assertNotIn("code",measured["field_check"])
+        self.assertNotIn("tech-mp",{s["id"] for s in measured["candidates"] if s["basis"]=="schema"})
+
+    def test_frequency_and_access(self):
+        generic,five_year,quoted = route("美国国债不同报价", [
+            ("美债收益率","逐日值，期限未定"),("五年期美债收益率","五年期美国国债收益率"),
+            ("10年期美债收益率","美国10年期国债收益率日收盘")])
+        self.assertTrue(all("code" not in r["field_check"] for r in (generic,five_year)))
+        self.assertEqual(quoted["field_check"]["status"],"proxy")
+        public, = route("A 股行情", [("指数收益率","沪深300收盘点位")],public_only=True)
+        self.assertNotIn("code",public["field_check"])
+        self.assertTrue(public["candidates"])
+        self.assertTrue(all(s["kind"]=="公开" for s in public["candidates"]))
+
     def test_grid(self):
         a,b,c,d = route("2023 年夏季，按网格比较植被和地表温度", [
             ("网格编号", "由原点生成"), ("建成区比例", "取建成区面积"),

@@ -22,6 +22,20 @@
 - 遥感影像按产品、波段、时间粒度和缩放系数核对。场景目录存在记录时，仍须核实目标区域内的有效像元。年度土地覆盖图用于季节分析时，只能当代理。
 - 日表、事件表和区间代理分别报告。按源表核实日期范围与单位，不将不同来源的非空记录数相加。已匹配字段也须按研究要求核对有效期间。
 
+## 匹配规则与原始列
+
+[匹配规则](../assets/routing.json) 按测量口径和原始列寻找来源，问题背景用于限定范围。网页和 MCP 使用同一份目录与字段依据。无字段证据时保留来源候选。查找原件后自行编码的指标，例如史料图像中的版面面积，不应声称存在可下载的数值列。
+
+| 资料 | 核对方式 |
+|---|---|
+| [NHANES 2017–2018 人口表](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm)与[体测表](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BMX_J.htm) | 同一周期按 SEQN 合并。区分[听诊法 BPXSY1](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm)和[电子示波法 BPXOSY1](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPXO_J.htm)，明确采用的体检权重和抽样设计 |
+| [IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive) 与 [OISST](https://www.ncei.noaa.gov/products/optimum-interpolation-sst) | 按风暴 ID、时次与位置查路径。核对风速单位、报告机构和平均时长。海温按格点和日期提取，计算前后差需另定义窗口 |
+| [GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt) | 站号与日期共同标识观测。按下载格式检查降水、最高温和最低温的缩放、质量标记和缺测码 |
+| [OpenAlex](https://help.openalex.org/data/works/attributes/) 与[大都会博物馆](https://metmuseum.github.io/) | 论文按作品标识去重，记录引用快照日期。藏品按 objectID 对齐，区分创作年代与入藏日期 |
+| [Materials Project](https://docs.materialsproject.org/downloading-data/using-the-api/querying-data) | 按 material_id 关联材料和计算属性。用 origins 追溯属性的计算任务。化学式相同的不同晶型分开处理 |
+| [CSMAR](https://data.csmar.com/) 与[中证指数](https://www.csindex.com.cn/) | 指数交易表 IDX_Idxtrd 的 Indexcd、Idxtrd01、Idxtrd05 对应指数代码、交易日和收盘点位。收益由相邻点位计算。更换终端后重新核对字段 |
+| [CME FedWatch](https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool)、[美国财政部](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve)与[中国外汇交易中心](https://www.chinamoney.com.cn/chinese/homefxrrm/) | 期货隐含概率与已经生效的利率分别处理。[固定期限收益率](https://fred.stlouisfed.org/series/DGS10)不等于指定时刻成交价。区分在岸收盘价、[中间价](https://www.chinamoney.com.cn/chinese/bkccpr/)和[纽约午间报价](https://fred.stlouisfed.org/series/DEXCHUS) |
+
 ## 重建计数
 
 代码本说明保存在 `assets/field_evidence.json`，按列的统计量在 `assets/sample_counts.json`。脚本仅用于维护项目仓库。使用 Python 3.12，重建下列工作簿需要 openpyxl。插件运行时只依赖标准库。

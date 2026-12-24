@@ -11,6 +11,7 @@ import re
 from statistics import mean
 import unicodedata
 
+import sourcing
 from atlas_data import ASSETS, dataset, series, records, read
 from regions import match_domain,matching_tables
 from public_data import available,items, list_places, query_data, export, page, TIMESETS, WEATHER
@@ -39,7 +40,7 @@ def index():
 
 @lru_cache(maxsize=1)
 def concepts():
-    return {v["id"]:v for v in dataset()["concepts"]}
+    return {v["id"]:v for v in dataset()["concepts"]+dataset()["routing"]["paths"]}
 
 
 def accept(obj,access):
@@ -74,17 +75,27 @@ def tool_fit(sid,kind):
     return not kind or any(norm(kind) in [norm(k) for k in c["types"]] for c in choices)
 
 
+def related(q,field):
+    paths=sourcing.path_hits(q,q)
+    eligible=[t for t in dataset()["concepts"] if sourcing.eligible(t,q,q)]
+    return sourcing.distinct([t for t in paths+detect(q,eligible,lambda t:[t["label"],*t["words"]])
+                              if not field or t["subject"]==field])
+
+
 def source_hits(q,access="all",field=None,exclude=(),kind=None):
     query=norm(q)
     terms=query.split()
     ranked=[]
     found={}
     fields={i for t in concepts().values() if t["subject"]==field for i in t["sources"]} if field else None
-    for t in detect(q,concepts().values(),lambda t:[t["label"],*t["words"]]):
+    identities=sourcing.resolve(query)
+    standalone=identities and re.fullmatch("[a-z0-9_-]+",query)
+    for t in related(q,field):
         for i,sid in enumerate(t["sources"]):
             found.setdefault(sid,(32-i,t["label"]))
     for sid,s in index().items():
         if ((fields is not None and sid not in fields) or sid in exclude or
+            (standalone and sid not in identities) or
             not accept(s,access) or not tool_fit(sid,kind)):
             continue
         words=[norm(w) for w in [sid,s["name"],s.get("full",""),*s["tags"]]]
@@ -93,7 +104,7 @@ def source_hits(q,access="all",field=None,exclude=(),kind=None):
         score,why=found.get(sid,(0,""))
         if not query:
             score,why=2,"目录"
-        elif query in words:
+        elif sid in identities or query in words:
             score,why=170,"名称或别名"
         elif all(hit(main,w) for w in terms):
             score,why=120,"库名"
@@ -178,7 +189,7 @@ def explore(query="",field=None,access="all",limit=5,exclude=()):
     if field and field not in {t['subject'] for t in concepts().values()}:
         raise ValueError("请用 fields 查看学科名称")
     eligible=[t for t in concepts().values() if not field or t["subject"]==field]
-    relevant=detect(query,eligible,lambda t:[t["label"],*t["words"]]) if query else eligible
+    relevant=related(query,field) if query else eligible
     if len(relevant)>1:
         relevant=[t for t in relevant if t["id"]!="sci-paper"]
     tags={"rd-cfps":["CFPS"],"rd-charls":["CHARLS"],"rd-pisa":["PISA"],"rd-cgss":["CGSS"],
@@ -186,9 +197,24 @@ def explore(query="",field=None,access="all",limit=5,exclude=()):
           "tech-cr":["Crossref"],"geo-ghcn":["GHCN"],"archive-art":["MoMA"]}
     mentioned=detect(query,index().values(),lambda s:[s["name"],*tags.get(s["id"],[]),
                       *(w for w in s["tags"] if re.fullmatch("[A-Z0-9]{3,12}|知网|国泰安|北大法宝|国家统计局|世界银行",w))])
+    identities=sourcing.resolve(query)
+    if identities:
+        mentioned=[index()[sid] for sid in identities]
     literal=[base(s) for s in mentioned if s["id"] not in exclude and accept(s,access)]
     direct=[base(index()[k]) for k,w in source_hits(query,access,field,exclude)[:limit]]
     best=[guide(t,access,exclude) for t in relevant[:limit]]
+    # Reuse the plan's geographic and date restrictions for a free-text wish.
+    import field_check
+    ctx=field_check.context(dict(question=query,unit="",variables=[]))
+    rules=dataset()["routing"]
+    def relevant_source(s):
+        return (field_check.allowed(s["id"],ctx)
+                and (not s.get("until") or s["until"]>=date.today().isoformat())
+                and sourcing.eligible(rules["sourceGuards"].get(s["id"],{}),query,query))
+    direct=[s for s in direct if relevant_source(s)]
+    for t in best:
+        t["candidates"]=[s for s in t["candidates"] if relevant_source(s)]
+        t["needs_data"]=not t["candidates"]
     if re.search(dataset()["terms"]["schoolStudy"],query):
         for t in best:
             t["candidates"]=[s for s in t["candidates"] if s["id"]!="student-study"]

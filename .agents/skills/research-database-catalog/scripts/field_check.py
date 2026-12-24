@@ -210,8 +210,9 @@ def verify(v, ctx):
     spec = dataset()["fieldEvidence"]
     name = v["name"]
     whole = name+" "+v["measure"]
-    if re.fullmatch("grid[_ ]?id|网格(?:编号|标识|编码|id)|格网编号", name, re.I) and match("网格|格网", ctx["text"]):
-        return dict(status="derived", code="网格编号", note="用同一投影、固定原点和行列号生成。")
+    for rule in dataset()["routing"]["derived"]:
+        if match(rule["title"],name) and match(rule.get("scope",""),ctx["text"]):
+            return dict(status="derived",code=rule["code"],note=rule["note"])
     if ctx["pisa"] and match(spec["limits"]["pisa"], name):
         return dict(status="gap", note="学生表中未核到这个口径，不能用家庭背景指数替代。")
     matches = []
@@ -219,9 +220,11 @@ def verify(v, ctx):
         if not match(g["scope"], ctx["scope"]+" "+whole):
             continue
         specific = match(g["scope"], whole)
-        if g.get("domain") == "market" and g.get("avoid") and match(g["avoid"], whole+" "+ctx["text"]):
-            continue
-        if g.get("avoid") and match(g["avoid"], whole if specific else ctx["scope"]):
+        # A nearby expectations field must not disqualify an actual rate field.
+        scope = whole if specific else ctx["scope"]
+        if g.get("domain")=="market":
+            scope = whole if key=="target" else whole+" "+ctx["text"]
+        if g.get("avoid") and match(g["avoid"], scope):
             continue
         if g.get("domain") == "geo":
             if not specific and match(r"MYD11|MOD11A[12]|ST_B10|Sentinel.2|MOD13Q1|SR_B[45]", whole):

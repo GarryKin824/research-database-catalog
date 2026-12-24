@@ -34,6 +34,10 @@
 
 ## 核实变量能不能用
 
+网页版、浏览器扩展和原生插件使用[同一份变量匹配规则](.agents/skills/research-database-catalog/assets/routing.json)。比如研究气旋经过后的海温，路径和风速可先查 IBTrACS，逐日海温查 OISST。两张表需要按时间与坐标匹配，再计算过境前后的温差。
+
+匹配时优先看每个变量怎么测、用什么原始列，再核对地区、时期、人群与访问要求。模型可以补充候选库名。目录外的建议只保留文字线索，来源和权限仍待核实。切换到其他库时，原库的列名不会跟着迁移。
+
 点开变量下面的字段名可以查看原表、匹配键、覆盖范围和依据。标为「已核字段」表示已在代码本中找到定义。「需计算」说明要用哪些列。「仅作代理」表示测量对象或时间粒度有差异。只有按原表统计过的列才显示覆盖数。样本数、每列有值的行数和各列共同有效的行数分别计算。尚未核对的库会保留待核实提示。
 
 在研究结果点「核对我的表」，选择本机 CSV 或 TSV 文件，核对列名和缺失数。可手动改选列，查看所选列同时非空的行数。表格、列名和匹配结果留在当前弹窗。特殊缺失码和单位需按来源的代码本复查。
@@ -86,7 +90,7 @@
 
 如果客户端支持 Skill，可导入通用包中的 `research-database-catalog` 文件夹。只用 Python 或 MCP 时，进入 `.agents/skills/research-database-catalog`，参见[配置与取数指南](.agents/skills/research-database-catalog/references/data-model.md)。取数脚本使用 Python 3.12 标准库。
 
-截至 2026 年 12 月 23 日，基础目录含 [厦门大学图书馆](https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231) 284 个条目和 131 个外部来源。网页、扩展和插件共用同一目录，导出 Markdown 方案时一并保留对应链接。馆方目录、机构权限与第三方取数工具单独标注。名称或编号变化不等同于停订。鹭问是独立项目，与厦门大学及图书馆无隶属关系。
+馆藏快照日期为 2026 年 12 月 23 日。当前基础目录含 [厦门大学图书馆](https://library.xmu.edu.cn/sjklb_sjkdh.jsp?urltype=tree.TreeTempUrl&wbtreeid=5231) 284 个条目和 137 个外部来源。网页、扩展和插件共用同一目录，导出 Markdown 方案时一并保留对应链接。馆方目录、机构权限与第三方取数工具单独标注。名称或编号变化不等同于停订。鹭问是独立项目，与厦门大学及图书馆无隶属关系。
 
 ## 构建与验证
 
@@ -105,8 +109,10 @@ python .agents/skills/research-database-catalog/scripts/catalog.py wish "厦门�
 
 `python tests/field_evidence.py` 与 `node web/tests/evidence.cjs` 验证错误推荐、年份限制和表内核对。生成免安装版后在 `campus` 下运行 `go test ./...`。在项目根目录运行 `node web/tests/signaling.mjs` 检验一次性配对，`node web/tests/phone.cjs` 用两个浏览器会话验证直连。
 
+运行 `node web/tests/sourcing.cjs` 对照真实浏览器页面与 MCP 的候选顺序、字段依据、公开筛选、自采和跨端接续。`tests/sourcing.json` 使用独立构造的跨学科样例。运行 `python tests/field_evidence.py` 检查时空范围和已核字段。
+
 运行 `python tests/installation.py` 离线验证安装指南、版本与安装包校验、重复安装和试查。集成测试可另装 MCP Python SDK 1.x 后执行 `python tests/mcp_client.py`。带 `--live` 时会与世界银行官方接口对照。浏览器测试使用 `playwright-core` 和 Chrome for Testing，设置 `CHROME_FOR_TESTING` 为对应程序路径。运行 `node web/tests/install.cjs` 验证复制指令和手动下载，运行 `node web/tests/extension.cjs build/extension build` 验证扩展，运行 `node web/tests/byok.cjs` 验证个人模型、密钥、失败处理和方案导出。运行 `node web/tests/models.cjs` 验证多模型管理、档位和旧版连接升级，运行 `node web/tests/conversation.cjs` 验证连续追问、版本切换及失败恢复。运行 `node web/tests/plan.cjs` 验证变量角色、选库、合并、导出和手机布局。模型测试使用模拟响应，无需真实密钥。`node web/tests/remember.cjs build/release build/extension build` 验证重启恢复、来源隔离和移除连接。
 
-从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.5.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
+从已有的 Git 克隆更新独立 Skill 时，Windows 可使用 `./scripts/update-skill.ps1 -Version v2.6.0 -Client codex`。替换为对应客户端名称，或以 `-SkillsDir` 指定客户端的技能目录。
 
 程序代码按 MIT 许可分发。数据及引用规则见[取数指南](.agents/skills/research-database-catalog/references/data-model.md)。

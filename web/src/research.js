@@ -43,46 +43,50 @@ function cleanDesign(raw){
    if(!asObject(v))throw new Error(formatError);
    const name=shortText(v.name,80),measure=shortText(v.measure).replace(/ESCSESCS/ig,'ESCS');
    const role=variableRole(v.role,name,raw.question,measure);
+   const databases=sourcing.names(v.databases);
    const mode=['collect','calculate','lookup'].includes(v.mode)?v.mode:'';
-   return {name,measure,...(role?{role}:{}),...(mode?{mode}:{}),
+   return {name,measure,...(databases.length?{databases}:{}),...(role?{role}:{}),...(mode?{mode}:{}),
     terms:(Array.isArray(v.terms)?v.terms:[]).slice(0,4).map(s=>shortText(s,80,false))};
   }),
   steps:cleanSteps(raw.steps),limitation:shortText(raw.limitation,800),fallback:shortText(raw.fallback,800)
  };
 }
 function matchingCandidates(v,question,only,ctx,check){
- if(v.mode==='collect'||check?.status==='gap'||check&&!check.source)return [];
+ if(check?.status==='gap'||check&&!check.source)return [];
  const allowed=s=>s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx);
- if(check){
-  const s=sourceMap.get(check.source);
-  return allowed(s)?[s]:[];
- }
+ const proven=check&&sourceMap.get(check.source);
+ if(check&&!check.alternatives)return allowed(proven)?[proven]:[];
  if(ctx.pisa&&/性别|国家|权重|学校标识|家庭背景/.test(v.name))return [];
- const context=question+' '+v.name+' '+v.measure;
- const denyStudent=new RegExp(designRules.excludeStudent,'i').test(question);
- const uni=/高校|大学|本科|研究生/.test(question);
- const us=/美国|美股|美联储|fomc|标普/i.test(context)&&!/中国|中美|境内|国内/.test(context);
- const scores=new Map(),path=fieldPath(v,question);
- const add=(s,points)=>{
-  if(!allowed(s)||s.id==='student-study'&&denyStudent||s.id==='rd-pisa'&&uni)return;
-  if(us&&/中国经济数据库|国家统计局|中国统计年鉴|国务院政策文件库/.test(s.name))return;
-  scores.set(s,(scores.get(s)||0)+points);
- };
- // A known series is stronger evidence than a broad institution name or an alias.
- if(path)return path.sources.map(id=>sourceMap.get(id)).filter(allowed);
- const terms=[...new Set([v.name,...v.terms])];
- const subjects=text=>detect(text,conceptList,3).filter(({item})=>item.id!=='sci-paper');
- const main=subjects(v.name),inMeasure=subjects(v.measure);
- const mapConcept=(hits,weight)=>hits.forEach(({item},i)=>item.sources.forEach((id,k)=>add(sourceMap.get(id),weight/(i+1)-k)));
- mapConcept(main,20);
- mapConcept(inMeasure,main.length?5:13);
- for(const term of terms){
-  if(norm(term).length<2||/^(数据|数据库|统计|公开|年鉴|指标|样本|研究|调查|记录|年度|年份|原始数据|控制变量|变量|测量|中国|美国|data|survey|na|null)$/i.test(term))continue;
-  const rows=sourceSearch(term,only?'public':'');
-  rows.slice(0,5).forEach((s,i)=>add(s,5-i));
- }
- // Prefer terms from the field over concepts that occur only in the wider study.
- return [...scores].filter(([,score])=>score>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(el=>el[0]);
+ const topics=sourcing.topics(v,question);
+ if(sourcing.primary(v,topics))return [];
+ const ranked=sourcing.score(v,topics,question,allowed);
+ return allowed(proven)?[proven,...ranked.filter(s=>s!==proven)].slice(0,4):ranked;
+}
+// The model may propose names in either turn. Only an approved catalog entry
+// can become an actionable source. An unsupported suggestion stays plain text.
+function constrainSources(plan,ctx,checks,only,extra){
+ plan.variables.forEach((v,i)=>{
+  const proposed=Array.isArray(extra)&&extra.length===plan.variables.length?extra[i]:[];
+  const names=[...new Set([...sourcing.names(proposed),...sourcing.names(v.databases)])].filter(name=>{
+   if(v.mode==='collect'||v.mode==='manual'||checks[i]&&!checks[i].alternatives)return false;
+   const ids=sourcing.resolve(name);
+   return ids.length?ids.some(id=>{
+    const s=sourceMap.get(id);
+    return s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx);
+   }):!only&&!checks[i];
+  }).slice(0,3);
+  if(names.length)v.databases=names;
+  else delete v.databases;
+  const f=checks[i];
+  if(f?.alternatives){
+   if(v.source&&v.source!==f.source&&sourcing.score(v,sourcing.topics(v,ctx.subject),ctx.subject,
+     s=>s&&!expired(s)&&(!only||isPublic(s))&&fieldAllowed(s,ctx)).some(s=>s.id===v.source)){
+    checks[i]=null;return;
+   }
+   const s=sourceMap.get(f.source);
+   if(!s||expired(s)||only&&!isPublic(s)||!fieldAllowed(s,ctx))checks[i]=null;
+  }
+ });
 }
 function catalogDigest(){
  const xm=Object.entries(DB.local.city).map(([id,t])=>[id,t.name,t.dimension==='月份'?'2025月表':t.rows[0][0]+'–'+t.rows.at(-1)[0],t.unit,t.columns]);
@@ -196,25 +200,26 @@ const researchSystem=`你是鹭问的研究设计助手。你负责设计，实�
 正文不提接口字段、来源编号、null、候选行号和内部处理过程。直接写数据出处、算法或需要自行记录的内容。不要把本页缺少的数据说成原库缺少。列名仅按代码本或提供的字段填写，不确定时写中文口径。优先满足时间、预算、设备及隐私限制，不擅自增加仪器、注册或复杂分析。沿用原表单位，换算须写明。公式写清基期值和末期值，不能直接拿年份做减法。观察单位用短语，方法限两句、约80字，每步只写一个具体动作。`;
 function planningInput(q,previous,only,seed){
  return {
-  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–6 个，按研究需要列出核心解释变量、结果、分组、控制或其他必需指标。描述性、定性问题不要硬分因果。每项给 1–3 个能找到原始数据的指标名、短检索词或数据库别名。名称不带角色前缀，口径先写要取的原始列和单位，再写算法。步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。',
+  task:'研究设计。针对用户想做的研究定制一份可执行的短方案。考虑真实对照、混杂和替代办法。填写所有字段。变量 1–6 个，按研究需要列出核心解释变量、结果、分组、控制或其他必需指标。描述性、定性问题不要硬分因果。每项 terms 给 1–3 个原始指标名、代码或同义词。另用 databases 独立提出最可能提供原始字段的真实数据库全名或通用简称，每项最多三个，不受本页试算数据集限制。不确定就留空，不要给网址或自造库名。名称不带角色前缀，口径先写要取的原始列和单位，再写算法。步骤 2–4 条。新要求优先，保留不冲突的旧限制。xiamen 各项依次是代码、指标、时期、原表单位、列名。原始变量写清列名和单位，派生指标写公式。跨地区、跨表合并要考虑时区、发布时点和观测粒度，跨市场用当时已公布的记录。',
   input:q,previous:previous||undefined,public_only:only,format:{...designRules.design,variables:[{...designRules.design.variables[0],
     role:'仅选一个 x 解释变量 / y 结果变量 / control 控制变量 / group 分组 / mediator 中介 / moderator 调节 / instrument 工具变量 / id 匹配键 / indicator 其他指标，填英文代码',
-    mode:'lookup 查原表、calculate 取原始值再计算、collect 自行采集，填英文代码'}],request:seed?.request||null},
+    mode:'lookup 查原表、calculate 取值后计算或分类、collect 仅用于真正新采的访谈、实验、问卷等。缺候选不等于需要自采',
+    databases:['来源名称，优先原始机构或专业库，遵守用户访问限制']}],request:seed?.request||null},
   request_rule:'先核对 suggestion.request 是否匹配，匹配时直接采用。能试算时输出 request 对象，含 dataset 和对应代码，年份为整数。否则必须填 null。不同目标人群、地区层级或测量概念不得替用。world 限 1–5 个经济体和 1 个指标，或一个经济体/ALL 与 2 个指标。ALL 仅单年。不指定年份就省略 start/end。没有的字段不要输出。不要改变用户指定的时间范围。',
   schema:planningHints(q),suggestion:seed||undefined,...catalogDigest()
  };
 }
 function reviewInput(plan,routes,trial,only,revision,checks){
- return {task:'结合所列资料范围和本页真实试取信息修订方案。检索命中不等于存在该变量。对每个变量，从同一行的候选选择一个来源编号，否则选 null。若 trial 给出的实测数据能回答问题，use_data 填布尔值 true。试取失败或对象、地区、频率或概念不匹配时填 false，并解释缺口。若只覆盖部分年份，明确可用区间。只描述如何做，不能自报分析结果。写清可执行的替代做法。缺数据时可以提出原创的定性或调查设计。不要把不匹配的来源勉强填入表内。',
+ return {task:'结合所列资料范围和本页真实试取信息修订方案。检索命中不等于存在该变量。对每个变量，从同一行的候选选择一个来源编号，否则选 null。如遗漏了合适的数据库可在 additional_databases 对应行补充库名，只写名称，不写链接。不能把未经核实的库名或字段当成已取得。若 trial 给出的实测数据能回答问题，use_data 填布尔值 true。试取失败或对象、地区、频率或概念不匹配时填 false，并解释缺口。若只覆盖部分年份，明确可用区间。只描述如何做，不能自报分析结果。写清可执行的替代做法。缺数据时可以提出原创的定性或调查设计。不要把不匹配的来源勉强填入表内。',
   ...(revision?{revision,change_rule:'逐项核对本轮要求和实际取到的年份、单位、样本及口径。修订后所有步骤和基期必须与本版数据一致。未能满足的要求写在 limitation。'}:{}),
   writing:'第一步直接写先在哪个来源取哪几列或先做哪项记录，限 40 字。后续写如何对齐、比较、核查。步骤和变量使用相同名称。保留用户能实际执行的最简方案。计算项选择能取得原始值的来源，注明另算。需实地采集的变量可不选来源。资料不合适时，不要为了关联数据库增加采集负担。正文只写具体做法和证据缺口。避免重复问题或交代核对过程。',
   verified_fields:checks.map((p,i)=>p&&[plan.variables[i].name,proofLabels[p.status],proofText(p)]),
-  verify_rule:'verified_fields 是按行核对的字段与覆盖证据。代码本存在不代表下载完成。已核字段优先。表名和周期必须与证据一致。不得将本页没有样本或候选为空误说成原库字段缺失。不要在研究正文复述试取过程。年份不符的只能作为代理。不同观察单位不能用名称硬连。',
+  verify_rule:'verified_fields 是按行核对的字段与覆盖证据。代码本存在不代表下载完成。已核字段优先。表名和周期必须与证据一致。不得将本页没有样本或候选为空误说成原库字段缺失。不要在研究正文复述试取过程。年份不符的只能作为代理。不同观察单位不能用名称硬连。对齐跨市场数据要写出可用时点和时区，防止引用未来数据。',
   plan,public_only:only,trial:trial.summary||{gap:trial.gap},candidates:routes.map((list,i)=>list.map(s=>{
     const access=fieldAccess(fieldPath(plan.variables[i],plan.question+' '+plan.unit),s);
     return [s.id,access?.name||s.name,[s.scope?.slice(0,100),access?.note].filter(Boolean).join(' · '),statusOf(s)];
    })),
-  format:{...(revision?{changes:'用一句话说明本版实际调整了什么。'}:{}),use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],method:'两句内写清用什么比较、怎么算',steps:['2到4条，每条约40字'],limitation:'一句话写出最重要的证据边界',fallback:'一条替代做法'}};
+  format:{...(revision?{changes:'用一句话说明本版实际调整了什么。'}:{}),use_data:!!trial.report,sources:['候选编号或 null，按变量顺序'],additional_databases:'可选，按变量顺序的二维数组，每行最多三个新库名，无补充填空数组',method:'两句内写清用什么比较、怎么算',steps:['2到4条，每条约40字'],limitation:'一句话写出最重要的证据边界',fallback:'一条替代做法'}};
 }
 // Correct explicit source-unit labels only. A stated conversion or a rate has its own unit.
 function alignMeasure(text,r,label=''){
@@ -252,7 +257,7 @@ function applyReview(raw,plan,routes,trial,checks){
  revised.variables=plan.variables.map((v,i)=>{
   const checked=checks[i];
   const trusted=checked&&!['gap','proxy'].includes(checked.status)&&routes[i].find(s=>s.id===checked.source);
-  const source=v.mode==='collect'||checked?.status==='proxy'?null:trusted||routes[i].find(s=>s.id===String(raw.sources[i]));
+  const source=v.mode==='collect'||v.mode==='manual'||checked?.status==='proxy'?null:trusted||routes[i].find(s=>s.id===String(raw.sources[i]));
   const value=verifiedMeasure(v,checked);
    const measured={...v,measure:ok?alignMeasure(value,trial.report,v.name):value};
   return source?{...measured,source:source.id}:measured;
@@ -375,6 +380,7 @@ async function startDesign(text,follow){
    if(stopped())return;
   }
   const {context:ctx,checks}=studyChecks(plan,query,world);
+  constrainSources(plan,ctx,checks,only);
   const routes=plan.variables.map((v,i)=>matchingCandidates(v,matchContext,only,ctx,checks[i]));
   let trial=await tryRequest(raw.request,a,plan,only);
   if(!trial.report){
@@ -390,7 +396,9 @@ async function startDesign(text,follow){
    const reference=sourceMap.get(trial.report.sourceIds[0]);
    trial.suggested=[];
    if(reference&&(!only||isPublic(reference)))routes.forEach((list,i)=>{
-    if(!checks[i]&&fieldAllowed(reference,ctx)&&!list.includes(reference)&&plan.variables[i].mode!=='collect'&&!fieldPath(plan.variables[i],matchContext)){
+    const v=plan.variables[i];
+    if(!checks[i]&&fieldAllowed(reference,ctx)&&!list.includes(reference)&&v.mode!=='collect'&&
+       !sourcing.topics(v,matchContext).length&&(!list.length||computedMeasure(v,trial.report))){
      list.unshift(reference);trial.suggested[i]=reference;
     }
    });
@@ -401,6 +409,17 @@ async function startDesign(text,follow){
   const revision=follow?{instruction:text,previous_request:previous.request,last_exchange:context.history.at(-1)}:null;
   const rawReview=parseDesign(await send(researchSystem,JSON.stringify(reviewInput(plan,routes,trial,only,revision,checks))));
   if(stopped())return;
+  if(Array.isArray(rawReview.additional_databases)){
+   constrainSources(plan,ctx,checks,only,rawReview.additional_databases);
+   plan.variables.forEach((v,i)=>{
+    if(!sourcing.names(rawReview.additional_databases[i]).length)return;
+    const ranked=matchingCandidates(v,matchContext,only,ctx,checks[i]);
+    const selected=routes[i].find(s=>s.id===rawReview.sources?.[i]);
+    const merged=[...new Set([...ranked,...routes[i]])].slice(0,4);
+    if(selected&&!merged.includes(selected))merged.splice(3,1,selected);
+    routes[i]=merged;
+   });
+  }
   const revised=applyReview(rawReview,plan,routes,trial,checks);
   if(follow&&revised.ok)checkRevisionPeriod(revised.plan);
   if(follow&&typeof rawReview.changes==='string'&&rawReview.changes.trim())summary=shortText(rawReview.changes,800);
@@ -431,11 +450,13 @@ function presentStudy(pending,result,follow,text,summary){
 function activePlan(){
  return {...S.study.plan,request:recipe(S.report)};
 }
-// luwen.research.v1 has a closed MCP schema. Keep UI metadata in the conversation
-// and the readable Markdown. The native tool accepts only these four variable fields.
+// Keep the v1 core fields and only add optional hints for the updated native tool.
 function studyPacket(){
  const plan=activePlan();
- plan.variables=plan.variables.map(({name,measure,terms,source})=>({name,measure,terms,...(source?{source}:{})}));
+ plan.variables=plan.variables.map(({name,measure,terms,source,mode,manual,databases,role})=>({
+  name,measure,terms,...(role?{role}:{}),...(source?{source}:{}),...(mode?{mode:manual?'manual':mode}:{}),
+  ...(databases?.length&&mode!=='collect'?{databases}:{})
+ }));
  return {format:designRules.format,snapshot:DB.date,public_only:!!S.only,plan};
 }
 function studyMarkdown(){
@@ -449,9 +470,10 @@ function studyMarkdown(){
    return tag+' ['+escapeMD(a.name)+']('+a.url+')'+(a.note?'（'+escapeMD(a.note)+'）':'');
   });
   if(row.derived)origin.unshift('由原表计算');
+  if(row.leads?.length)origin.push('目录外线索（未核实） '+row.leads.map(escapeMD).join('、'));
   if(checkNote(row))origin.push(escapeMD(checkNote(row))+(row.evidence?.proof&&(!row.selected||proofFor(row,row.selected))?' [字段依据]('+row.evidence.proof+')':''));
   if(row.own&&!row.evidence)origin.push('自行采集');
-  body.push('- '+[roleTitle(row.role),escapeMD(row.name),escapeMD(row.measure),origin.join('　')||'暂无匹配的数据库'].filter(Boolean).join('　'));
+  body.push('- '+[roleTitle(row.role),escapeMD(row.name),escapeMD(row.measure),origin.join('　')||'来源待查证'].filter(Boolean).join('　'));
  }
  body.push('','## 研究步骤','',...p.steps.map((v,i)=>(i+1)+'. '+escapeMD(v)),'',escapeMD(p.limitation),'','## 替代方案','',escapeMD(p.fallback));
  if(S.study.warning)body.push('',escapeMD(S.study.warning));

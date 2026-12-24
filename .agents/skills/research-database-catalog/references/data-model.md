@@ -50,6 +50,16 @@ MCP 默认只读离线数据。若要使用世界银行在线接口，在服务�
 
 将文件的 `plan` 和 `public_only` 作为同名参数传给 `luwen_study`。`connected_tools` 只接收宿主当前可用的工具名称，`exclude` 用于排除指定来源。输出中的 `routes` 为候选，`host_matches` 只表明名称相近。`evidence.status` 表示试取结果，值为 `observed`、`partial`、`unavailable` 或 `not_requested`。`complete_rows` 统计目标列同时有效的行数。对于多地区比较应复核共同年份。有数据时，可将返回的 `plan.request` 直接传给 `luwen_batch`。
 
+每项变量必填 `name` 和 `measure`。其余字段可省略。
+
+| 字段 | 用法 |
+|---|---|
+| `terms` | 最多 4 个原始列名、同义词或检索词。只写当前变量 |
+| `databases` | 最多 3 个候选库名，不含 URL。未收录且仍待查证的库名会作为 `unverified_names` 返回。启用公开筛选或排除清单时不返回目录外线索 |
+| `source` | 当前选中的目录 ID。可选项的列名需分别核对 |
+| `mode` | `lookup` 查表、`calculate` 取原始值后计算、`collect` 计划采集、`manual` 用户已明确选择自行采集 |
+| `role` | `x`、`y`、`control`、`group`、`mediator`、`moderator`、`instrument`、`id` 或 `indicator` |
+
 不使用客户端也能复算。以下命令在新的 `checked-study` 目录写入方案、核验记录及可用数据表。
 
 ```sh

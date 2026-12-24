@@ -141,21 +141,23 @@ function guide(a,ids=[],include=true){
  if(d.uni||/我国|中国|国内|小学/.test(q))hide.add('student-study');
  if(d.uni)hide.add('rd-pisa');
  const ctx=evidenceContext(q,{question:q,unit:'',variables:[]});
- const available=s=>s&&fieldAllowed(s,ctx)&&!hide.has(s.id)&&!expired(s)&&(!S.only||isPublic(s));
+ const available=s=>s&&fieldAllowed(s,ctx)&&sourcing.eligible(DB.routing.sourceGuards[s.id]||{},q,q)&&!hide.has(s.id)&&!expired(s)&&(!S.only||isPublic(s));
  const named=a.named.filter(available);
  const allSources=[...new Set([...ids,...named.map(s=>s.id),...topics.flatMap(t=>t.sources)])].map(id=>sourceMap.get(id)).filter(available);
- const common=topics.length>=2?topics[0].sources.filter(id=>topics.every(t=>t.sources.includes(id))).map(id=>sourceMap.get(id)).filter(available):[];
  const routes=topics.slice(0,7).map(t=>{
-  let choices=[...new Set([...named,...common,...t.sources.map(id=>sourceMap.get(id))])].filter(s=>available(s)&&t.sources.includes(s.id));
+  let choices=[...new Set([...named,...t.sources.map(id=>sourceMap.get(id))])].filter(s=>available(s)&&t.sources.includes(s.id));
   if(t.id==='rd-pisa-score'&&d.uni)choices=[];
   if(['ai-use','learn-eval','social-pets','campus-fauna'].includes(t.id)||d.uni&&t.id==='rd-studytime'){
    choices=[];t={...t,mode:'collect'};
   }
   const title=t.id==='rd-pisa-score'?(q.match(/数学成绩|阅读成绩|科学素养|数学素养|PV\d+MATH/i)?.[0]||t.label):t.label;
-  const evidence=t.mode==='collect'?null:sourceProof({name:title,measure:q},ctx);
+  let evidence=t.mode==='collect'?null:sourceProof({name:title,measure:q},ctx,null,[t]);
   if(evidence){
    const correct=sourceMap.get(evidence.source);
-   choices=evidence.status!=='gap'&&available(correct)?[correct]:[];
+   if(evidence.alternatives){
+    if(available(correct))choices=[correct,...choices.filter(s=>s!==correct)];
+    else evidence=null;
+   }else choices=evidence.status!=='gap'&&available(correct)?[correct]:[];
   }
   const picked=sourceMap.get(S.selection[t.id]);
   if(available(picked)&&!choices.includes(picked))choices.push(picked);

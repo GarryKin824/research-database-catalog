@@ -14,9 +14,15 @@ from pathlib import Path
 from statistics import correlation, fmean
 
 from atlas_data import dataset, local_data
-from discovery import index, base, accept, source_hits, norm
+from discovery import index, base, accept, norm
+from datetime import date
+import sourcing
 from public_data import query_data, export
 import field_check
+
+
+ROLES = dict(x="X 解释变量", y="Y 结果变量", control="控制变量", group="分组", mediator="中介变量",
+             moderator="调节变量", instrument="工具变量", id="匹配键", indicator="指标")
 
 
 def specification():
@@ -52,6 +58,15 @@ def clean_plan(raw):
             raise ValueError("每个变量最多 4 个短检索词。")
         v = dict(name=label, measure=re.sub("ESCSESCS","ESCS",short(item.get("measure"),500),flags=re.I),
                  terms=[short(t, 80) for t in terms])
+        if isinstance(item.get("role"),str) and item["role"] in ROLES:
+            v["role"]=item["role"]
+        if item.get("mode") in ("lookup","calculate","collect","manual"):
+            v["mode"]=item["mode"]
+        proposed=item.get("databases",[])
+        if not isinstance(proposed,list) or len(proposed)>3:
+            raise ValueError("每个变量最多 3 个候选库名。")
+        if proposed:
+            v["databases"]=[short(name,64) for name in proposed]
         if item.get("source"):
             v["source"] = short(item.get("source"), 100)
         result["variables"].append(v)
@@ -136,30 +151,53 @@ def connector_hints(sid, connected):
 
 
 def candidates(v, access, excluded, tools, text, ctx):
-    rankings = {}
-    for term in dict.fromkeys([v["name"], *v["terms"]]):
-        for rank, (sid, _) in enumerate(source_hits(term, access=access, exclude=excluded)[:5]):
-            rankings[sid] = rankings.get(sid, 0) + 5 - rank
-    chosen = v.get("source")
-    if chosen in index() and chosen not in excluded and accept(index()[chosen], access):
-        rankings[chosen] = rankings.get(chosen, 0) + 30
-    if re.search(specification()["excludeStudent"], text, re.I):
-        rankings.pop("student-study", None)
-    if re.search("大学生|本科生|研究生|高校", text):
-        rankings.pop("rd-pisa", None)
-    check=field_check.verify(v,ctx)
+    topics = sourcing.topical_hits(v,text)
+    def allowed(sid):
+        s = index().get(sid)
+        return (s and sid not in excluded and accept(s,access) and field_check.allowed(sid,ctx)
+                and (not s.get("until") or s["until"]>=date.today().isoformat()))
+
+    if sourcing.is_primary(v,topics):
+        if v.get("mode")!="manual":
+            v["mode"]="collect"
+        v.pop("databases",None)
+        return dict(name=v["name"],candidates=[],status="collect",
+                    field_check={"status":"unchecked","note":"按方案自行采集，不替换为统计汇总。"})
+    if v.get("mode")=="collect":
+        v["mode"]="lookup"
+    check=field_check.verify(v,ctx) or sourcing.schema(v,topics,text,ctx["years"])
+    proposals = sourcing.safe_names(v.pop("databases",[]))
+    if not check or check.get("alternatives"):
+        names = [name for name in proposals if (
+            any(allowed(sid) for sid in sourcing.resolve(name)) if sourcing.resolve(name)
+            else access=="all" and not excluded and not check)]
+        if names:
+            v["databases"] = names
+    choices, why = sourcing.score(v,topics,text,allowed)
     if check:
         sid=check.get("source")
-        choices=[sid] if (sid in index() and sid not in excluded and field_check.allowed(sid,ctx)
-                  and accept(index()[sid],access) and check["status"]!="gap") else []
-        if sid and not choices and check["status"]!="gap":
-            check=dict(status="filtered",note="来源不在允许范围内。")
-    else:
-        choices=[k for k in sorted(rankings,key=rankings.get,reverse=True) if field_check.allowed(k,ctx)][:3]
-    options = [dict(**base(index()[k]), tools=connector_hints(k, tools)) for k in choices]
-    return dict(name=v["name"], candidates=options,
-                field_check=check or {"status":"unchecked"},
-                status="candidate" if choices else "derived" if check and check["status"]=="derived" else "unverified")
+        if not check.get("alternatives") or check["status"]=="gap":
+            choices=[]
+        if sid and allowed(sid) and check["status"]!="gap":
+            choices=[sid]+[k for k in choices if k!=sid][:3]
+        elif sid and check["status"]!="gap":
+            check=None if choices else dict(status="filtered",note="来源不在允许范围内。")
+    # A selected alternative may use different column codes than the default.
+    if check and check.get("alternatives") and v.get("source") in choices and v["source"]!=check["source"]:
+        choices=[v["source"]]+[s for s in choices if s!=v["source"]]
+        check=None
+    options=[]
+    for sid in choices:
+        verified=check and check.get("source")==sid
+        options.append(dict(**base(index()[sid]), tools=connector_hints(sid,tools),
+                            basis=check["status"] if verified else "candidate",
+                            hint=check["note"] if verified else why.get(sid,"按该来源的原始数据字典核对。")))
+    row = dict(name=v["name"], candidates=options,
+               field_check=check or {"status":"unchecked"},
+               status="candidate" if choices else "derived" if check and check["status"]=="derived" else "unverified")
+    if not check and access=="all" and not excluded and sourcing.leads(v):
+        row["unverified_names"]=sourcing.leads(v)
+    return row
 
 
 def profile(table, objective=""):
@@ -284,7 +322,11 @@ def markdown(report):
     plan, evidence = safe(report["plan"]), report["evidence"]
     lines=["# "+plan["question"], "", plan["unit"], "", plan["method"], "", "## 变量和候选来源", ""]
     for v, route in zip(plan["variables"],report["routes"]):
-        sources="、".join(f'[{s["name"]}]({s["url"]})' for s in route["candidates"]) or "未匹配"
+        sources="、".join(f'[{s["name"]}]({s["url"]})' for s in route["candidates"])
+        if not sources:
+            sources={"collect":"自行采集","derived":"按原表构造"}.get(route["status"],"需进一步查证")
+        if route.get("unverified_names"):
+            sources+="；目录外线索（未核实）："+"、".join(safe(route["unverified_names"]))
         info=route["field_check"]
         label={"observed":"有数据","partial":"部分缺失","schema":"已核字段","proxy":"仅作代理",
                "derived":"需计算","gap":"范围不符","filtered":"筛选已排除","unchecked":"待核实"}.get(info["status"],"待核实")
@@ -302,7 +344,8 @@ def markdown(report):
         if info.get("proof"):
             fields.append("[字段依据]("+info["proof"]+")")
         detail=" · ".join(fields)
-        lines.append(f'- {v["name"]}　{v["measure"]}　{sources}　{detail}')
+        prefix=ROLES[v["role"]]+"　" if v.get("role") else ""
+        lines.append(f'- {prefix}{v["name"]}　{v["measure"]}　{sources}　{detail}')
     lines.extend(["","## 研究步骤","",*(f"{i}. {s}" for i,s in enumerate(plan["steps"],1)),
                   "",plan["limitation"],"",plan["fallback"],"","## 核对结果",""])
     if "complete_rows" in evidence:

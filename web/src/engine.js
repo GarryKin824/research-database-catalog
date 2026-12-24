@@ -82,15 +82,17 @@ function accessMatches(s,filter){
 }
 function sourceSearch(q='',filter='',exact=false){
  const query=norm(q),words=query.split(/\s+/).filter(Boolean),ids=new Map();
- if(!exact&&query)for(const item of [...fieldConcepts(query),...detect(query,conceptList).map(x=>x.item)])
+ if(!exact&&query)for(const item of [...fieldConcepts(query),...detect(query,conceptList).map(x=>x.item).filter(t=>sourcing.eligible(t,query,query))])
   item.sources.forEach((id,i)=>ids.set(id,Math.max(ids.get(id)||0,23-i)));
+ const exactIds=sourcing.resolve(query);
+ const standalone=exactIds.length&&/^[a-z0-9_-]+$/.test(query);
  const scored=[];
  for(const a of sourceInfo){
   const {s,name,main,mainTokens,broad,broadTokens}=a;
-  if(!accessMatches(s,filter))continue;
+  if(!accessMatches(s,filter)||standalone&&!exactIds.includes(s.id))continue;
   let points=ids.get(s.id)||0;
   if(!query)points=1;
-  else if(s.id===query||name===query)points=200;
+  else if(exactIds.includes(s.id)||s.id===query||name===query)points=200;
   else if(a.words.includes(query))points=150;
   else if(name.startsWith(query)&&matchesText(name,query,tokens(name)))points=122;
   else if(words.every(w=>matchesText(main,w,mainTokens)))points=100;
@@ -112,11 +114,11 @@ function infer(q,only=false){
  const named=detect(q,aliasList,8).map(r=>r.item);
  const loc=places(q);
  const range=period(q),matches=detect(q,metricList,6);
- let subjects=[...fieldConcepts(q),...detect(q,conceptList,9).map(x=>x.item)];
+ let subjects=sourcing.distinct([...fieldConcepts(q),...detect(q,conceptList,9).map(x=>x.item).filter(t=>sourcing.eligible(t,q,q))]);
  const has=id=>subjects.some(x=>x.id===id);
  const add=id=>{if(!has(id)&&conceptMap.has(id))subjects.push(conceptMap.get(id))};
  if((has('geo-lst')||has('geo-sst'))&&!/气温|气象|air temperature/i.test(q))subjects=subjects.filter(t=>t.id!=='geo-temp');
- if(subjects.some(t=>['rate','meeting','shock'].includes(t.id))&&!/国内政策|中国政策|国务院|政策法规/.test(q))subjects=subjects.filter(t=>t.id!=='rd-policy');
+ if(subjects.some(t=>['rate','meeting','shock','expect'].includes(t.id))&&!/国内政策|中国政策|国务院|政策法规/.test(q))subjects=subjects.filter(t=>t.id!=='rd-policy');
  if(/男[女生]|男女|男女之间|男女生|男的.*女的|女[人性].*男[人性]|男[人性].*女[人性]|性别差/.test(q)&&/寿命|活.*久|长寿/.test(q)){
   matches.splice(0,matches.length,...['SP.DYN.LE00.FE.IN','SP.DYN.LE00.MA.IN'].map(id=>({item:measures.get(id)})));
  }

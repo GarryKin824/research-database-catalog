@@ -17,12 +17,12 @@ from http.client import HTTPException
 from urllib.request import urlopen
 import zipfile
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 ORIGIN = "https://github.com/GarryKin824/research-database-catalog"
 RAW = "https://raw.githubusercontent.com/GarryKin824/research-database-catalog"
 PACKAGES = {
-    "agent": "59c30653d2ae9d8703b221973aa6fa7e99a787129a6f5ee86151dde6bc176793",
-    "skill": "0c612dac18d3a3efb39dd43294681a7dfac98cc2e9e99e06210decff7cb78bc5",
+    "agent": "b7f5fba7e1d0e57c3eb75d0d85c2c9b9b9445748d0de72fe2d11d3940f702fac",
+    "skill": "766e0f62bdd2c76ab21434b6d7601424b667f94dce72549adf87fb81239e5f96",
 }
 SKILL = "research-database-catalog"
 MARKET = "luwen-research"

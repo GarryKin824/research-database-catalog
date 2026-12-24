@@ -140,10 +140,12 @@ function selectedField(g,id,v){
    /^(?:CNTSCHID|CNTSTUID)$/.test(f.code)&&/标识|匹配|编号|ID/i.test(v.name)))];
  return {title,field:{...field,code:columns.map(f=>f.code).join(' + '),note:columns.map(f=>f.note).join('')}};
 }
-function sourceProof(v,c,world){
- if(/^(?:grid[_ ]?id|网格(?:编号|标识|编码|id)|格网编号)$/i.test(v.name)&&/网格|格网/.test(c.subject))
-  return {status:'derived',code:'网格编号',note:'用同一投影、固定原点和行列号生成，各图层复用同一网格。'};
- if(v.mode==='collect')return null;
+function sourceProof(v,c,world,topics){
+ for(const rule of DB.routing.derived){
+  if(fieldMatch(rule.title,v.name)&&(!rule.scope||fieldMatch(rule.scope,c.subject)))
+   return {status:'derived',code:rule.code,note:rule.note};
+ }
+ if(v.mode==='manual')return null;
  const whole=v.name+' '+v.measure;
  if(c.pisa&&fieldMatch(fieldLedger.limits.pisa,v.name))
   return {status:'gap',note:'学生表中未核到这个口径，不能用家庭背景指数替代。'};
@@ -151,8 +153,8 @@ function sourceProof(v,c,world){
  for(const [id,g] of Object.entries(fieldLedger.groups)){
   if(!fieldMatch(g.scope,c.scope+' '+whole))continue;
   const specific=fieldMatch(g.scope,whole);
-  if(g.domain==='market'&&g.avoid&&fieldMatch(g.avoid,whole+' '+c.subject))continue;
-  if(g.avoid&&fieldMatch(g.avoid,specific?whole:c.scope))continue;
+  const scope=g.domain==='market'?(id==='target'?whole:whole+' '+c.subject):(specific?whole:c.scope);
+  if(g.avoid&&fieldMatch(g.avoid,scope))continue;
   if(g.domain==='geo'&&!specific&&/MYD11|MOD11A[12]|ST_B10|Sentinel.2|MOD13Q1|SR_B[45]/i.test(whole))continue;
   if(g.domain==='geo'&&/气温|室温|体感温度|水温/.test(v.name))continue;
   const pick=selectedField(g,id,v);
@@ -193,6 +195,8 @@ function sourceProof(v,c,world){
   }
   return proof;
  }
+ const proof=sourcing.schema(v,topics||sourcing.topics(v,c.subject),c.subject,c.time);
+ if(proof)return proof;
  const m=metricCode(v,c);
  if(m){
   const diff=fieldMatch(fieldLedger.limits.annualChange,v.name);
@@ -211,7 +215,12 @@ const proofLabels={schema:'已核字段',derived:'需计算',observed:'有数据
 const proofText=p=>p?[p.table,p.code,p.sample,p.note,p.join?'匹配用 '+p.join:''].filter(Boolean).join(' · '):'';
 function studyChecks(plan,q,world){
  const context=evidenceContext(q,plan);
- const checks=plan.variables.map(v=>sourceProof(v,context,world));
+ const checks=plan.variables.map(v=>{
+  const topics=sourcing.topics(v,context.subject);
+  if(sourcing.primary(v,topics)){if(v.mode!=='manual')v.mode='collect';return null}
+  if(v.mode==='collect')v.mode='lookup';
+  return sourceProof(v,context,world,topics);
+ });
  const annual=checks.filter((p,i)=>p?.years&&!fieldMatch(fieldLedger.limits.annualChange,plan.variables[i].name));
  if(annual.length>1){
   const common=annual[0].years.filter(y=>annual.every(p=>p.years.includes(y)));

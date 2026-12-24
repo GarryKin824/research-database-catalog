@@ -18,7 +18,8 @@ function splitRows(text,firstOnly=false){
  const head=raw.split(/\r?\n/,1)[0],sep=head.includes('\t')?'\t':head.includes(',')?',':head.includes('，')?'，':head.includes(';')?';':'\t';
  let rows=[],row=[],value='',quoted=false,closed=false;
  const cell=()=>{row.push(value.trim());value='';closed=false;if(row.length>300)throw new Error('请保留需要分析的 300 列以内。')};
- const add=()=>{cell();if(row.some(Boolean))rows.push(row);row=[];if(rows.length>100001||rows.length*rows[0]?.length>1800000)throw new Error('表格太大。请选择十万行、180 万单元格以内的样本。')};
+ // A delimited record can be entirely missing; only skip physical blank lines.
+ const add=()=>{const present=row.length||closed||value.trim();cell();if(present)rows.push(row);row=[];if(rows.length>100001||rows.length*rows[0]?.length>1800000)throw new Error('表格太大。请选择十万行、180 万单元格以内的样本。')};
  for(let i=0;i<raw.length;i++){
   const ch=raw[i];
   if(quoted){
